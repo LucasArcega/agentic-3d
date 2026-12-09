@@ -1,35 +1,35 @@
 shader_type spatial;
-// Material PBR triplanar (projeção em coordenadas de mundo, sem precisar de UV) com relevo por
-// parallax occlusion mapping: cada pedra/telha "salta" da superfície conforme o mapa de altura.
-// Usado pelos materiais da biblioteca (pedra, rocha, telha). Mapas: cor, normal OpenGL, ARM, altura.
+// Triplanar PBR material (world-space projection, no UVs needed) with relief via
+// parallax occlusion mapping: each stone/tile "pops" out of the surface following the height map.
+// Used by the library materials (pedra, rocha, telha). Maps: color, OpenGL normal, ARM, height.
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D arm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D height_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tint : source_color = vec3(1.0);
-uniform float tex_scale = 0.33;          // repetições por metro
-uniform float relief_depth = 0.05;       // profundidade do relevo, em metros
+uniform float tex_scale = 0.33;          // repeats per meter
+uniform float relief_depth = 0.05;       // relief depth, in meters
 uniform int relief_steps : hint_range(4, 32) = 14;
 uniform float normal_strength = 1.0;
 uniform float blend_sharpness = 6.0;
-// envelhecimento: musgo nas faces voltadas para cima e sujeira/umidade subindo da base do objeto
+// weathering: moss on upward faces and grime/damp rising from the object's base
 uniform sampler2D moss_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float moss_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 moss_tint : source_color = vec3(0.55, 0.62, 0.4);
-uniform float grime_height = 1.6;      // metros acima da origem do objeto (base do modelo)
+uniform float grime_height = 1.6;      // meters above the object's origin (model base)
 uniform float grime_amount : hint_range(0.0, 1.0) = 0.0;
-uniform float variation = 0.18;         // variação de tom em grande escala (quebra a repetição)
-// oclusão em volume (AOVolume): cantos internos, junção com telhado/chão; G = abrigo por cima (beirais)
+uniform float variation = 0.18;         // large-scale tone variation (breaks up tiling)
+// volumetric occlusion (AOVolume): inner corners, roof/ground joints; G = shelter from above (eaves)
 uniform sampler3D ao_volume : filter_linear, repeat_disable;
 uniform vec3 ao_origin = vec3(0.0);
 uniform vec3 ao_size = vec3(1.0);
 uniform float ao_strength = 0.0;
-uniform float ao_lo = 0.22;             // abertura considerada "fechada" (canto)
-uniform float ao_hi = 0.55;             // abertura de parede lisa ao ar livre
-// escorridos sob janelas (máscara por vértice do ArchDetail: COLOR.r = 1 - escorrido)
+uniform float ao_lo = 0.22;             // openness treated as "enclosed" (corner)
+uniform float ao_hi = 0.55;             // openness of a flat wall in the open
+// drips below windows (ArchDetail per-vertex mask: COLOR.r = 1 - drip)
 uniform float drip_amount = 0.0;
-// reboco descascado mostrando a alvenaria por baixo
+// peeling plaster revealing the masonry underneath
 uniform sampler2D peel_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D peel_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float peel_amount = 0.0;
@@ -54,13 +54,13 @@ float vnoise(vec3 p) {
 		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
-// Marcha de parallax numa projeção: devolve o UV deslocado.
+// Parallax march on one projection: returns the offset UV.
 vec2 parallax(vec2 uv, vec3 v_ts, vec2 dx, vec2 dy) {
 	if (relief_depth <= 0.0 || v_ts.z <= 0.05) {
 		return uv;
 	}
 	float layer = 1.0 / float(relief_steps);
-	// deslocamento total em UV para atravessar toda a profundidade do relevo
+	// total UV offset to traverse the whole relief depth
 	vec2 total = (v_ts.xy / v_ts.z) * relief_depth * tex_scale;
 	vec2 delta = total * layer;
 	vec2 cur = uv;
@@ -76,7 +76,7 @@ vec2 parallax(vec2 uv, vec3 v_ts, vec2 dx, vec2 dy) {
 		depth += layer;
 		h = 1.0 - textureGrad(height_tex, cur, dx, dy).r;
 	}
-	// interpola entre a última camada acima e a primeira abaixo da superfície
+	// interpolates between the last layer above and the first below the surface
 	float after = h - depth;
 	float before = prev_h - (depth - layer);
 	float w = after / (after - before + 1e-4);
@@ -90,7 +90,7 @@ void fragment() {
 	vec3 w = pow(abs(n), vec3(blend_sharpness));
 	w /= (w.x + w.y + w.z);
 
-	// três projeções: X (UV = zy), Y (UV = xz), Z (UV = xy). T/B = eixos de mundo do UV, N = eixo da face.
+	// three projections: X (UV = zy), Y (UV = xz), Z (UV = xy). T/B = world axes of the UV, N = face axis.
 	vec3 axN[3] = vec3[](vec3(sign(n.x), 0.0, 0.0), vec3(0.0, sign(n.y), 0.0), vec3(0.0, 0.0, sign(n.z)));
 	vec3 axT[3] = vec3[](vec3(0.0, 0.0, 1.0), vec3(1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0));
 	vec3 axB[3] = vec3[](vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 0.0));
@@ -113,12 +113,12 @@ void fragment() {
 		arm += textureGrad(arm_tex, puv, dx, dy).rgb * ws[k];
 		vec3 tn = textureGrad(normal_tex, puv, dx, dy).rgb * 2.0 - 1.0;
 		tn.xy *= normal_strength;
-		// normal do mapa (tangente) -> mundo, no referencial desta projeção
+		// map normal (tangent) -> world, in this projection's frame
 		nrm += (axT[k] * tn.x + axB[k] * tn.y + axN[k] * tn.z) * ws[k];
 	}
 	vec3 col = alb * tint;
 	float roughness = arm.g;
-	// oclusão do volume: escurece o ambiente nos cantos e um pouco a cor (sujeira acumulada)
+	// volume occlusion: darkens ambient in corners and the color a little (built-up dirt)
 	float occ = 1.0;
 	float shelter = 0.0;
 	if (ao_strength > 0.0) {
@@ -127,7 +127,7 @@ void fragment() {
 		occ = smoothstep(ao_lo, ao_hi, a.r);
 		shelter = a.g;
 	}
-	// reboco descascado: manchas irregulares, mais perto do chão e nos cantos
+	// peeling plaster: irregular patches, more near the ground and in corners
 	if (peel_amount > 0.0) {
 		float pm = vnoise(wpos * 0.3) * 0.7 + vnoise(wpos * 1.5) * 0.2 + vnoise(wpos * 6.0) * 0.1;
 		pm += (1.0 - smoothstep(0.0, 2.5, local_y)) * 0.18 + (1.0 - occ) * 0.12;
@@ -142,19 +142,19 @@ void fragment() {
 			nrm = normalize(mix(nrm, axT[k] * ptn.x + axB[k] * ptn.y + axN[k] * ptn.z, peel));
 			roughness = mix(roughness, 0.9, peel);
 		}
-		col *= 1.0 - 0.35 * rim; // borda do reboco: sombra fina
+		col *= 1.0 - 0.35 * rim; // plaster edge: thin shadow
 	}
-	// variação em grande escala (manchas de tom), evita o "papel de parede"
+	// large-scale variation (tone patches), avoids the "wallpaper" look
 	float big = vnoise(wpos * 0.15) * 0.6 + vnoise(wpos * 0.6) * 0.4;
 	col *= mix(1.0 - variation, 1.0 + variation * 0.5, big);
-	// sujeira/umidade subindo da base, com borda irregular
+	// grime/damp rising from the base, with a ragged edge
 	float grime = (1.0 - smoothstep(0.0, grime_height, local_y + (vnoise(wpos * 1.3) - 0.5) * 0.8)) * grime_amount;
-	// escorridos verticais finos
+	// thin vertical streaks
 	float streak = smoothstep(0.55, 0.9, vnoise(vec3(wpos.x * 3.0, wpos.y * 0.15, wpos.z * 3.0))) * (1.0 - abs(n.y)) * grime_amount * 0.5;
 	col *= 1.0 - 0.45 * grime - 0.25 * streak;
 	if (ao_strength > 0.0) {
 		col *= mix(1.0 - 0.35 * ao_strength, 1.0, occ);
-		// faixa logo abaixo de beirais/peitoris: poeira e fuligem com escorridos
+		// band just below eaves/sills: dust and soot with streaks
 		float band = shelter * smoothstep(0.35, 0.75, vnoise(vec3((wpos.x + wpos.z) * 4.0, wpos.y * 0.6, 0.0)));
 		col *= 1.0 - 0.3 * band * ao_strength * (1.0 - abs(n.y));
 	}
@@ -165,7 +165,7 @@ void fragment() {
 		roughness = mix(roughness, roughness * 0.75, d);
 	}
 	roughness = mix(roughness, roughness * 0.7, grime);
-	// musgo: faces para cima (topos de ameias, peitoris, saliências) + manchas na base
+	// moss: upward faces (merlon tops, sills, ledges) + patches at the base
 	if (moss_amount > 0.0) {
 		float up = smoothstep(0.35, 0.85, n.y);
 		float patches = smoothstep(0.45, 0.75, vnoise(wpos * 0.9) * 0.7 + vnoise(wpos * 4.0) * 0.3);

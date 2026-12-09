@@ -1,8 +1,8 @@
 class_name PineBuilder
-## Gera a malha de pinheiro: copa feita de "cartões" de galho (textura com transparência em
-## res://shared/materials/folhagem.tres) em verticilos que descem e encurtam para o topo.
-## Normais apontam para fora/para cima do volume da copa (sombreamento macio de árvore) e a cor
-## do vértice escurece perto do tronco e embaixo (oclusão). Use com MultiMesh (use_colors = tom por árvore).
+## Builds the pine mesh: a crown made of branch "cards" (texture with transparency in
+## res://shared/materials/folhagem.tres) in whorls that droop and shorten toward the top.
+## Normals point out/up from the crown volume (soft tree shading) and the vertex color
+## darkens near the trunk and at the bottom (occlusion). Use with MultiMesh (use_colors = per-tree tint).
 
 static func build(seed_value := 42, height := 13.0, whorls := 15, core_material: Material = null) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
@@ -11,7 +11,7 @@ static func build(seed_value := 42, height := 13.0, whorls := 15, core_material:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var base_y := 2.0
 	for k in whorls:
-		var t := float(k) / float(whorls)            # 0 = base, 1 = topo
+		var t := float(k) / float(whorls)            # 0 = base, 1 = top
 		var y := base_y + t * (height - base_y - 1.5)
 		var length := lerpf(3.6, 0.9, pow(t, 0.8)) * rng.randf_range(0.9, 1.1)
 		var cards := 8 if t < 0.6 else 6
@@ -23,18 +23,18 @@ static func build(seed_value := 42, height := 13.0, whorls := 15, core_material:
 			var base := Vector3(0, y, 0) + dir * 0.15
 			var tip := Vector3(0, y - droop, 0) + dir * length
 			var side := dir.cross(Vector3.UP).normalized()
-			# leve torção para os cartões não ficarem todos no mesmo plano
+			# slight twist so the cards are not all in the same plane
 			side = side.rotated(dir, rng.randf_range(-0.5, 0.5))
 			var w := length * 0.85
 			_card(st, base, tip, side, w, dir, 0.45 + 0.25 * t)
-	# ponta: dois cartões verticais cruzados
+	# tip: two crossed vertical cards
 	var top := Vector3(0, height - 2.2, 0)
 	for a in [0.0, PI / 2.0]:
 		var side := Vector3(cos(a), 0, sin(a))
 		_card(st, top, top + Vector3(0, 2.6, 0), side, 1.3, Vector3.UP, 0.8)
 	st.generate_tangents()
 	var mesh := st.commit()
-	# miolo: cone escuro dentro da copa, preenche os vãos entre galhos (silhueta densa de longe)
+	# core: dark cone inside the crown, fills gaps between branches (dense silhouette from afar)
 	var core := SurfaceTool.new()
 	core.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs := 8

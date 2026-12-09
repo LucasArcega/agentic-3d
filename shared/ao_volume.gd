@@ -1,17 +1,17 @@
 class_name AOVolume
-## Oclusão de ambiente em volume (textura 3D) para construções: cantos internos, junção com telhado e chão, beirais.
-## Cálculo por raios (física) numa grade em mundo; salvo em arquivo e lido pelo shader triplanar_relevo
-## (uniforms ao_volume / ao_origin / ao_size / ao_strength). Funciona nos dois renderizadores.
-##   R = fração do céu/entorno aberto (0 = fechado, ~0,5 = rente a uma parede lisa, 1 = no ar)
-##   G = abrigo por cima (beiral, peitoril, sacada logo acima): 1 = coberto bem perto
-## Uso (cálculo, ~20-40 s):  var tex := await AOVolume.bake(no_pai, malhas, aabb, 0.5, altura_do_chao)
-##      ResourceSaver.save(tex, caminho);  AOVolume.apply(["reboco", ...], tex, aabb)
+## Volumetric ambient occlusion (3D texture) for buildings: inner corners, roof and ground joints, eaves.
+## Computed with (physics) rays on a world-space grid; saved to a file and read by the triplanar_relevo shader
+## (uniforms ao_volume / ao_origin / ao_size / ao_strength). Works in both renderers.
+##   R = fraction of open sky/surroundings (0 = enclosed, ~0.5 = flush with a flat wall, 1 = in the open)
+##   G = shelter from above (eave, sill, balcony just above): 1 = covered very close
+## Usage (bake, ~20-40 s):  var tex := await AOVolume.bake(parent_node, meshes, aabb, 0.5, ground_height)
+##      ResourceSaver.save(tex, path);  AOVolume.apply(["reboco", ...], tex, aabb)
 
 const RAY_LEN := 3.0
 const UP_LEN := 3.0
 
 static func _dirs() -> Array[Vector3]:
-	# 14 direções: 6 eixos + 8 diagonais (esfera inteira; a parede ao lado conta como "meio fechado")
+	# 14 directions: 6 axes + 8 diagonals (full sphere; a wall alongside counts as "half enclosed")
 	var d: Array[Vector3] = [Vector3.RIGHT, Vector3.LEFT, Vector3.UP, Vector3.DOWN, Vector3.FORWARD, Vector3.BACK]
 	for sx in [-1, 1]:
 		for sy in [-1, 1]:
@@ -65,7 +65,7 @@ static func bake(parent: Node3D, meshes: Array, box: AABB, voxel: float, ground:
 						if (hit.normal as Vector3).dot(d) > 0.0:
 							back += 1
 					if ground.is_valid():
-						# chão: corta o raio onde ele entra no relevo (4 amostras)
+						# ground: cuts the ray where it enters the terrain (4 samples)
 						for s in [0.25, 0.5, 0.75, 1.0]:
 							var pp: Vector3 = p + d * dist * s
 							if pp.y < ground.call(pp.x, pp.z):
@@ -79,7 +79,7 @@ static func bake(parent: Node3D, meshes: Array, box: AABB, voxel: float, ground:
 				var up := space.intersect_ray(q)
 				shelter[idx] = 0.0 if up.is_empty() else 1.0 - p.distance_to(up.position) / UP_LEN
 	body.queue_free()
-	# pontos dentro de paredes/chão: herdam a média dos vizinhos de fora (evita clarão na interpolação)
+	# points inside walls/ground: inherit the mean of outside neighbors (avoids light bleeding in interpolation)
 	for _pass in 3:
 		var fixed := open.duplicate()
 		for k in nz:
@@ -115,13 +115,13 @@ static func bake(parent: Node3D, meshes: Array, box: AABB, voxel: float, ground:
 		slices.append(Image.create_from_data(nx, ny, false, Image.FORMAT_RG8, data))
 	var tex := ImageTexture3D.new()
 	tex.create(Image.FORMAT_RG8, nx, ny, nz, false, slices)
-	print("AOVolume: %dx%dx%d em %.1f s" % [nx, ny, nz, (Time.get_ticks_msec() - t0) / 1000.0])
+	print("AOVolume: %dx%dx%d in %.1f s" % [nx, ny, nz, (Time.get_ticks_msec() - t0) / 1000.0])
 	return tex
 
-## Liga o volume aos materiais da biblioteca. box = a mesma AABB do cálculo; o tamanho coberto é o da grade.
+## Binds the volume to the library materials. box = the same AABB used for the bake; the covered size is the grid's.
 static func apply(material_names: Array, tex: ImageTexture3D, box: AABB, voxel: float, strength := 1.0) -> void:
 	var size := Vector3(tex.get_width() - 1, tex.get_height() - 1, tex.get_depth() - 1) * voxel
-	# UVW do texel i: (i + 0.5) / n -> origem e tamanho ajustados para o centro do primeiro/último texel
+	# UVW of texel i: (i + 0.5) / n -> origin and size adjusted to the center of the first/last texel
 	var n := Vector3(tex.get_width(), tex.get_height(), tex.get_depth())
 	var full := size * n / (n - Vector3.ONE)
 	var origin := box.position - (full - size) * 0.5

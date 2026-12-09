@@ -1,19 +1,19 @@
 class_name ArchDetail
-## Pós-processo de construções vindas do Sculta, aplicado ao instanciar o .glb (antes de MaterialLibrary.apply):
-##  - Imperfeição: subdivide as superfícies de alvenaria/telhado e ondula os vértices com ruído 3D em mundo
-##    (paredes deixam de ser perfeitamente planas; telhados "cedem"). O deslocamento depende só da posição,
-##    então peças vizinhas continuam encaixadas. Normais suavizadas dentro de cada face, quinas continuam vivas.
-##  - Janelas: nos materiais "janela"/"janela_escura" gera UV por vidro (0..1 na face) e um id por janela (UV2),
-##    usados pelo shader de interior falso. Devolve as janelas acesas (centro + direção para fora) para luzes.
-##  - Escorridos: nas paredes ("reboco", "pedra") grava COLOR.r = 1 - escorrido abaixo de cada janela (o shader
-##    triplanar_relevo escurece com estrias verticais, uniform drip_amount).
-## Uso: var acesas := ArchDetail.process(no_do_castelo)
+## Post-process for buildings coming from Sculta, applied when instancing the .glb (before MaterialLibrary.apply):
+##  - Imperfection: subdivides masonry/roof surfaces and wobbles the vertices with world-space 3D noise
+##    (walls stop being perfectly flat; roofs "sag"). The offset depends only on position,
+##    so neighboring pieces stay fitted together. Normals are smoothed within each face; edges stay sharp.
+##  - Windows: on the "janela"/"janela_escura" materials, generates a per-pane UV (0..1 over the face) and a per-window id (UV2),
+##    used by the fake-interior shader. Returns the lit windows (center + outward direction) for lights.
+##  - Drips: on walls ("reboco", "pedra") writes COLOR.r = 1 - drip below each window (the
+##    triplanar_relevo shader darkens it with vertical streaks, uniform drip_amount).
+## Usage: var lit := ArchDetail.process(castle_node)
 
-## Multiplica o tamanho máximo da aresta (2 = ~1/4 dos triângulos). A web usa 2.
+## Multiplies the maximum edge length (2 = ~1/4 of the triangles). The web uses 2.
 static var edge_scale := 1.0
 
 const WOBBLE := {
-	# material: [amplitude (m), frequência (1/m), tamanho máximo da aresta (m)]
+	# material: [amplitude (m), frequency (1/m), max edge length (m)]
 	"pedra": [0.045, 0.35, 0.6],
 	"reboco": [0.035, 0.35, 0.6],
 	"cantaria": [0.02, 0.35, 0.6],
@@ -22,7 +22,7 @@ const WOBBLE := {
 }
 const WINDOW_MATS := ["janela", "janela_escura"]
 const DRIP_MATS := ["reboco", "pedra"]
-const DRIP_LEN := 3.2 # metros abaixo do peitoril
+const DRIP_LEN := 3.2 # meters below the sill
 
 static func process(root: Node3D) -> Array:
 	var noise := FastNoiseLite.new()
@@ -33,7 +33,7 @@ static func process(root: Node3D) -> Array:
 	var all_windows: Array = []
 	var center := root.global_position
 	var nodes := root.find_children("*", "MeshInstance3D", true, false)
-	# janelas primeiro (as paredes precisam delas para os escorridos)
+	# windows first (walls need them for the drips)
 	for pass_windows in [true, false]:
 		for node in nodes:
 			var mi := node as MeshInstance3D
@@ -66,7 +66,7 @@ static func process(root: Node3D) -> Array:
 	return lit
 
 static func _expand(arrays: Array) -> Array:
-	# triângulos soltos: [posições, normais]
+	# unindexed triangles: [positions, normals]
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var idx = arrays[Mesh.ARRAY_INDEX]
@@ -81,13 +81,13 @@ static func _disp(p: Vector3, noise: FastNoiseLite, amp: float, freq: float) -> 
 	var q := p * freq / noise.frequency
 	return Vector3(noise.get_noise_3dv(q), noise.get_noise_3dv(q + Vector3(31.4, 7.7, 2.9)), noise.get_noise_3dv(q + Vector3(-5.1, 19.3, 41.7))) * amp
 
-## Escorrido (0..1) num ponto de parede: abaixo do peitoril de alguma janela da mesma face.
+## Drip (0..1) at a wall point: below the sill of some window on the same face.
 static func _drip(w: Vector3, wins: Array) -> float:
 	var best := 0.0
 	for win in wins:
 		var c: Vector3 = win[0]; var od: Vector3 = win[1]; var sz: Vector3 = win[2]
 		var rel := w - c
-		var depth := rel.dot(od) # parede fica ~0,9 m à frente do vidro
+		var depth := rel.dot(od) # the wall is ~0.9 m in front of the glass
 		if depth < 0.4 or depth > 1.6:
 			continue
 		var across := Vector3(od.z, 0, -od.x)
@@ -112,7 +112,7 @@ static func _wobble(arrays: Array, xf: Transform3D, noise: FastNoiseLite, cfg: A
 	for t in range(0, pv.size(), 3):
 		var a := pv[t]; var b := pv[t + 1]; var c := pv[t + 2]
 		var face_n := (pn[t] + pn[t + 1] + pn[t + 2]).normalized()
-		# janelas candidatas a escorrer nesta face (mesma direção, perto)
+		# windows that may drip on this face (same direction, nearby)
 		var cand: Array = []
 		if not wins.is_empty():
 			var wn := (xf.basis * face_n).normalized()
@@ -123,7 +123,7 @@ static func _wobble(arrays: Array, xf: Transform3D, noise: FastNoiseLite, cfg: A
 						cand.append(win)
 		var longest := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
 		var k := clampi(int(ceil(longest / seg)), 1, 40)
-		# grade baricêntrica k x k
+		# k x k barycentric grid
 		var grid: Array[Vector3] = []
 		var gdrip: Array[float] = []
 		for i in k + 1:
@@ -149,7 +149,7 @@ static func _wobble(arrays: Array, xf: Transform3D, noise: FastNoiseLite, cfg: A
 						cols.append(Color(1.0 - gdrip[q], 1, 1, 1))
 		for q in range(verts.size() - keys.size()):
 			keys.append(Vector4i(0, 0, 0, nkey.x * 100 + nkey.y * 10 + nkey.z))
-	# normais: soma das faces por (posição, face original) -> suave dentro da face, quina viva entre faces
+	# normals: sum of faces per (position, original face) -> smooth within a face, sharp edge between faces
 	var acc := {}
 	var fnorm := PackedVector3Array(); fnorm.resize(verts.size())
 	for t in range(0, verts.size(), 3):
@@ -159,7 +159,7 @@ static func _wobble(arrays: Array, xf: Transform3D, noise: FastNoiseLite, cfg: A
 			var key := Vector4i(roundi(p.x * 500), roundi(p.y * 500), roundi(p.z * 500), keys[t + q].w)
 			keys[t + q] = key
 			acc[key] = acc.get(key, Vector3.ZERO) + fn
-	# orientação: mantém o lado da normal original do Sculta
+	# orientation: keeps the side of Sculta's original normal
 	var norms := PackedVector3Array(); norms.resize(verts.size())
 	for i in verts.size():
 		norms[i] = (acc[keys[i]] as Vector3).normalized()
@@ -178,7 +178,7 @@ static func _wobble(arrays: Array, xf: Transform3D, noise: FastNoiseLite, cfg: A
 static func _window_uvs(arrays: Array, xf: Transform3D, center: Vector3, lit: Array) -> Array:
 	var tri := _expand(arrays)
 	var pv: PackedVector3Array = tri[0]; var pn: PackedVector3Array = tri[1]
-	# agrupa triângulos por vidro (caixas separadas): união por posições compartilhadas
+	# groups triangles per pane (separate boxes): union-find over shared positions
 	var parent := {}
 	var find := func(x: Vector3i) -> Vector3i:
 		var r := x
@@ -210,7 +210,7 @@ static func _window_uvs(arrays: Array, xf: Transform3D, center: Vector3, lit: Ar
 		var r: Vector3i = find.call(keyof.call(pv[i]))
 		var bb: AABB = boxes[r]
 		var w := xf * pv[i]
-		# eixo fino = normal do vidro; o outro horizontal é a largura
+		# thin axis = glass normal; the other horizontal one is the width
 		var across := bb.size.x if bb.size.x > bb.size.z else bb.size.z
 		var u := (w.x - bb.position.x) / maxf(bb.size.x, 0.001) if bb.size.x > bb.size.z else (w.z - bb.position.z) / maxf(bb.size.z, 0.001)
 		var v := (w.y - bb.position.y) / maxf(bb.size.y, 0.001)

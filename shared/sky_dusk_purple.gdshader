@@ -1,7 +1,7 @@
 shader_type sky;
-// Céu de anoitecer roxo, procedural: degradê (horizonte quente perto do sol -> lilás -> zênite violeta escuro),
-// sol amarelado baixo com halo, e duas camadas de nuvens (fbm) que derivam devagar, iluminadas por trás pelo sol
-// (bordas douradas) e roxas do lado oposto. O sol do céu segue o DirectionalLight3D da cena (LIGHT0).
+// Procedural purple dusk sky: gradient (warm horizon near the sun -> lilac -> dark violet zenith),
+// low yellowish sun with a halo, and two slowly drifting cloud layers (fbm), backlit by the sun
+// (golden edges) and purple on the opposite side. The sky's sun follows the scene's DirectionalLight3D (LIGHT0).
 render_mode use_half_res_pass;
 
 uniform vec3 zenith_color : source_color = vec3(0.10, 0.05, 0.22);
@@ -9,16 +9,16 @@ uniform vec3 mid_color : source_color = vec3(0.34, 0.13, 0.46);
 uniform vec3 horizon_color : source_color = vec3(0.62, 0.32, 0.55);
 uniform vec3 horizon_sun_color : source_color = vec3(1.0, 0.55, 0.3);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.78, 0.32);
-uniform float sun_size = 0.022;            // raio angular do disco (rad)
+uniform float sun_size = 0.022;            // angular radius of the disc (rad)
 uniform float sun_energy = 14.0;
 uniform vec3 cloud_dark : source_color = vec3(0.18, 0.1, 0.26);
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.62, 0.38);
-uniform float cloud_coverage = 0.48;       // 0 = céu limpo, 1 = encoberto
+uniform float cloud_coverage = 0.48;       // 0 = clear sky, 1 = overcast
 uniform float cloud_scale = 0.9;
 uniform vec2 wind = vec2(0.006, 0.002);
 uniform float energy = 1.0;
 uniform int cloud_octaves = 6;            // web: 3 (outdoor_preset.gd)
-// anoitecer (outdoor_preset.gd set_dusk): 0 = preset como está, 1 = noite com estrelas
+// nightfall (outdoor_preset.gd set_dusk): 0 = preset as is, 1 = night with stars
 uniform float night = 0.0;
 uniform vec3 night_zenith : source_color = vec3(0.012, 0.012, 0.045);
 uniform vec3 night_horizon : source_color = vec3(0.07, 0.05, 0.13);
@@ -47,43 +47,43 @@ void sky() {
 	float h = d.y;
 	float toward_sun = pow(clamp(mu * 0.5 + 0.5, 0.0, 1.0), 7.0);
 
-	// degradê
+	// gradient
 	vec3 hor = mix(horizon_color, horizon_sun_color, toward_sun);
 	vec3 col = mix(hor, mid_color, smoothstep(0.0, 0.22, h));
 	col = mix(col, zenith_color, smoothstep(0.18, 0.75, h));
 	col = h < 0.0 ? mix(hor * 0.85, cloud_dark * 0.6, smoothstep(0.0, -0.3, h)) : col;
-	// halo do sol (espalhamento) + disco
+	// sun halo (scattering) + disc
 	col += sun_color * (pow(max(mu, 0.0), 30.0) * 0.35 + pow(max(mu, 0.0), 400.0) * 1.5);
 	float disc = smoothstep(cos(sun_size), cos(sun_size * 0.85), mu);
 
-	// nuvens (no passe de cubemap usa menos oitavas)
+	// clouds (fewer octaves in the cubemap pass)
 	int oct = AT_CUBEMAP_PASS ? 3 : cloud_octaves;
 	if (h > 0.0) {
 		vec2 uv = d.xz / (h + 0.12) * cloud_scale + TIME * wind;
 		float n = fbm(uv, oct);
 		float n2 = fbm(uv * 2.7 + 5.0 - TIME * wind * 1.6, oct);
 		float dens = smoothstep(1.0 - cloud_coverage, 1.0 - cloud_coverage + 0.32, n * 0.75 + n2 * 0.35);
-		dens *= smoothstep(0.0, 0.1, h); // somem no horizonte (névoa)
-		// iluminação: borda fina e lado do sol ficam dourados; miolo e lado oposto, roxos
+		dens *= smoothstep(0.0, 0.1, h); // fade out at the horizon (haze)
+		// lighting: thin edge and sun side turn golden; core and opposite side, purple
 		float thin = 1.0 - smoothstep(0.0, 0.7, dens);
 		float lit = clamp(toward_sun * 1.3 + thin * pow(max(mu, 0.0), 6.0) * 2.5, 0.0, 1.6);
 		vec3 ccol = mix(cloud_dark, cloud_lit, clamp(lit * 0.8, 0.0, 1.0)) + cloud_lit * thin * pow(max(mu, 0.0), 40.0) * 3.0;
 		col = mix(col, ccol, dens * 0.92);
-		disc *= 1.0 - dens; // nuvem na frente esconde o sol
+		disc *= 1.0 - dens; // a cloud in front hides the sun
 	}
-	col +=sun_color * disc * sun_energy * smoothstep(-0.02, 0.01, sd.y); // disco some abaixo do horizonte
+	col +=sun_color * disc * sun_energy * smoothstep(-0.02, 0.01, sd.y); // disc disappears below the horizon
 
 	if (night > 0.0) {
-		// brilho residual (afterglow) na faixa do horizonte do lado do sol, que esfria e encolhe com a noite
+		// afterglow along the horizon on the sun side, cooling and shrinking as night falls
 		vec2 az = normalize(sd.xz + vec2(1e-4));
 		float side = pow(max(dot(normalize(d.xz + vec2(1e-4)), az), 0.0), 3.0);
 		float band = exp(-max(h, 0.0) * mix(9.0, 22.0, night));
 		vec3 ncol = mix(night_horizon, night_zenith, smoothstep(0.0, 0.5, h));
 		ncol += afterglow_color * side * band * (1.0 - night) * 1.4;
 		ncol = h < 0.0 ? night_horizon * 0.5 : ncol;
-		// nuvens viram silhuetas escuras contra o resto de luz
+		// clouds become dark silhouettes against the remaining light
 		col = mix(col, ncol, smoothstep(0.0, 1.0, night));
-		// estrelas: uma por célula de uma grade no domo, piscando
+		// stars: one per cell of a grid on the dome, twinkling
 		if (h > 0.04) {
 			vec2 g = d.xz / (h + 0.35) * 70.0;
 			vec2 cell = floor(g);

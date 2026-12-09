@@ -1,8 +1,8 @@
 shader_type spatial;
-// Terreno realista: chão de floresta (com manchas de folhas secas) no plano, rocha nas encostas e musgo
-// sobre a rocha voltada para cima. Usa o mapa de escoamento do gerador (R = ravinas, G = sedimento) para
-// escurecer/umedecer as ravinas e juntar folhas onde a água deposita. Anti-repetição: cada textura é
-// amostrada em duas escalas com rotação, misturadas por ruído, e há variação de tom em grande escala.
+// Realistic terrain: forest floor (with patches of dry leaves) on flat ground, rock on slopes and moss
+// on upward-facing rock. Uses the generator's runoff map (R = gullies, G = sediment) to
+// darken/wet the gullies and gather leaves where water deposits. Anti-tiling: each texture is
+// sampled at two rotated scales, blended by noise, plus large-scale tone variation.
 
 uniform sampler2D ground_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ground_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -15,7 +15,7 @@ uniform sampler2D rock_arm : hint_default_white, filter_linear_mipmap_anisotropi
 uniform sampler2D moss_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D moss_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D flow_map : filter_linear, repeat_disable;
-// trilha de terra batida (tools/gen_path.py): R = 1 no centro do caminho
+// packed-dirt trail (tools/gen_path.py): R = 1 at the trail center
 uniform sampler2D path_map : hint_default_black, filter_linear, repeat_disable;
 uniform vec3 path_tint : source_color = vec3(0.55, 0.45, 0.34);
 uniform float terrain_size = 420.0;
@@ -42,15 +42,15 @@ float vnoise(vec2 p) {
 }
 mat2 rot(float a) { return mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))); }
 
-// amostra plana (xz) com anti-repetição: duas escalas/rotações misturadas por ruído
-uniform bool lite = false; // web: uma amostra só (sem anti-repetição)
+// planar (xz) sample with anti-tiling: two scales/rotations blended by noise
+uniform bool lite = false; // web: a single sample (no anti-tiling)
 vec4 flat_sample(sampler2D t, vec2 p, float mixn) {
 	vec4 a = texture(t, p);
 	if (lite) return a;
 	vec4 b = texture(t, rot(1.1) * p * 0.57 + vec2(0.37, 0.71));
 	return mix(a, b, mixn);
 }
-// triplanar comum (rocha/musgo); normal devolvida em mundo
+// plain triplanar (rock/moss); returns a world-space normal
 vec4 tri(sampler2D t, vec3 p, vec3 w) {
 	return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z;
 }
@@ -73,7 +73,7 @@ void fragment() {
 	float macro = vnoise(wpos.xz * 0.02) * 0.6 + vnoise(wpos.xz * 0.07) * 0.4;
 	float mixn = smoothstep(0.3, 0.7, vnoise(wpos.xz * 0.11));
 
-	// chão: floresta + manchas de folhas onde há sedimento/ruído
+	// ground: forest + leaf patches where there is sediment/noise
 	vec2 gp = wpos.xz * ground_scale;
 	vec3 g_alb = flat_sample(ground_albedo, gp, mixn).rgb;
 	vec3 g_arm = flat_sample(ground_arm, gp, mixn).rgb;
@@ -86,7 +86,7 @@ void fragment() {
 	g_alb *= ground_tint * mix(0.75, 1.15, macro);
 	vec3 g_nw = normalize(vec3(g_n.x, g_n.z, g_n.y));
 
-	// rocha nas encostas + musgo na rocha voltada para cima
+	// rock on slopes + moss on upward-facing rock
 	vec3 rp = wpos * rock_scale;
 	vec3 r_alb = tri(rock_albedo, rp, w).rgb * rock_tint * mix(0.8, 1.1, macro);
 	vec3 r_arm = tri(rock_arm, rp, w).rgb;
@@ -101,7 +101,7 @@ void fragment() {
 	vec3 alb = mix(g_alb, r_alb, rockness);
 	vec3 arm = mix(g_arm, r_arm, rockness);
 	vec3 pert = mix(g_nw - vec3(0.0, 1.0, 0.0), r_nw - n, rockness);
-	// trilha: terra batida mais clara, sem folhas nem rocha, com sulcos de roda e borda irregular
+	// trail: lighter packed dirt, no leaves or rock, with wheel ruts and a ragged edge
 	float path = texture(path_map, fuv).r;
 	path = smoothstep(0.25, 0.6, path + (vnoise(wpos.xz * 1.7) - 0.5) * 0.35);
 	if (path > 0.0) {
@@ -114,13 +114,13 @@ void fragment() {
 		pert = mix(pert, pert * 0.3, path);
 		rockness *= 1.0 - path;
 	}
-	// ravinas: mais escuras e úmidas
+	// gullies: darker and wetter
 	float wet = smoothstep(0.35, 0.9, flow.r);
 	alb *= mix(1.0, 0.6, wet);
 	float rough = mix(arm.g, arm.g * 0.55, wet);
 
-	// normal do detalhe somada à normal da malha
-	// detalhe das texturas (inclinação relativa ao "para cima") aplicado sobre a normal da malha
+	// detail normal added to the mesh normal
+	// texture detail (tilt relative to "up") applied on top of the mesh normal
 	vec3 nfinal = normalize(n + pert);
 	ALBEDO = alb;
 	AO = arm.r;
