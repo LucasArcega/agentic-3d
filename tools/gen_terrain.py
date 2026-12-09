@@ -1,13 +1,13 @@
-"""Gera o relevo do cenário externo: morro central + serras ao fundo, com erosão hidráulica.
+"""Generate the outdoor terrain: central hill + ridges in the background, with hydraulic erosion.
 
-Uso:
-    python tools/gen_terrain.py --out projetos/<nome>/gerado [--seed 3] [--drops 160000] [--preview saida.png]
+Usage:
+    python tools/gen_terrain.py --out projetos/<name>/gerado [--seed 3] [--drops 160000] [--preview out.png]
 
-Saídas (na pasta --out do projeto):
-  terrain.bin       float32: [N, tamanho_m, topo_y, platô_m] + N*N alturas (linha = z, coluna = x)
-  terrain_flow.png  R = escoamento (ravinas úmidas), G = sedimento depositado; mapeia o quadrado
-                    [-tamanho/2, +tamanho/2] em x/z. Usado pelo shader do terreno.
-A cena lê o .bin com TerrainData (shared/terrain_data.gd). Precisa de numpy e Pillow.
+Outputs (in the project's --out folder):
+  terrain.bin       float32: [N, size_m, top_y, plateau_m] + N*N heights (row = z, column = x)
+  terrain_flow.png  R = runoff (wet gullies), G = deposited sediment; maps the square
+                    [-size/2, +size/2] in x/z. Used by the terrain shader.
+The scene reads the .bin with TerrainData (shared/terrain_data.gd). Needs numpy and Pillow.
 """
 import argparse
 import struct
@@ -25,7 +25,7 @@ PLATEAU = 21.0
 
 
 def value_noise(x, z, freq, rng):
-    """Ruído de gradiente (Perlin) remapeado para 0..1; domínio girado por chamada (sem padrão em grade)."""
+    """Gradient (Perlin) noise remapped to 0..1; domain rotated per call (no grid pattern)."""
     g = 256
     ang = rng.uniform(0, 2 * np.pi, (g, g))
     gxs, gzs = np.cos(ang), np.sin(ang)
@@ -72,13 +72,13 @@ def smoothstep(a, b, x):
 def base_height(rng):
     xs = np.linspace(-SIZE / 2, SIZE / 2, N)
     X, Z = np.meshgrid(xs, xs)  # H[z, x]
-    # leve distorção do domínio: o morro não fica um sino perfeito
+    # slight domain warp: the hill is not a perfect bell
     wx = (fbm(X, Z, 0.012, 3, rng) - 0.5) * 22
     wz = (fbm(X, Z, 0.012, 3, rng) - 0.5) * 22
     Xw, Zw = X + wx, Z + wz
     r = np.sqrt(Xw ** 2 + Zw ** 2)
     hill = HILL_HEIGHT * np.exp(-(r ** 2) / (2 * HILL_RADIUS ** 2))
-    # serras ao fundo: cristas (ridged) + massa de baixa frequência
+    # background ridges: crests (ridged) + low-frequency mass
     far = smoothstep(70, 190, np.sqrt(X ** 2 + Z ** 2))
     mass = fbm(Xw, Zw, 0.006, 3, rng) * 40
     crest = fbm(Xw, Zw, 0.014, 5, rng, ridged=True) * 28
@@ -87,7 +87,7 @@ def base_height(rng):
 
 
 def erode(H, drops, rng, cell):
-    """Erosão hidráulica por gotas, em lotes vetorizados. Devolve (H, escoamento, depósito)."""
+    """Droplet hydraulic erosion, in vectorized batches. Returns (H, runoff, deposit)."""
     n = H.shape[0]
     flow = np.zeros_like(H)
     depo = np.zeros_like(H)
@@ -146,7 +146,7 @@ def erode(H, drops, rng, cell):
             deposit_mask = (s > cap) | (dh > 0)
             amt_dep = np.where(dh > 0, np.minimum(dh, s), (s - cap) * k_dep)
             amt_ero = np.minimum((cap - s) * k_ero, -dh)
-            amt = np.where(deposit_mask, amt_dep, -amt_ero)  # + deposita, - escava
+            amt = np.where(deposit_mask, amt_dep, -amt_ero)  # + deposits, - digs
             splat(H, i00, fx, fz, amt)
             splat(depo, i00, fx, fz, np.maximum(amt, 0))
             splat(flow, i00, fx, fz, w)
@@ -166,18 +166,18 @@ def blur(a, k=1):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=3)
-    ap.add_argument("--drops", type=int, default=160000)
-    ap.add_argument("--preview")
-    ap.add_argument("--out", required=True, help="pasta do projeto, ex.: projetos/draculas_castle/gerado")
+    ap = argparse.ArgumentParser(description="Generate the outdoor terrain (terrain.bin + terrain_flow.png).")
+    ap.add_argument("--seed", type=int, default=3, help="random seed (reproducible output)")
+    ap.add_argument("--drops", type=int, default=160000, help="number of erosion droplets")
+    ap.add_argument("--preview", help="optional shaded preview PNG")
+    ap.add_argument("--out", required=True, help="project folder, e.g. projetos/draculas_castle/gerado")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     X, Z, H = base_height(rng)
     cell = SIZE / (N - 1)
     H, flow, depo = erode(H, a.drops, rng, cell)
-    H = blur(H, 1)  # tira os picos de 1 célula da erosão
-    # platô do castelo: achata o topo e funde com a encosta
+    H = blur(H, 1)  # removes 1-cell spikes left by erosion
+    # castle plateau: flattens the top and blends it into the slope
     r = np.sqrt(X ** 2 + Z ** 2)
     top_y = float(H[r < 6].mean())
     t = smoothstep(PLATEAU, PLATEAU + 8, r)
@@ -197,7 +197,7 @@ def main():
         gz, gx = np.gradient(H, cell)
         shade = np.clip(0.5 + (-gx * 0.6 - gz * 0.6) / np.sqrt(1 + gx ** 2 + gz ** 2), 0, 1)
         Image.fromarray((shade * 255).astype(np.uint8)).save(a.preview)
-    print(f"ok N={N} topo={top_y:.2f} faixa={H.min():.1f}..{H.max():.1f}")
+    print(f"ok N={N} top={top_y:.2f} range={H.min():.1f}..{H.max():.1f}")
 
 
 if __name__ == "__main__":

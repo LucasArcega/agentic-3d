@@ -1,10 +1,10 @@
-"""Gera as texturas da vegetação rasteira (cartões com transparência), em assets/generated/:
-  grass_tuft.png  tufo de capim (folhas finas saindo da base, embaixo)
-  ivy.png         ramo de hera (folhas lobadas em hastes), para cobrir paredes
-  fern.png        folha de samambaia (haste da base, embaixo, até a ponta, em cima, com folíolos)
+"""Generate the ground-cover vegetation textures (cards with transparency) into assets/generated/:
+  grass_tuft.png  grass tuft (thin blades rising from the base, at the bottom)
+  ivy.png         ivy sprig (lobed leaves on stems), to cover walls
+  fern.png        fern frond (stem from the base, at the bottom, to the tip, at the top, with leaflets)
 
-Uso: python tools/gen_ground_cover.py [--seed 5]
-Mesmo esquema de tools/gen_pine_frond.py: alfa binário (alpha scissor) e cor sangrada no fundo.
+Usage: python tools/gen_ground_cover.py [--seed 5]
+Same scheme as tools/gen_pine_frond.py: binary alpha (alpha scissor) and color bled into the background.
 """
 import argparse
 import math
@@ -23,7 +23,7 @@ def finish(img, path):
     base = Image.composite(rgb, bled, alpha)
     Image.merge("RGBA", (*base.split(), alpha)).save(path)
     cov = sum(1 for v in alpha.get_flattened_data() if v) / (img.size[0] * img.size[1])
-    print("ok", path.name, img.size, f"cobertura {cov:.2f}")
+    print("ok", path.name, img.size, f"coverage {cov:.2f}")
 
 
 def grass(rng):
@@ -61,7 +61,7 @@ def fern(rng):
         nx, ny = w / 2 + math.sin(t * 2.2) * 18, h - 4 - (h - 30) * (i + 1) / steps
         d.line([(x, y), (nx, ny)], fill=(60, 80, 30, 255), width=max(2, int(6 * (1 - t))))
         if t > 0.08:
-            # folíolos: maiores no meio da folha, cada um com recortes (lóbulos)
+            # leaflets: larger mid-frond, each with notches (lobes)
             size = math.sin(min(1, (t - 0.08) / 0.92) * math.pi) ** 0.7 * 200 + 12
             for side in (-1, 1):
                 ang = math.radians(rng.uniform(62, 78))
@@ -80,7 +80,7 @@ def fern(rng):
 
 
 def ivy_leaf(d, cx, cy, size, ang, col, vein):
-    # folha de hera: 5 lóbulos (contorno polar), com nervuras claras
+    # ivy leaf: 5 lobes (polar outline), with light veins
     pts = []
     for i in range(60):
         t = i / 60 * 2 * math.pi
@@ -98,7 +98,7 @@ def ivy(rng):
     w, h = 512, 512
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    # hastes serpenteando de baixo para cima, folhas alternadas
+    # stems winding from bottom to top, alternating leaves
     for stem in range(4):
         x, y = rng.uniform(80, 430), h - 2
         a = -math.pi / 2 + rng.uniform(-0.5, 0.5)
@@ -120,8 +120,8 @@ def ivy(rng):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=5)
+    ap = argparse.ArgumentParser(description="Generate ground-cover vegetation cards into assets/generated/.")
+    ap.add_argument("--seed", type=int, default=5, help="random seed (reproducible output)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     grass(random.Random(a.seed))

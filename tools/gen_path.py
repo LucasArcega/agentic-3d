@@ -1,12 +1,12 @@
-"""Trilha de terra no relevo: caminho de menor custo (A*, penaliza inclinação) entre pontos do mundo Godot (x, z).
+"""Dirt trail on the terrain: least-cost path (A*, penalizes slope) between Godot world points (x, z).
 
-Uso:
+Usage:
     python tools/gen_path.py --dir projetos/draculas_castle/gerado --from=13.5,7.9 --to=-125,-80 \
         --avoid=-13,-11,21,6.8 [--via=x,z] [--width 2.4] [--res 1024]
-    (use "--opção=valor": valores negativos sem "=" confundem o argparse)
+    (use "--option=value": negative values without "=" confuse argparse)
 
-Lê terrain.bin (TerrainData) e grava terrain_path.png (L: 255 = centro da trilha, borda suave), no mesmo quadrado
-do terrain_flow.png. O shader `terreno` desenha a terra batida; a cena evita árvores, pedras e mato sobre a trilha.
+Reads terrain.bin (TerrainData) and writes terrain_path.png (L: 255 = trail center, soft edge), over the same square
+as terrain_flow.png. The `terreno` shader draws the packed dirt; the scene keeps trees, rocks and brush off the trail.
 """
 import argparse
 import heapq
@@ -69,14 +69,14 @@ def chaikin(pts, it=3):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", required=True)
-    ap.add_argument("--from", dest="src", required=True)
-    ap.add_argument("--to", required=True)
-    ap.add_argument("--via", action="append", default=[])
-    ap.add_argument("--avoid", help="retângulo x0,z0,x1,z1 proibido (o castelo)")
-    ap.add_argument("--width", type=float, default=2.4)
-    ap.add_argument("--res", type=int, default=1024)
+    ap = argparse.ArgumentParser(description="Least-cost dirt trail over terrain.bin -> terrain_path.png.")
+    ap.add_argument("--dir", required=True, help="folder with terrain.bin (output goes there too)")
+    ap.add_argument("--from", dest="src", required=True, help="start point x,z")
+    ap.add_argument("--to", required=True, help="end point x,z")
+    ap.add_argument("--via", action="append", default=[], help="intermediate point x,z (repeatable)")
+    ap.add_argument("--avoid", help="forbidden rectangle x0,z0,x1,z1 (the castle)")
+    ap.add_argument("--width", type=float, default=2.4, help="trail width in meters")
+    ap.add_argument("--res", type=int, default=1024, help="output image resolution")
     a = ap.parse_args()
     d = Path(a.dir)
     n, size, H = load_terrain(d / "terrain.bin")
@@ -97,7 +97,7 @@ def main():
     world = [(i * cell - size / 2, j * cell - size / 2) for j, i in cells]
     world = [pts[0]] + world[::2] + [pts[-1]]
     world = chaikin(world, 3)
-    # rasteriza: linha larga + borda suave
+    # rasterize: wide line + soft edge
     r = a.res
     sc = r / size
     img = Image.new("L", (r, r), 0)
@@ -107,7 +107,7 @@ def main():
     img = img.filter(ImageFilter.GaussianBlur(radius=max(0.6, 0.35 * a.width * sc)))
     img.save(d / "terrain_path.png")
     length = sum(math.dist(p, q) for p, q in zip(world[:-1], world[1:]))
-    print(f"trilha: {len(world)} pontos, {length:.0f} m -> {d / 'terrain_path.png'}")
+    print(f"trail: {len(world)} points, {length:.0f} m -> {d / 'terrain_path.png'}")
 
 
 if __name__ == "__main__":
