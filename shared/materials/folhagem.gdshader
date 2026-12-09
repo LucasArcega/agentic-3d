@@ -1,6 +1,6 @@
 shader_type spatial;
-// Folhagem em "cartões" (galhos texturizados com transparência): recorte por alfa, dupla face,
-// tom por instância (MultiMesh) x sombreamento por vértice, luz atravessando as agulhas e vento.
+// Foliage "cards" (textured branches with transparency): alpha cutout, double-sided,
+// per-instance tint (MultiMesh) x per-vertex shading, light passing through the needles, and wind.
 render_mode cull_disabled;
 
 uniform sampler2D frond_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -11,7 +11,7 @@ uniform float wind_speed = 1.3;
 uniform vec2 wind_dir = vec2(1.0, 0.3);
 
 void vertex() {
-	// vento: balança mais nas pontas dos galhos (UV.y = 0 na ponta) e no alto da árvore
+	// wind: sways more at the branch tips (UV.y = 0 at the tip) and high in the tree
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float phase = dot(origin.xz, vec2(0.13, 0.07));
 	float tip = 1.0 - UV.y;

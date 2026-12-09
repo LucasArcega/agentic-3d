@@ -1,7 +1,7 @@
 class_name MaterialLibrary
-## Troca os materiais de um modelo importado (ex.: .glb do Sculta) pelos materiais texturizados
-## de res://shared/materials/ com o mesmo nome. No Sculta: mat("pedra", ...) -> pedra.tres.
-## Materiais sem correspondente (ex.: "luz", emissivo) ficam como vieram do modelo.
+## Replaces the materials of an imported model (e.g. a Sculta .glb) with the textured materials
+## in res://shared/materials/ of the same name. In Sculta: mat("pedra", ...) -> pedra.tres.
+## Materials without a match (e.g. "luz", emissive) stay as they came from the model.
 
 const DIR := "res://shared/materials/"
 

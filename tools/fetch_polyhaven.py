@@ -1,11 +1,11 @@
-"""Baixa assets CC0 do Poly Haven para assets/ (texturas PBR, HDRIs e modelos glTF).
+"""Download CC0 assets from Poly Haven into assets/ (PBR textures, HDRIs and glTF models).
 
-Uso:
+Usage:
     python tools/fetch_polyhaven.py castle_wall_slates clay_roof_tiles_02 --res 1k
     python tools/fetch_polyhaven.py belfast_sunset_puresky --res 2k
 
-O tipo (textura, hdri, modelo) vem da própria API. Cada asset baixado é registrado em
-assets/polyhaven.json (id, tipo, resolução, licença). Arquivos já existentes são pulados.
+The kind (texture, hdri, model) comes from the API itself. Each downloaded asset is recorded in
+assets/polyhaven.json (id, type, resolution, license). Files that already exist are skipped.
 """
 import argparse
 import json
@@ -17,7 +17,7 @@ API = "https://api.polyhaven.com"
 UA = {"User-Agent": "agentic-3d-pipeline"}
 ROOT = Path(__file__).resolve().parent.parent / "assets"
 TYPES = {0: "hdris", 1: "textures", 2: "models"}
-# mapas: cor, normal (OpenGL), AO/Rough/Metal empacotados e altura (para relevo/parallax)
+# maps: color, normal (OpenGL), packed AO/Rough/Metal and height (for relief/parallax)
 TEXTURE_MAPS = {"Diffuse": "diff", "nor_gl": "nor_gl", "arm": "arm", "Displacement": "disp"}
 
 
@@ -75,21 +75,21 @@ def fetch(asset_id, res):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("ids", nargs="+")
-    ap.add_argument("--res", default="1k")
+    ap = argparse.ArgumentParser(description="Download CC0 assets from Poly Haven into assets/.")
+    ap.add_argument("ids", nargs="+", help="Poly Haven asset ids")
+    ap.add_argument("--res", default="1k", help="resolution (1k, 2k, 4k, 8k); falls back to the nearest available")
     a = ap.parse_args()
     manifest_path = ROOT / "polyhaven.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf8")) if manifest_path.exists() else {}
     for asset_id in a.ids:
         try:
             kind, name, got = fetch(asset_id, a.res)
-        except Exception as e:  # segue para o próximo asset
-            print(f"ERRO {asset_id}: {e}", file=sys.stderr)
+        except Exception as e:  # move on to the next asset
+            print(f"ERROR {asset_id}: {e}", file=sys.stderr)
             continue
         manifest[asset_id] = {"type": kind, "name": name, "res": a.res, "license": "CC0",
                               "url": f"https://polyhaven.com/a/{asset_id}"}
-        print(f"{kind:9} {asset_id}: {len(got)} arquivo(s) novo(s)")
+        print(f"{kind:9} {asset_id}: {len(got)} new file(s)")
     ROOT.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf8")
 

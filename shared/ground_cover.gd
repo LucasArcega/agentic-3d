@@ -1,8 +1,8 @@
 class_name GroundCover
-## Malhas da vegetação rasteira em cartões (texturas de tools/gen_ground_cover.py, material "grama"/"samambaia"
-## da biblioteca, shader folhagem). Pensadas para MultiMesh com cor por instância.
+## Ground-cover vegetation card meshes (textures from tools/gen_ground_cover.py, library material "grama"/"samambaia",
+## folhagem shader). Meant for MultiMesh with per-instance color.
 
-## Tufo de capim: 3 cartões verticais cruzados.
+## Grass tuft: 3 crossed vertical cards.
 static func grass_mesh(width := 1.0, height := 0.75) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -12,7 +12,7 @@ static func grass_mesh(width := 1.0, height := 0.75) -> ArrayMesh:
 		_quad(st, -side, side, side + Vector3(0, height, 0), -side + Vector3(0, height, 0))
 	return st.commit()
 
-## Samambaia: folhas em arco saindo do centro (cada folha = 2 segmentos, subindo e depois caindo).
+## Fern: arching fronds from the center (each frond = 2 segments, rising then falling).
 static func fern_mesh(fronds := 7, length := 1.2, seed_value := 9) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -27,7 +27,7 @@ static func fern_mesh(fronds := 7, length := 1.2, seed_value := 9) -> ArrayMesh:
 		var p0 := Vector3.ZERO
 		var p1 := dir * l * 0.45 + Vector3(0, l * 0.5, 0)
 		var p2 := dir * l * 0.95 + Vector3(0, l * 0.25, 0)
-		# meio da folha (UV 0.5) no ponto alto do arco
+		# frond middle (UV 0.5) at the top of the arc
 		_strip(st, [p0, p1, p2], [1.0, 0.5, 0.0], side * w * 0.5)
 	return st.commit()
 
@@ -37,7 +37,7 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 	for idx in [0, 1, 2, 0, 2, 3]:
 		st.set_normal(Vector3.UP)
 		st.set_uv(uvs[idx])
-		var s := 0.55 if idx < 2 else 1.0 # base mais escura (oclusão)
+		var s := 0.55 if idx < 2 else 1.0 # darker base (occlusion)
 		st.set_color(Color(s, s, s))
 		st.add_vertex(verts[idx])
 

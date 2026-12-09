@@ -1,8 +1,8 @@
 extends SceneTree
-## Gera versões simplificadas das pedras do Poly Haven (o glTF tem ~16,5 mil triângulos por pedra).
-## Uso: godot_console --headless --path . --script tools/gen_rock_lods.gd
-## Saída: assets/generated/rocks_mid.res (~2 mil tris/pedra, pedras grandes na web)
-##        assets/generated/rocks_low.res (~400 tris/pedra, pedrinhas espalhadas)
+## Generates simplified versions of the Poly Haven rocks (the glTF has ~16.5k triangles per rock).
+## Usage: godot_console --headless --path . --script tools/gen_rock_lods.gd
+## Output: assets/generated/rocks_mid.res (~2k tris/rock, large rocks on the web)
+##         assets/generated/rocks_low.res (~400 tris/rock, scattered pebbles)
 
 const SRC := "res://assets/models/rock_moss_set_01/rock_moss_set_01_1k.gltf"
 
@@ -16,7 +16,7 @@ func _init() -> void:
 		for m in meshes:
 			out.meshes.append(_simplify(m, level[1]))
 		ResourceSaver.save(out, "res://assets/generated/rocks_%s.res" % level[0])
-		print("rocks_%s: %d malhas" % [level[0], out.meshes.size()])
+		print("rocks_%s: %d meshes" % [level[0], out.meshes.size()])
 	src.free()
 	quit()
 
