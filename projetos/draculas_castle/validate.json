@@ -1,0 +1,15 @@
+{
+  "scene": "projetos/draculas_castle/castelo.tscn",
+  "shot_delay": {"desktop": 6, "web": 5},
+  "shots": [
+    {"name": "overview", "args": ["--cam=2.4,0.12,40,6,14,0"]},
+    {"name": "front", "args": ["--cam=0.15,0.06,22,6,5,6"]},
+    {"name": "back", "args": ["--cam=3.3,0.1,24,0,5,-5"]},
+    {"name": "gate", "args": ["--cine-t=22"]},
+    {"name": "horizon", "args": ["--cine-t=40"]}
+  ],
+  "bench": {"args": [["--cine-t=22"], ["--cine-t=34"], ["--cine-t=50"]], "seconds": 6, "resolution": "1920x1080"},
+  "budget": {"fps_min": 23.0, "web_tris_max": 700000},
+  "bake_delay": 60,
+  "ignore_errors": ["leaked"]
+}

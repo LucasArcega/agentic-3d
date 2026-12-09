@@ -22,5 +22,9 @@ paths:
   Meça com `-- --tris` / `-- --bench` e `?t=..&fps=0` na web (`docs/desempenho.md`).
 - Transparente (partículas, alfa) só aparece com `render_priority = 127` (o `FilmFinish` copia a tela antes e a cobre).
   `CPUParticles3D` criado por código: `restart()` depois do `add_child`.
-- Toda mudança visual: print desktop **e** `--rendering-method gl_compatibility`, de perto e de longe.
+- Cena nova: `extends SceneBase` (`shared/scene_base.gd`) e implementar só `_build()` e os ganchos (`_cine_build`,
+  `_on_cine_frame`, `_tick`, `_on_key`); não sobrescrever `_ready`/`_process`/`_unhandled_input`. Flags, câmera, música,
+  perfil `WEB` e cache de GI (`voxel_gi()`, `bake_requested()`) vêm da base. Projeto novo ganha `validate.json`.
+- Prints, `--bench` e `--tris` rodados à mão: sempre com `--window-minimized` (mesma imagem e FPS, sem janela na tela).
+- Toda mudança visual: `python tools/validate.py <projeto>` (desktop **e** web, de perto e de longe); `--full` mede FPS.
 - Detalhes: `docs/cenario-externo.md`, `docs/ambiente-e-luz.md`.

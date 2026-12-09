@@ -2,6 +2,22 @@
 
 `G` = `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
 
+## Validação em um comando
+
+`python tools/validate.py <projeto> [--full] [--bake] [--export] [--only=desktop|web] [--shots=a,b] [--skip-import]`
+
+- Lê `projetos/<projeto>/validate.json` (cena, enquadramentos, orçamento) e faz: `--import` → prints de cada
+  enquadramento no desktop **e** na web (dois Godot em paralelo) → folha de contato → varredura de erros de script e
+  shader. `--full` soma `--bench` no desktop (1920×1080, FPS mínimo do orçamento) e `--tris` na web (teto de
+  triângulos); `--bake` recalcula GI/oclusão antes; `--export` exporta a web no fim.
+- Saída em `build/validate/<projeto>/`: um PNG por enquadramento e renderizador, `contact.png` (linhas =
+  enquadramentos, colunas = desktop | web) e `report.md`. Código de saída 1 se houver erro ou orçamento estourado.
+- Tempos no castelo: só prints ~2 min; `--full` ~3,5 min; `--export` +1 min.
+- As janelas do Godot abrem **minimizadas** (`--window-minimized`): o print e o FPS saem iguais e nada aparece na tela.
+  `--show` mostra as janelas. `--headless` não serve para print (não renderiza).
+- `ignore_errors` no json lista erros conhecidos e inofensivos (ex.: `leaked` de textura ao fechar no Compatibility).
+- Cena com sorteio (ex.: flanges) deve fixar a semente quando houver `--shot` para os prints serem comparáveis.
+
 ## Prints
 
 | Comando | Para quê |
@@ -13,6 +29,8 @@
 | `... -- --bake-gi` | Recalcula e salva o VoxelGI (~20 s) |
 | `G --headless --path . --import` (2×) | Importar assets novos antes de printar |
 | `... -- --tris` / `-- --bench=6` | Triângulos por objeto / FPS e tempo de GPU (ver `docs/desempenho.md`) |
+
+Rodando à mão, use também `--window-minimized` (antes da cena) para não abrir janela na frente do usuário.
 
 Enquadramentos úteis: paredes `0.5,0.05,24,2,6,5`; janelas de perto `0.35,0.02,6,1,6.5,5`; portão `0.35,0.05,12,13,2,6`;
 telhados `-0.3,0.25,32,-3,16,0`; bandeira `-0.3,0.15,14,-4,27,1`; floresta `-0.6,0.02,30,-20,-8,30`.

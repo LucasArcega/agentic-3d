@@ -37,6 +37,7 @@ projetos/<p>/modelos/<m>.sculta ──sculta eval --scene──► <m>.glb
 | `pine_builder.gd` (`PineBuilder`) | Malha de pinheiro (cartões de galho + miolo) |
 | `ground_cover.gd` (`GroundCover`) | Malhas de capim e samambaia |
 | `film_finish.gd/.gdshader` (`FilmFinish`) | Vinheta, grão e aberração na câmera |
+| `scene_base.gd` (`SceneBase`) | Base das cenas: câmera orbital, cinemática em tomada única, flags `--cam`/`--cine-t`/`--bake-gi`/`--mute`, perfil `WEB`, FilmFinish, música, cache de VoxelGI. A cena só implementa `_build()` e ganchos |
 | `screenshot.gd` (autoload) | `--shot`/`--shot-delay` (print), `--bench`, `--tris`, `--no=` (medição; ver `docs/desempenho.md`) |
 | `mesh_set.gd` (`MeshLibraryLite`) | Lista de malhas salva como recurso (pedras simplificadas) |
 | `materials/` | Biblioteca de materiais e shaders (ver `docs/materiais.md`) |
@@ -48,6 +49,7 @@ projetos/<p>/modelos/<m>.sculta ──sculta eval --scene──► <m>.glb
 | `python tools/fetch_polyhaven.py <id> [...] --res 1k` | Texturas (cor, normal GL, ARM, altura), HDRIs (`--res 2k`) e modelos CC0 em `assets/<tipo>/<id>/` |
 | `python tools/gen_terrain.py --out projetos/<p>/gerado [--seed] [--drops] [--preview p.png]` | `terrain.bin` + `terrain_flow.png` do projeto (relevo com erosão, ~5 s); a cena passa o caminho para `TerrainData.load_file()` e injeta o `flow_map` no material `terreno` |
 | `python tools/gen_path.py --dir projetos/<p>/gerado --from=x,z --to=x,z [--avoid=x0,z0,x1,z1] [--via=x,z]` | `terrain_path.png`: trilha de menor custo (A* penalizando inclinação) sobre o relevo; o `terreno` desenha terra batida e a cena tira árvores/pedras/mato de cima |
+| `python tools/validate.py <projeto> [--full] [--bake] [--export]` | Validação em um comando: prints desktop+web, folha de contato, erros, FPS, triângulos (ver `docs/validacao-e-exportacao.md`) |
 | `python tools/gen_pine_frond.py` | `assets/generated/pine_frond.png` |
 | `python tools/gen_ground_cover.py` | `grass_tuft.png`, `fern.png`, `ivy.png` |
 | `G --headless --path . --script tools/gen_rock_lods.gd` | `rocks_mid.res` / `rocks_low.res` (pedras simplificadas, 2000/400 tris) |

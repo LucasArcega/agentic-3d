@@ -50,7 +50,8 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
 
 1. Modelar/alterar no `.sculta` → `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (sem `ERR`).
 2. Instanciar no Godot com `ArchDetail` + `MaterialLibrary`, preset de ambiente e câmera.
-3. Validar por print (desktop ~6 s de espera, web ~4 s), com enquadramentos de perto e de longe.
+3. Validar: `python tools/validate.py <projeto>` (prints desktop+web de perto e de longe, folha de contato, erros);
+   `--full` mede FPS e triângulos. Cada projeto tem `validate.json` com enquadramentos e orçamento.
 4. Recalcular GI se a geometria mudou; exportar a web; conferir console do navegador em http://localhost:8060.
 5. Atualizar `docs/` e `.claude/rules/` com o que foi aprendido (armadilhas, valores calibrados).
 
