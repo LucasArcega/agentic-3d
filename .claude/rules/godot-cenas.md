@@ -25,6 +25,6 @@ paths:
 - Cena nova: `extends SceneBase` (`shared/scene_base.gd`) e implementar só `_build()` e os ganchos (`_cine_build`,
   `_on_cine_frame`, `_tick`, `_on_key`); não sobrescrever `_ready`/`_process`/`_unhandled_input`. Flags, câmera, música,
   perfil `WEB` e cache de GI (`voxel_gi()`, `bake_requested()`) vêm da base. Projeto novo ganha `validate.json`.
-- Prints, `--bench` e `--tris` rodados à mão: sempre com `--window-minimized` (mesma imagem e FPS, sem janela na tela).
+- Prints, `--bench` e `--tris` rodados à mão: sempre com `--position -32000,-32000 --window-minimized` (mesma imagem e FPS, sem janela na tela).
 - Toda mudança visual: `python tools/validate.py <projeto>` (desktop **e** web, de perto e de longe); `--full` mede FPS.
 - Detalhes: `docs/cenario-externo.md`, `docs/ambiente-e-luz.md`.

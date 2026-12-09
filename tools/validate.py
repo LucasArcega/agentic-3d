@@ -57,14 +57,17 @@ class Run:
 
     def godot_run(self, label: str, engine_args: list[str], user_args: list[str], timeout: int = 300) -> str:
         # minimized: renders, shoots and measures exactly the same, without popping up on screen
-        hide = [] if self.show or "--headless" in engine_args else ["--window-minimized"]
+        # created off-screen and minimized (no flash before minimizing); see also CREATE_NO_WINDOW below
+        hide = [] if self.show or "--headless" in engine_args else ["--position", "-32000,-32000", "--window-minimized"]
         cmd = [self.godot, "--path", str(ROOT), *hide, *engine_args]
         if user_args:
             cmd += ["--", *user_args]
         t0 = time.time()
         try:
+            # the console build would open its own console window when the parent has none
+            flags = 0 if self.show else getattr(subprocess, "CREATE_NO_WINDOW", 0)
             out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                 timeout=timeout).stdout
+                                 timeout=timeout, creationflags=flags).stdout
         except subprocess.TimeoutExpired:
             self.errors.append(f"{label}: timeout after {timeout} s")
             return ""
