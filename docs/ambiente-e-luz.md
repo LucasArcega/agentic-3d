@@ -1,0 +1,66 @@
+# Ambiente, luz e câmera
+
+## Presets
+
+| Preset | Uso | Conteúdo |
+|---|---|---|
+| `shared/studio.tscn` | Objetos/peças | Céu, sol 1,25, preenchimento, chão albedo ~0,36 (acima de ~0,5 estoura na web), ambiente 0,3, névoa 0,005, Filmic |
+| `shared/outdoor_dusk.tscn` | Externo, entardecer | HDRI `belfast_sunset_puresky` (energia 0,35), lua fraca azulada |
+| `shared/outdoor_dusk_purple.tscn` | Externo, anoitecer roxo (castelo) | Céu procedural roxo, **sol** amarelado a ~7° (`rotation (-0.13, 3.8, 0)`, cor (1, 0.74, 0.42), energia 1,4) |
+| `shared/presets/estilizado/` | Visual "PS3" anterior | Snapshot de ambiente, câmera, materiais e código |
+
+Clima novo = copiar um `outdoor_*.tscn` + `env_*.tres` e ajustar. O ambiente padrão do projeto (`project.godot`) é o do estúdio.
+
+## Céu procedural (`shared/sky_dusk_purple.gdshader`)
+
+- Degradê horizonte (quente perto do sol, lilás longe) → `mid_color` → zênite violeta escuro.
+- Sol: disco + halo apertado; segue o `DirectionalLight3D` da cena (`LIGHT0_DIRECTION`). Para o sol aparecer no quadro,
+  gire a luz no Y até a direção do sol (−frente da luz) cair perto da direção da câmera.
+- Nuvens: duas camadas de fbm projetadas no domo, derivando com `wind`; borda fina e lado do sol douradas, miolo roxo;
+  escondem o sol quando passam na frente. `cloud_coverage` controla a cobertura.
+- Céu animado exige `Sky.process_mode = 3` (tempo real) e `radiance_size = 2` (256).
+- Abaixo do horizonte a cor emenda com o horizonte (senão aparece uma "linha de mar" além do terreno).
+- Noite (`night` 0–1): degradê `night_horizon`/`night_zenith`, brilho residual (`afterglow_color`) na faixa do
+  horizonte do lado do sol, estrelas numa grade no domo (escondidas pelas nuvens; `star_density`). O disco do sol some
+  abaixo do horizonte. Com `night = 0` o céu é o mesmo de antes.
+
+## Anoitecer animado (`outdoor_preset.gd` → `set_dusk(t)`)
+
+- A cena chama `$<Preset>.set_dusk(t)` (0 = preset como está, 1 = noite) em vez de mexer na luz/céu: a luz continua
+  só no preset. O preset duplica o Environment e o material do céu no `_ready` (o `.tres` não muda).
+- Sol desce no mesmo azimute até `sun_night_pitch` (0,12 rad abaixo do horizonte), avermelha (`sun_set_color`) e apaga
+  entre t 0,35–0,62 (sombra desligada quando apagado); lua `Moon` (direcional azulada, sem sombra, energia
+  `moon_energy` 0,12) acende na segunda metade; ambiente 0,4 → `ambient_night` 0,12; névoa escurece.
+- Exposição automática da câmera compensa a queda de luz: as luzes da cena (janelas, lampiões, holofotes) ganham força
+  sozinhas. Na web a radiância do céu é calculada uma vez (reflexos não escurecem); o ambiente escurece pela energia.
+- Snapshot anterior (sol fixo, plano único): `shared/presets/anoitecer_roxo/`.
+
+## Ambiente externo (`env_*.tres`)
+
+- Tonemap **AgX** (`tonemap_mode = 4`), glow leve, saturação 1,1–1,15.
+- Ambiente vindo do céu (~0,4) + SSAO/SSIL + **SDFGI** (4 cascatas, célula 0,3).
+- Névoa de distância + névoa de altura (`fog_height` 12) + **volumetrica** (densidade ~0,0045). Contra o sol, mantenha
+  `fog_sun_scatter` (~0,06) e `volumetric_fog_anisotropy` (~0,25) baixos: valores altos lavam a cena de laranja.
+- Névoa de vale: FogVolume criado por `outdoor_preset.gd` **só fora do Compatibility** (no `.tscn` dá erro na web).
+
+## Luzes da cena
+
+- Holofotes/pontuais com sombra: `shadow_bias` ~0,12 e `shadow_normal_bias` ~2 (senão anéis de *shadow acne* na web);
+  `light_volumetric_fog_energy` dá o facho visível na névoa.
+- Janelas acesas: `OmniLight3D` fraca (0,7, alcance 3,2) 1,6 m para fora de cada vidro (posições de `ArchDetail`).
+- Lampiões: `OmniLight3D` 1,6 com sombra, chama tremulando no `_process` (soma de senos).
+
+## Iluminação global
+
+- Desktop: **VoxelGI** sobre o castelo/topo (subdiv 256, energia 1,2), calculado em ~20 s e salvo em
+  `projetos/draculas_castle/gerado/castelo_gi.res` (por projeto). Recalcular com `-- --bake-gi` sempre que modelo ou relevo mudarem.
+  O cache fica fora da exportação web (`exclude_filter`) e não é carregado no Compatibility.
+- Lightmaps (LightmapGI) só calculam pelo editor (não há `bake()` por script): não usar.
+
+## Câmera
+
+- `shared/camera_outdoor.tres`: exposição automática com faixa estreita (escala 0,11, sensibilidade 100–300; mais larga
+  "vira dia") + desfoque de fundo leve. A cinemática ajusta o desfoque conforme a distância.
+- `FilmFinish.attach(camera)`: vinheta 0,32, grão 0,035, aberração leve nas bordas (UV limitado à tela, senão aparecem
+  linhas coloridas nas bordas). Funciona nos dois renderizadores.
+- Anti-serrilhado: MSAA 4x + TAA (`use_taa.web=false`).

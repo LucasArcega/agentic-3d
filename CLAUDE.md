@@ -1,0 +1,71 @@
+# Agentic 3D
+
+Pipeline 3D guiado por agente: **Sculta** (modelagem por código, `npx -y sculta-3d`) → **Godot 4.7.2** (cena,
+materiais, luz, física) → **desktop (Forward+) e web (Compatibility)**. O objetivo é evoluir *esta* pipeline com peças
+reutilizáveis em `shared/` e `tools/`, não trocar por ferramentas externas (geração por IA, serviços pagos etc.).
+
+Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rules/` (carregadas ao tocar nesses arquivos).
+
+## Organização: projetos + peças compartilhadas
+
+- Cada tema é um **projeto** em `projetos/<nome>/` (nome em minúsculas, sem espaço/apóstrofo, ex.:
+  `draculas_castle` = "Dracula's Castle"). Lá ficam só as coisas daquele tema:
+  ```
+  projetos/<nome>/
+    LEIAME.md        o que é, como rodar, comandos de regeneração, estado atual
+    <cena>.tscn/.gd  cena e script principal
+    modelos/         .sculta + .glb
+    gerado/          dados gerados para este projeto (relevo, mapa de escoamento, cache de GI)
+    sessoes/         histórico: decisões, aprendizados e pendências por sessão (ler a mais recente ao retomar)
+  ```
+- O que serve a mais de um projeto fica fora: `shared/` (presets, materiais, scripts como `PineBuilder`,
+  `TerrainData`, `ArchDetail`), `tools/` (geradores), `assets/` (Poly Haven e `assets/generated/` genérico:
+  texturas de vegetação, pedras simplificadas) e `docs/` (conhecimento da pipeline).
+- Peça nascida dentro de um projeto que outro projeto precisar: mover para `shared/` em vez de copiar.
+- Cena aberta pela web e por padrão: `run/main_scene` em `project.godot`. Projetos hoje: `draculas_castle` (principal),
+  `teste_flange` (física com o estúdio).
+
+## Restrições (não negociáveis)
+
+1. **Dois renderizadores.** Toda mudança visual é validada por print no desktop **e** no modo web
+   (`--rendering-method gl_compatibility`). O que só existe no Forward+ (FogVolume, VoxelGI, SDFGI, névoa volumétrica,
+   TAA) é criado por script com checagem de renderizador, nunca colocado direto num `.tscn`.
+2. **Luz e céu só por presets compartilhados.** Cenas não criam `WorldEnvironment`, `DirectionalLight3D` nem chão:
+   instanciam `shared/studio.tscn` (objetos) ou `shared/outdoor_<clima>.tscn` (externas). Clima novo = preset novo.
+3. **Superfície pela biblioteca.** No Sculta o material é nomeado pelo tipo de superfície (`mat("pedra")`); no Godot
+   `ArchDetail.process(no)` e depois `MaterialLibrary.apply(no)`. Nada de material texturizado avulso dentro da cena.
+4. **Assets só CC0 do Poly Haven** via `tools/fetch_polyhaven.py` (registrados em `assets/polyhaven.json`), ou gerados
+   por script em `tools/` → `assets/generated/`. Nada de vegetação do Poly Haven (milhões de polígonos).
+5. **Coordenadas:** Sculta é Z-up; no Godot, Sculta `(x, y, z)` = Godot `(x, z, -y)`. Frente da construção = Sculta `-y`.
+6. **Tudo regenerável por comando.** Texturas geradas, relevo e cache de GI saem de scripts/flags documentados;
+   ao mudar modelo ou relevo, recalcule o GI (`-- --bake-gi`) e reexporte a web.
+7. **Desempenho:** quadros travados em **24 FPS** no desktop (`application/run/max_fps`; na web o limite fica desligado,
+   `max_fps.web=0`, porque o limitador quebra em telas de 165 Hz). A web tem que manter 24+ numa GPU
+   **integrada** (o navegador usa a Intel mesmo em notebook com placa dedicada): perfil `WEB` na cena (ver
+   `docs/desempenho.md`). Meça antes de aceitar algo pesado (`-- --tris`, `-- --bench`, `window.godotFps`).
+8. **Não quebrar o que funciona:** antes de mudar o visual de forma grande, salve o estado em `shared/presets/<nome>/`
+   (ex.: `estilizado/`).
+
+## Fluxo de trabalho padrão
+
+1. Modelar/alterar no `.sculta` → `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (sem `ERR`).
+2. Instanciar no Godot com `ArchDetail` + `MaterialLibrary`, preset de ambiente e câmera.
+3. Validar por print (desktop ~6 s de espera, web ~4 s), com enquadramentos de perto e de longe.
+4. Recalcular GI se a geometria mudou; exportar a web; conferir console do navegador em http://localhost:8060.
+5. Atualizar `docs/` e `.claude/rules/` com o que foi aprendido (armadilhas, valores calibrados).
+
+## Índice
+
+| Assunto | Onde |
+|---|---|
+| Visão geral, arquivos e ferramentas | `docs/pipeline.md` |
+| Modelagem no Sculta: linguagem, armadilhas, receitas de arquitetura | `docs/sculta.md` |
+| Biblioteca de materiais e shaders | `docs/materiais.md` |
+| Presets de ambiente, céu, sol, névoa, GI, câmera | `docs/ambiente-e-luz.md` |
+| Cenário externo: relevo, floresta, vegetação, detalhes de vida, cinemática | `docs/cenario-externo.md` |
+| Prints, flags, exportação web, solução de problemas | `docs/validacao-e-exportacao.md` |
+| Desempenho: 24 FPS, perfil web, medição, o que pesa | `docs/desempenho.md` |
+| Histórico de cada projeto: decisões, aprendizados, pendências | `projetos/<nome>/sessoes/` |
+
+Executável: `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
+(`..._win64.exe` sem console para abrir a janela). Cena principal (desktop e web): `projetos/draculas_castle/castelo.tscn`.

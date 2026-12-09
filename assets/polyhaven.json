@@ -1,0 +1,93 @@
+{
+  "castle_wall_slates": {
+    "type": "textures",
+    "name": "Castle Wall Slates",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/castle_wall_slates"
+  },
+  "clay_roof_tiles_02": {
+    "type": "textures",
+    "name": "Clay Roof Tiles 02",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/clay_roof_tiles_02"
+  },
+  "forrest_ground_01": {
+    "type": "textures",
+    "name": "Forest Ground 01",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/forrest_ground_01"
+  },
+  "rock_face_03": {
+    "type": "textures",
+    "name": "Rock Face 03",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/rock_face_03"
+  },
+  "bark_brown_02": {
+    "type": "textures",
+    "name": "Bark Brown 02",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/bark_brown_02"
+  },
+  "rock_moss_set_01": {
+    "type": "models",
+    "name": "Rock Moss Set 01",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/rock_moss_set_01"
+  },
+  "belfast_sunset_puresky": {
+    "type": "hdris",
+    "name": "Belfast Sunset (Pure Sky)",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/belfast_sunset_puresky"
+  },
+  "forest_ground_04": {
+    "type": "textures",
+    "name": "Forest Ground 04",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/forest_ground_04"
+  },
+  "mossy_rock": {
+    "type": "textures",
+    "name": "Mossy Rock",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/mossy_rock"
+  },
+  "forest_leaves_04": {
+    "type": "textures",
+    "name": "Forest Leaves 04",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/forest_leaves_04"
+  },
+  "old_planks_02": {
+    "type": "textures",
+    "name": "Old Planks 02",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/old_planks_02"
+  },
+  "rusty_metal_02": {
+    "type": "textures",
+    "name": "Rusty Metal 02",
+    "res": "1k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/rusty_metal_02"
+  },
+  "white_plaster_02": {
+    "type": "textures",
+    "name": "White Plaster 02",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/white_plaster_02"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "sculta": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "-p", "sculta-3d", "sculta-mcp"]
+    },
+    "hullyeah": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "-p", "hullyeah-3d", "hullyeah-3d-mcp"]
+    },
+    "elevenlabs": {
+      "type": "http",
+      "url": "https://api.elevenlabs.io/v1/mcp"
+    }
+  }
+}

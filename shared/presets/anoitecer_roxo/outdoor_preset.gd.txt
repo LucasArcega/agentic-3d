@@ -1,0 +1,37 @@
+extends Node3D
+## Presets externos: adiciona a névoa de vale (FogVolume) só onde o renderizador suporta.
+## No renderizador web (Compatibility) ela não existe; lá a névoa de altura do Environment faz esse papel.
+
+@export var valley_mist := true
+@export var mist_size := Vector3(440, 26, 440)
+@export var mist_center_y := 2.0
+@export var mist_density := 0.012
+@export var mist_albedo := Color(0.42, 0.4, 0.58)
+
+func _ready() -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		# web: céu animado continua no fundo, mas o reflexo do céu (radiance) é calculado uma vez só
+		var we := find_children("*", "WorldEnvironment", true, false)
+		if we.size() > 0 and (we[0] as WorldEnvironment).environment.sky:
+			var sky := (we[0] as WorldEnvironment).environment.sky
+			sky.process_mode = Sky.PROCESS_MODE_QUALITY
+			# sombra do sol: 2 cascatas e alcance menor (cada cascata redesenha a cena)
+			for l in find_children("*", "DirectionalLight3D", true, false):
+				(l as DirectionalLight3D).directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+				(l as DirectionalLight3D).directional_shadow_max_distance = 220.0
+			if sky.sky_material is ShaderMaterial:
+				(sky.sky_material as ShaderMaterial).set_shader_parameter("cloud_octaves", 3)
+		return
+	if not valley_mist:
+		return
+	var mat := FogMaterial.new()
+	mat.density = mist_density
+	mat.albedo = mist_albedo
+	mat.height_falloff = 0.15
+	mat.edge_fade = 0.3
+	var fv := FogVolume.new()
+	fv.name = "ValleyMist"
+	fv.size = mist_size
+	fv.material = mat
+	fv.position.y = mist_center_y
+	add_child(fv)

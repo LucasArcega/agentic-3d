@@ -1,0 +1,13 @@
+[gd_resource type="CameraAttributesPractical" format=3]
+
+; Exposicao automatica (adapta ao escuro como uma camera real) + desfoque leve do fundo.
+[resource]
+auto_exposure_enabled = true
+auto_exposure_scale = 0.11
+auto_exposure_speed = 1.5
+auto_exposure_min_sensitivity = 100.0
+auto_exposure_max_sensitivity = 300.0
+dof_blur_far_enabled = true
+dof_blur_far_distance = 260.0
+dof_blur_far_transition = 160.0
+dof_blur_amount = 0.04

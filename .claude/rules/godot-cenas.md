@@ -1,0 +1,26 @@
+---
+paths:
+  - "**/*.gd"
+  - "**/*.tscn"
+---
+# Regras: cenas e scripts Godot
+
+- Não crie `WorldEnvironment`, `DirectionalLight3D` nem chão na cena: instancie `shared/studio.tscn` ou
+  `shared/outdoor_<clima>.tscn`. Clima novo = preset novo em `shared/`.
+- Recursos só do Forward+ (FogVolume, VoxelGI, SDFGI, névoa volumétrica) são criados por script após checar
+  `RenderingServer.get_current_rendering_method() != "gl_compatibility"`. Nunca FogVolume num `.tscn`.
+- `.glb` de construção: `ArchDetail.process(no)` **antes** de `MaterialLibrary.apply(no)`; materiais por código com
+  `MaterialLibrary.get_material("nome")`.
+- Luzes com sombra: `shadow_bias` ~0,12, `shadow_normal_bias` ~2.
+- Muitas instâncias (árvores, vegetação, hera) = `MultiMesh` com cor por instância; vegetação rasteira em blocos com
+  `visibility_range_end`.
+- GDScript: `lerpf`/`clampf` (não `lerp`/`clamp`) quando atribuído com `:=`.
+- Cálculos lentos (GI) vão para cache em `assets/generated/` com flag de recálculo; a abertura deve ficar < ~10 s.
+- Cena com câmera: aceitar `--cam=` (enquadramento fixo para prints) e, se houver cinemática, `--cine-t=`.
+- Desempenho: 24 FPS travados; a web precisa manter 24 em GPU integrada. Cena pesada ganha cortes em `if WEB`
+  (resolução da janela 70%, menos instâncias, sem sombras pontuais). `scaling_3d_scale` não age no Compatibility.
+  Meça com `-- --tris` / `-- --bench` e `?t=..&fps=0` na web (`docs/desempenho.md`).
+- Transparente (partículas, alfa) só aparece com `render_priority = 127` (o `FilmFinish` copia a tela antes e a cobre).
+  `CPUParticles3D` criado por código: `restart()` depois do `add_child`.
+- Toda mudança visual: print desktop **e** `--rendering-method gl_compatibility`, de perto e de longe.
+- Detalhes: `docs/cenario-externo.md`, `docs/ambiente-e-luz.md`.

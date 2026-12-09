@@ -1,0 +1,42 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+run/max_fps=24
+run/max_fps.web=0
+config/name="Agentic 3D"
+run/main_scene="res://projetos/draculas_castle/castelo.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[autoload]
+
+Screenshot="*res://shared/screenshot.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/msaa_3d.web=0
+anti_aliasing/quality/use_taa=true
+anti_aliasing/quality/use_taa.web=false
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+
+environment/defaults/default_environment="res://shared/studio_environment.tres"
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+
+[editor]
+
+movie_writer/mjpeg_quality=0.95
+
+[importer_defaults]
+
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true
+}

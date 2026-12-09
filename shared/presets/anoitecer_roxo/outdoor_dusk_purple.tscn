@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Environment" path="res://shared/presets/anoitecer_roxo/env_dusk_purple.tres" id="1"]
+[ext_resource type="CameraAttributes" path="res://shared/presets/anoitecer_roxo/camera_outdoor.tres" id="2"]
+[ext_resource type="Script" path="res://shared/outdoor_preset.gd" id="4"]
+
+[node name="OutdoorDuskPurple" type="Node3D"]
+script = ExtResource("4")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+camera_attributes = ExtResource("2")
+
+; sol baixo e amarelado (o disco no cÃ©u segue esta luz); vem de -z, atrÃ¡s do castelo visto da cÃ¢mera padrÃ£o
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.13, 3.8, 0)
+light_color = Color(1, 0.74, 0.42, 1)
+light_energy = 1.4
+light_angular_distance = 1.0
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 250.0
+light_volumetric_fog_energy = 1.5
