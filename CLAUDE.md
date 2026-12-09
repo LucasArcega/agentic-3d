@@ -46,6 +46,10 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
 8. **Não quebrar o que funciona:** antes de mudar o visual de forma grande, salve o estado em `shared/presets/<nome>/`
    (ex.: `estilizado/`).
 
+9. **Idioma:** código, identificadores e comentários em **inglês**; docs em pt-BR em `docs/` e em inglês em `docs/en/`
+   (`README.md` da raiz em inglês). Renomear nomes ainda em português (pastas, materiais) só pela fase 2 de
+   `docs/en/translation-plan.md`.
+
 ## Fluxo de trabalho padrão
 
 1. Modelar/alterar no `.sculta` → `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (sem `ERR`).
@@ -65,6 +69,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
 | Cenário externo: relevo, floresta, vegetação, detalhes de vida, cinemática | `docs/cenario-externo.md` |
 | Prints, flags, exportação web, solução de problemas | `docs/validacao-e-exportacao.md` |
 | Desempenho: 24 FPS, perfil web, medição, o que pesa | `docs/desempenho.md` |
+| Docs em inglês e plano de tradução (fase 2: renomeações) | `docs/en/`, `docs/en/translation-plan.md` |
 | Histórico de cada projeto: decisões, aprendizados, pendências | `projetos/<nome>/sessoes/` |
 
 Executável: `%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`
