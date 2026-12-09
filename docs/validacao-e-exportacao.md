@@ -13,8 +13,10 @@
 - Saída em `build/validate/<projeto>/`: um PNG por enquadramento e renderizador, `contact.png` (linhas =
   enquadramentos, colunas = desktop | web) e `report.md`. Código de saída 1 se houver erro ou orçamento estourado.
 - Tempos no castelo: só prints ~2 min; `--full` ~3,5 min; `--export` +1 min.
-- As janelas do Godot abrem **fora da tela e minimizadas** (`--position -32000,-32000 --window-minimized`, console oculto): o print e o FPS saem iguais e nada aparece na tela.
-  `--show` mostra as janelas. `--headless` não serve para print (não renderiza).
+- As janelas do Godot abrem **ocultas** (Windows: `STARTUPINFO` com `SW_HIDE` + `CREATE_NO_WINDOW`): a janela oculta
+  continua renderizando, o print e o FPS saem iguais e nada aparece na tela. `--show` mostra as janelas.
+  Não funcionam: `--headless` (não renderiza), `--window-minimized`/`--position` (o Godot ignora) e minimizar por
+  código (janela minimizada para de desenhar e o print trava).
 - `ignore_errors` no json lista erros conhecidos e inofensivos (ex.: `leaked` de textura ao fechar no Compatibility).
 - Cena com sorteio (ex.: flanges) deve fixar a semente quando houver `--shot` para os prints serem comparáveis.
 
@@ -30,7 +32,8 @@
 | `G --headless --path . --import` (2×) | Importar assets novos antes de printar |
 | `... -- --tris` / `-- --bench=6` | Triângulos por objeto / FPS e tempo de GPU (ver `docs/desempenho.md`) |
 
-Rodando à mão, use também `--position -32000,-32000 --window-minimized` (antes da cena) para não abrir janela na frente do usuário.
+Para não abrir janela na frente do usuário, rode prints, `--bench` e `--tris` pelo `tools/validate.py` (ou por Python
+com a função `hidden_window()` de lá), não direto pelo terminal.
 
 Enquadramentos úteis: paredes `0.5,0.05,24,2,6,5`; janelas de perto `0.35,0.02,6,1,6.5,5`; portão `0.35,0.05,12,13,2,6`;
 telhados `-0.3,0.25,32,-3,16,0`; bandeira `-0.3,0.15,14,-4,27,1`; floresta `-0.6,0.02,30,-20,-8,30`.

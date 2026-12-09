@@ -11,7 +11,7 @@ Usage:
   --export      export the web build to build/web/ at the end
   --only        run shots on one renderer only
   --shots       run only these shots (names from validate.json)
-  --show        show the Godot windows (default: minimized, same image and FPS)
+  --show        show the Godot windows (default: hidden, same image and FPS)
 
 Output: build/validate/<project>/ with one PNG per shot and renderer, contact.png (rows = shots,
 columns = desktop | web) and report.md. Exit code 1 if anything failed (script/shader errors, budget).
@@ -47,6 +47,18 @@ ERROR_RE = re.compile(r"SCRIPT ERROR|SHADER ERROR|Parse Error|Failed to load|Can
 WEB = ["--rendering-method", "gl_compatibility"]
 
 
+def hidden_window(show: bool) -> dict:
+    """Windows: start Godot with its window hidden (SW_HIDE via STARTUPINFO) and no console window.
+    The hidden window still renders, so shots and FPS are the same. --window-minimized and --position are
+    ignored by Godot, and a minimized window stops drawing (shots hang)."""
+    if show or os.name != "nt":
+        return {}
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    si.wShowWindow = 0  # SW_HIDE
+    return {"startupinfo": si, "creationflags": subprocess.CREATE_NO_WINDOW}
+
+
 class Run:
     def __init__(self, godot: str, ignore: list[str], show: bool = False):
         self.godot = godot
@@ -56,18 +68,13 @@ class Run:
         self.lines: list[str] = []
 
     def godot_run(self, label: str, engine_args: list[str], user_args: list[str], timeout: int = 300) -> str:
-        # minimized: renders, shoots and measures exactly the same, without popping up on screen
-        # created off-screen and minimized (no flash before minimizing); see also CREATE_NO_WINDOW below
-        hide = [] if self.show or "--headless" in engine_args else ["--position", "-32000,-32000", "--window-minimized"]
-        cmd = [self.godot, "--path", str(ROOT), *hide, *engine_args]
+        cmd = [self.godot, "--path", str(ROOT), *engine_args]
         if user_args:
             cmd += ["--", *user_args]
         t0 = time.time()
         try:
-            # the console build would open its own console window when the parent has none
-            flags = 0 if self.show else getattr(subprocess, "CREATE_NO_WINDOW", 0)
             out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                 timeout=timeout, creationflags=flags).stdout
+                                 timeout=timeout, **hidden_window(self.show)).stdout
         except subprocess.TimeoutExpired:
             self.errors.append(f"{label}: timeout after {timeout} s")
             return ""
@@ -110,7 +117,7 @@ def main() -> int:
     ap.add_argument("--only", choices=["desktop", "web"])
     ap.add_argument("--shots")
     ap.add_argument("--skip-import", action="store_true")
-    ap.add_argument("--show", action="store_true", help="show the Godot windows (default: minimized)")
+    ap.add_argument("--show", action="store_true", help="show the Godot windows (default: hidden)")
     ap.add_argument("--godot", default=os.environ.get("GODOT", str(DEFAULT_GODOT)))
     a = ap.parse_args()
 

@@ -68,15 +68,15 @@ func _on_key(_keycode: Key) -> bool:
 
 func _ready() -> void:
 	_read_args()
-	if WEB and web_resolution < 1.0:
+	add_child(cam)
+	cam.fov = 45
+	_build()
+	if WEB and web_resolution < 1.0: # after _build: the scene may change web_resolution
 		var w := get_window()
 		w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		w.size_changed.connect(_apply_web_resolution)
 		_apply_web_resolution()
-	add_child(cam)
-	cam.fov = 45
-	_build()
 	if film_finish:
 		FilmFinish.attach(cam)
 	_start_music()
