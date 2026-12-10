@@ -44,8 +44,10 @@ muito pequeno, rode de novo com `--grids=4` ou `--grids=5`.
 Para `n` = 1..5:
 1. Chame o agente `plan-verifier` (um agente **novo** a cada loop, sem o histórico) passando só: caminhos das
    imagens de referência, `build/tiles/<peca>/`, caminho do plano, nível e `n`. Não passe sua opinião nem o que
-   você acha que falta.
-2. Leia a tabela. Para cada linha:
+   você acha que falta. Se o tipo `plan-verifier` não existir na sessão (agente criado depois que ela abriu), use um
+   agente `general-purpose` mandando-o ler `.claude/agents/plan-verifier.md` e segui-lo à risca, só lendo arquivos.
+2. Leia a tabela. Item que contradiz um loop anterior (ex.: direção do sol) ou que muda escala/posição: confira você
+   mesmo no recorte citado antes de aceitar. Para cada linha:
    - correta → incorpore no plano (seção certa + linha na tabela de cobertura);
    - discorda (o verificador errou ou é fora do escopo da peça) → registre em "Fora do plano (decidido)" com o porquê,
      para não voltar no próximo loop. Nada de descartar em silêncio.

@@ -22,7 +22,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
   `TerrainData`, `ArchDetail`), `tools/` (geradores), `assets/` (Poly Haven e `assets/generated/` genérico:
   texturas de vegetação, pedras simplificadas) e `docs/` (conhecimento da pipeline).
 - Peça nascida dentro de um projeto que outro projeto precisar: mover para `shared/` em vez de copiar.
-- Cena aberta pela web e por padrão: `run/main_scene` em `project.godot`. Projetos hoje: `draculas_castle` (principal),
+- Cena aberta pela web e por padrão: `run/main_scene` em `project.godot`. Projetos hoje: `draculas_castle` (principal), `divine_triad` (só plano por ora),
   `teste_flange` (física com o estúdio).
 
 ## Restrições (não negociáveis)
