@@ -62,9 +62,10 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
 
 Skills em `.claude/skills/`, agentes em `.claude/agents/`; eles apontam para `docs/` em vez de copiar o conhecimento.
 Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-material`, `polyhaven-asset`,
-`new-climate-preset`, `snapshot` (antes de mudança grande), `record-video`, `translation-phase2`. Agentes:
+`new-climate-preset`, `snapshot` (antes de mudança grande), `record-video`, `translation-phase2`, `image-to-plan`
+(imagem → `modelos/<peca>.plano.md` detalhado, até 5 loops de verificação). Agentes:
 `sculta-modeler` (vaivém de compilar o `.sculta`), `performance-meter` (medir e cortar), `reference-scout`
-(referência real → proporções e menu).
+(referência real → proporções e menu), `plan-verifier` (imagem × plano, aponta o que falta).
 
 ## Índice
 
