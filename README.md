@@ -18,6 +18,7 @@ cinematic, running at 24 FPS on desktop and on integrated GPUs in the browser.
 | [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Main scene (desktop and web): the castle, terrain, forest and cinematic |
 | [`divine_triad`](projetos/divine_triad/LEIAME.md) | Egyptian desert temple with three colossi; so far only the creation plan made from a reference image |
 | `teste_flange` | Physics test with the studio preset |
+| `print_parts` | Functional parts for 3D printing (no Godot scene; `.3mf` for a Bambu Lab A1) |
 
 ## Layout
 
@@ -70,6 +71,11 @@ The pipeline is meant to be driven by [Claude Code](https://claude.com/claude-co
   needs (climate preset, materials, scene), sends each sub-plan to a `sculta-modeler` agent (Sonnet, or Opus for
   organic models), accepts each model only when its boxes match the plan JSON, places the camera from the plan,
   regenerates and validates against the reference image, looping fixes back to the same modeler.
+- **3D printing:** the `print-part` skill makes functional parts for a Bambu Lab A1 (PLA/PETG). It asks every
+  measurement that must fit real hardware, writes a `<piece>.spec.json` with fits and tolerances, models in
+  millimetres from computed targets (nominal + fit gap + hole compensation), and loops `tools/print_check.py`, which
+  measures the exported mesh (inscribed hole diameters, walls, overhangs, layer heights, bed) until zero errors. It
+  exports `.3mf`/`.stl` and a fit-test coupon to calibrate the printer profile.
 - **Model → scene:** `sculta-part` / `sculta-modeler` (compile-and-fix loop), `regenerate` (eval, import, GI/AO,
   validate, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`, `new-climate-preset`.
 - **Review and record:** `visual-reviewer` (unbiased look at screenshots, also against a reference),
@@ -84,6 +90,7 @@ The pipeline is meant to be driven by [Claude Code](https://claude.com/claude-co
 |---|---|---|
 | Pipeline overview, files and tools | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modeling in Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| 3D printing | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materials and shaders | pending | [docs/materiais.md](docs/materiais.md) |
 | Environment presets, sky, light, GI | pending | [docs/ambiente-e-luz.md](docs/ambiente-e-luz.md) |
 | Outdoor scenery | pending | [docs/cenario-externo.md](docs/cenario-externo.md) |

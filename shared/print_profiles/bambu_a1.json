@@ -1,0 +1,43 @@
+{
+  "printer": "Bambu Lab A1",
+  "build_volume_mm": [256, 256, 256],
+  "bed_margin_mm": 3,
+  "nozzle_mm": 0.4,
+  "nozzles_available_mm": [0.2, 0.4, 0.6, 0.8],
+  "layer_mm": 0.2,
+  "first_layer_mm": 0.2,
+  "max_overhang_deg": 45,
+  "max_bridge_mm": 25,
+  "min_wall_perimeters": 2,
+  "good_wall_perimeters": 3,
+  "line_width_factor": 1.05,
+  "_notes": [
+    "All clearances are DIAMETRAL (hole d - shaft d) in mm. A radial gap from sculta clearance() is half of it.",
+    "hole_comp_d: what a vertical (axis z) printed hole loses in diameter; added on top of the fit gap.",
+    "hole_comp_horizontal_extra_d: extra for holes with axis x/y (top of the hole sags); prefer a teardrop or flat top.",
+    "Defaults are typical starting values, not measured on this printer: 'calibrated' stays false until a test coupon",
+    "(skill print-part, step 'coupon') is printed and measured; then update the numbers and the 'calibration' log."
+  ],
+  "materials": {
+    "pla": {
+      "label": "PLA",
+      "density_g_cm3": 1.24,
+      "hole_comp_d": 0.15,
+      "hole_comp_horizontal_extra_d": 0.1,
+      "fits": {"press": 0.10, "snug": 0.20, "slide": 0.30, "loose": 0.45},
+      "max_overhang_deg": 45,
+      "notes": "Rigid, accurate, softens above ~55 C (do not leave in a car)."
+    },
+    "petg": {
+      "label": "PETG",
+      "density_g_cm3": 1.27,
+      "hole_comp_d": 0.20,
+      "hole_comp_horizontal_extra_d": 0.15,
+      "fits": {"press": 0.15, "snug": 0.25, "slide": 0.35, "loose": 0.50},
+      "max_overhang_deg": 40,
+      "notes": "Tougher and more heat resistant (~75 C); strings and sags more on overhangs and bridges; slightly larger clearances."
+    }
+  },
+  "calibrated": false,
+  "calibration": []
+}

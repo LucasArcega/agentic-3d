@@ -23,7 +23,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
   texturas de vegetação, pedras simplificadas) e `docs/` (conhecimento da pipeline).
 - Peça nascida dentro de um projeto que outro projeto precisar: mover para `shared/` em vez de copiar.
 - Cena aberta pela web e por padrão: `run/main_scene` em `project.godot`. Projetos hoje: `draculas_castle` (principal), `divine_triad` (só plano por ora),
-  `teste_flange` (física com o estúdio).
+  `teste_flange` (física com o estúdio), `print_parts` (peças para impressão 3D, sem cena Godot).
 
 ## Restrições (não negociáveis)
 
@@ -66,7 +66,8 @@ Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-m
 (imagem → câmera e régua → `modelos/<peca>.plano.md` + `.plano.json` conferido por `tools/plan_check.py`, até 5 loops
 de verificação, sub-planos por modelo), `plan-to-model` (orquestrada no Opus: plano → clima, materiais, um
 `sculta-modeler` por sub-plano com aceite pelas caixas do JSON, cena com a câmera do plano, validação contra a
-referência). Agentes:
+referência), `print-part` (peça para impressão 3D na Bambu A1, PLA/PETG: medidas do usuário → `<peca>.spec.json` →
+`.sculta` em mm → `tools/print_check.py` até 0 erros → `.3mf`; cupom de ajuste para calibrar). Agentes:
 `sculta-modeler` (vaivém de compilar o `.sculta`), `performance-meter` (medir e cortar), `reference-scout`
 (referência real → proporções e menu), `plan-verifier` (imagem × plano, aponta o que falta).
 
@@ -87,6 +88,7 @@ mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos 
 | Cenário externo: relevo, floresta, vegetação, detalhes de vida, cinemática | `docs/cenario-externo.md` |
 | Prints, flags, exportação web, solução de problemas | `docs/validacao-e-exportacao.md` |
 | Desempenho: 24 FPS, perfil web, medição, o que pesa | `docs/desempenho.md` |
+| Impressão 3D: folgas, compensação, perfil da A1, verificador de medidas | `docs/impressao-3d.md` |
 | Docs em inglês e plano de tradução (fase 2: renomeações) | `docs/en/`, `docs/en/translation-plan.md` |
 | Histórico de cada projeto: decisões, aprendizados, pendências | `projetos/<nome>/sessoes/` |
 

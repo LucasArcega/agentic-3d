@@ -18,6 +18,7 @@ e uma cinemática de 60 s em tomada única, rodando a 24 FPS no desktop e em GPU
 | [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Cena principal (desktop e web): castelo, relevo, floresta e cinemática |
 | [`divine_triad`](projetos/divine_triad/LEIAME.md) | Templo egípcio no deserto com três colossos; por ora só o plano de criação feito a partir de uma imagem de referência |
 | `teste_flange` | Teste de física com o preset de estúdio |
+| `print_parts` | Peças funcionais para impressão 3D (sem cena Godot; `.3mf` para uma Bambu Lab A1) |
 
 ## Estrutura
 
@@ -71,6 +72,11 @@ A pipeline foi feita para ser conduzida pelo [Claude Code](https://claude.com/cl
   clima, materiais, cena), manda cada sub-plano para um agente `sculta-modeler` (Sonnet, ou Opus para modelos
   orgânicos), só aceita cada modelo quando as caixas batem com o JSON do plano, posiciona a câmera do plano, regenera e
   valida contra a imagem de referência, devolvendo as correções ao mesmo modelador.
+- **Impressão 3D:** a skill `print-part` faz peças funcionais para uma Bambu Lab A1 (PLA/PETG). Pergunta toda medida
+  que precisa encaixar em algo real, escreve um `<peca>.spec.json` com ajustes e tolerâncias, modela em milímetros a
+  partir dos alvos calculados (nominal + folga + compensação de furo) e repete o `tools/print_check.py`, que mede a
+  malha exportada (diâmetro inscrito dos furos, paredes, balanços, alturas de camada, mesa), até zerar os erros.
+  Exporta `.3mf`/`.stl` e um cupom de teste de encaixe para calibrar o perfil da impressora.
 - **Modelo → cena:** `sculta-part` / `sculta-modeler` (vaivém de compilar e corrigir), `regenerate` (eval, import,
   GI/AO, validar, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`,
   `new-climate-preset`.
@@ -86,6 +92,7 @@ A pipeline foi feita para ser conduzida pelo [Claude Code](https://claude.com/cl
 |---|---|---|
 | Visão geral, arquivos e ferramentas | [docs/pipeline.md](docs/pipeline.md) | [docs/en/pipeline.md](docs/en/pipeline.md) |
 | Modelagem no Sculta | [docs/sculta.md](docs/sculta.md) | [docs/en/sculta.md](docs/en/sculta.md) |
+| Impressão 3D | [docs/impressao-3d.md](docs/impressao-3d.md) | [docs/en/3d-printing.md](docs/en/3d-printing.md) |
 | Materiais e shaders | [docs/materiais.md](docs/materiais.md) | pendente |
 | Presets de ambiente, céu, luz, GI | [docs/ambiente-e-luz.md](docs/ambiente-e-luz.md) | pendente |
 | Cenário externo | [docs/cenario-externo.md](docs/cenario-externo.md) | pendente |

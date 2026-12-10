@@ -1,0 +1,20 @@
+# Shaft bracket: holds an 8 mm shaft (slide fit) with two M4 screws. Print base down, PETG.
+# Every functional size comes from shaft_bracket.spec.json (python tools/print_check.py <spec> --targets).
+units("mm")
+segs = 72
+k = 1 / cos(pi / segs)          # radius factor so the INSCRIBED diameter of the faceted hole is the target
+d_screw = 4.70                  # H1/H2: M4 clearance 4.5 + PETG hole comp 0.20
+d_shaft = 8.55                  # H3: 8 + slide gap 0.35 + PETG hole comp 0.20
+base_l = 50
+base_w = 20
+base_h = 4                      # 20 layers of 0.2
+boss_h = 16                     # total height, 80 layers
+boss_r = 7.5                    # wall around the shaft = 7.5 - 4.275 = 3.2 mm
+screw_x = 19
+
+bracket = box(base_l, base_w, base_h, z0=0)
+  | bevel(vertical, 3)            # round the plate corners before the boss joins (bevel after add thins the joint)
+  | add(cyl(boss_r, boss_h, segs=96, z0=0))
+  | cut(cyl(d_screw / 2 * k, 40, segs=segs, at=[(-screw_x, 0, 2), (screw_x, 0, 2)]))
+  | cut(cyl(d_shaft / 2 * k, 40, segs=segs, at=(0, 0, 8)))
+  | mat("petg")
