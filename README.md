@@ -9,12 +9,22 @@ The main scene is **Dracula's Castle** (`projetos/draculas_castle/`): a gothic c
 eroded procedural terrain, a pine forest, ground cover, ivy, lit windows with fake interiors, and a 60 s single-take
 cinematic, running at 24 FPS on desktop and on integrated GPUs in the browser.
 
+## Projects
+
+| Project | What it is |
+|---|---|
+| [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Main scene (desktop and web): the castle, terrain, forest and cinematic |
+| [`divine_triad`](projetos/divine_triad/LEIAME.md) | Egyptian desert temple with three colossi; so far only the creation plan made from a reference image |
+| `teste_flange` | Physics test with the studio preset |
+
 ## Layout
 
 ```
 projetos/<name>/   one folder per project: scene, script, modelos/ (.sculta + .glb), gerado/ (generated data), sessoes/
 shared/            reusable presets, materials, shaders and scripts (ArchDetail, MaterialLibrary, TerrainData, ...)
-tools/             generators (terrain, trails, vegetation textures, Poly Haven fetcher, video recorder)
+tools/             generators and checks (terrain, trails, vegetation textures, Poly Haven fetcher, video recorder,
+                   validate.py, image_tiles.py, plan_check.py)
+.claude/           skills and agents that drive the pipeline with Claude Code
 assets/            CC0 Poly Haven assets and generated textures
 docs/              pipeline knowledge in Portuguese; docs/en/ in English
 ```
@@ -39,7 +49,28 @@ godot --headless --path . --export-release "Web" build/web/index.html
 python -m http.server 8060 --bind 127.0.0.1 --directory build/web
 ```
 
-Each tool documents itself: `python tools/<tool>.py --help`.
+Each tool documents itself: `python tools/<tool>.py --help`. For checks, prefer `python tools/validate.py <project>`:
+it takes desktop and web screenshots with the Godot window hidden, builds a contact sheet, lists errors and, with
+`--full`, measures FPS and triangles. A shot with `"ref"` in `validate.json` also writes a reference | render | blend
+comparison.
+
+## Agent workflow
+
+The pipeline is meant to be driven by [Claude Code](https://claude.com/claude-code) through the skills in
+`.claude/skills/` and the agents in `.claude/agents/`, which point to `docs/` instead of copying it.
+
+- **From image to plan:** the `image-to-plan` skill takes a reference image, asks the realism level (default:
+  ultra-realistic, Octane-render look), fixes camera and scale first, and writes `modelos/<piece>.plano.md` plus a
+  `.plano.json` with camera, ruler and part boxes. `tools/plan_check.py` checks support, overlaps and how the camera
+  projects each part against the image; up to 5 loops with the `plan-verifier` agent list what is missing. It ends
+  with one sub-plan per Sculta model.
+- **Model → scene:** `sculta-part` / `sculta-modeler` (compile-and-fix loop), `regenerate` (eval, import, GI/AO,
+  validate, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`, `new-climate-preset`.
+- **Review and record:** `visual-reviewer` (unbiased look at screenshots, also against a reference),
+  `performance-meter`, `reference-scout`, `snapshot`, `record-video`, `session-wrapup`.
+- **Model per task:** the session (Opus) plans and does creative work; Sonnet runs visual review, research, the Sculta
+  loop, performance and focused plan checks; Opus also models organic shapes (statues, faces, animals); Haiku only
+  runs command chains, pure measurement and code searches, never image reading.
 
 ## Documentation
 
