@@ -64,7 +64,8 @@ Para `n` = 1..5:
    - loop 1: `completo` (inventário inteiro);
    - loops 2+: `focado`, com a lista dos IDs e regiões (px) que mudaram desde o loop anterior. O agente confere a
      fundo só essas regiões e faz uma passada rápida no resto (só lacunas altas).
-   Não passe sua opinião nem o que você acha que falta. Se o tipo `plan-verifier` não existir na sessão (agente
+   Modelo: loop 1 herda o da sessão (inventário visual fino); loops focados com `model: "sonnet"`. Nunca Haiku
+   (visão fina). Não passe sua opinião nem o que você acha que falta. Se o tipo `plan-verifier` não existir na sessão (agente
    criado depois que ela abriu), use `general-purpose` mandando-o ler `.claude/agents/plan-verifier.md` e segui-lo à
    risca, só lendo arquivos.
 2. Para cada lacuna: item que contradiz um loop anterior ou que muda escala/posição → confira você mesmo na régua e
@@ -80,7 +81,8 @@ Depois do 5º loop ainda incompleto: pare e liste ao usuário o que sobrou.
 python tools/plan_check.py <json> --write --model-plans
 ```
 - Gera `modelos/<model>.plano.md` por modelo (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
-  especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez.
+  especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez (Sonnet; `model: "opus"` para modelo
+  orgânico: estátua, rosto, mãos, animal).
 - Copie o shot `reference` que o `plan_check` imprime para o `validate.json` do projeto quando a cena existir:
   `validate.py` grava `reference_<renderer>_vs_ref.png` (referência | render | mistura) para o `visual-reviewer` no
   modo `referência`.

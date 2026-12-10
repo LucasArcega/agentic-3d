@@ -19,6 +19,6 @@ O print do `validate.py` em Compatibility não pega erros de carregamento, de ca
    (shaders compilam), então `javascript_tool`: `window.godotFps` e `window.godotPerf`. Para medir sem limite:
    `?v=N&t=<seg>&fps=0` (`t` congela a cinemática; `no=` desliga recursos, como na skill `debug-render`).
    Com vsync de 60 Hz o FPS cai em degraus (60/30/20/15).
-6. Critério: 24+ FPS na GPU integrada. Abaixo disso: agente `performance-meter` ou perfil `WEB`
+6. Critério: 24+ FPS na GPU integrada. Abaixo disso: agente `performance-meter` (Sonnet, propõe cortes) ou perfil `WEB`
    (`docs/desempenho.md`).
 7. Print de prova: `computer` → `screenshot`.

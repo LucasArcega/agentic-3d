@@ -23,7 +23,8 @@ Leia a seção que importa antes de escrever; esta skill só fixa as convençõe
 2. Editar e compilar: `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (ou a ferramenta MCP `sculta eval`).
 3. `ERR`/`non-manifold ... (auto-rolled back)`: a linha apontada é o início da parte, não a operação. Bisseção:
    copiar a parte para um arquivo temporário no scratchpad, acumulando uma linha por vez com o `mat(...)`, até falhar.
-4. Mais de ~3 voltas de compilar/corrigir: delegar ao agente `sculta-modeler` (devolve o `.sculta` compilando e um
+4. Mais de ~3 voltas de compilar/corrigir: delegar ao agente `sculta-modeler` (Sonnet por padrão; passe
+   `model: "opus"` para peça orgânica: estátua, rosto, mãos, animal) (devolve o `.sculta` compilando e um
    resumo), para não encher o contexto principal.
 5. Sem `ERR`: skill `regenerate` a partir do passo 5 (import 2×, GI/AO, validar).
 6. Armadilha nova: tabela "Armadilhas" de `docs/sculta.md` (+ `docs/en/sculta.md`).

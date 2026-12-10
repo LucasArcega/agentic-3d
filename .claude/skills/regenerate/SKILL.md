@@ -12,6 +12,11 @@ mudou. Comandos do projeto: seção "Regenerar" de `projetos/<p>/LEIAME.md`.
 `G` = `"$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"`
 
 ## Cadeia
+Com 3+ passos a rodar, delegue os passos 1–6 a um agente `general-purpose` com `model: "haiku"`: passe a lista exata
+de comandos (já com argumentos do LEIAME) e peça de volta só: comando, tempo, `ERR`/erros e arquivos gerados. Ele para
+no primeiro erro; `ERR` de Sculta volta para a sessão (bisseção ou agente `sculta-modeler`). Os passos 7–8 (ler
+prints, decidir) ficam na sessão.
+
 1. **Modelo `.sculta`** →
    `npx -y sculta-3d eval --scene --out projetos/<p>/modelos/<m>.glb projetos/<p>/modelos/<m>.sculta`.
    Parar em qualquer `ERR` ou `non-manifold` (bisseção: `docs/sculta.md`).

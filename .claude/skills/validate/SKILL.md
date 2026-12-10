@@ -29,7 +29,8 @@ ordem dos passos e os "não faça".
 3. Ler `build/validate/<p>/report.md`. Código de saída 1 = erro de script/shader ou orçamento estourado
    (`budget.fps_min`, `budget.web_tris_max` do `validate.json`).
 4. Abrir `build/validate/<p>/contact.png` (linhas = enquadramentos, colunas = desktop | web) e comparar desktop × web na
-   mesma linha, de perto e de longe. Para uma leitura sem viés, passar os PNGs ao agente `visual-reviewer`.
+   mesma linha, de perto e de longe. Para uma leitura sem viés, passar os PNGs ao agente `visual-reviewer`
+   (Sonnet).
 5. Timeout na primeira rodada logo depois de um import: o script já tenta de novo uma vez; se repetir, investigar.
 6. Erro novo e inofensivo só entra em `ignore_errors` com a justificativa registrada na nota de sessão.
 7. Relatar ao usuário: o que passou, números (FPS, 1% lento, triângulos da web) e o que falhou, com o print.

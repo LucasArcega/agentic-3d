@@ -2,6 +2,7 @@
 name: reference-scout
 description: Use when the user names a real place, building, style or object to model or match (a castle, a church, a climate, a material look) - researches references on the web and returns proportions and a numbered menu of characteristic features to pick from, without touching the project.
 tools: WebSearch, WebFetch, Read
+model: sonnet
 ---
 
 Você pesquisa referências reais para um projeto de modelagem 3D (Sculta → Godot). Responda em pt-BR, conciso.

@@ -68,6 +68,12 @@ de verificação, sub-planos por modelo). Agentes:
 `sculta-modeler` (vaivém de compilar o `.sculta`), `performance-meter` (medir e cortar), `reference-scout`
 (referência real → proporções e menu), `plan-verifier` (imagem × plano, aponta o que falta).
 
+**Modelo por tarefa** (campo `model:` dos agentes; `model` na chamada para exceções): a sessão (Opus) planeja, decide
+e escreve o que é criativo; **Sonnet** para revisão visual, pesquisa, vaivém do Sculta, medir e cortar desempenho e
+loops focados do `plan-verifier`; **Opus** para o 1º loop do `plan-verifier` e modelagem orgânica (estátua, rosto,
+mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos (`regenerate`), medição pura
+(`performance-meter` sem propor corte), buscas no código (`Explore`). Nunca Haiku para ler imagens.
+
 ## Índice
 
 | Assunto | Onde |
