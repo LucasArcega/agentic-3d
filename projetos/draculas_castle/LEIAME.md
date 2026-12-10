@@ -23,7 +23,7 @@ Usa de `shared/`: `outdoor_dusk_purple.tscn` (céu/sol/névoa), `MaterialLibrary
 npx -y sculta-3d eval --scene --out projetos/draculas_castle/modelos/castelo.glb projetos/draculas_castle/modelos/castelo.sculta
 python tools/gen_terrain.py --out projetos/draculas_castle/gerado
 python tools/validate.py draculas_castle [--full] [--bake] [--export]   # prints desktop+web, erros, FPS
-godot_console --path . -- --bake-gi          # depois de mudar modelo ou relevo (GI + oclusão castelo_ao.res)
+python tools/validate.py draculas_castle --bake   # depois de mudar modelo ou relevo (GI + oclusão castelo_ao.res; janela oculta)
 python tools/gen_path.py --dir projetos/draculas_castle/gerado --from=13.5,7.9 --to=-125,-80 --avoid=-13,-11,21,6.8
 godot_console --headless --path . --export-release "Web" build/web/index.html
 powershell -ExecutionPolicy Bypass -File tools/gravar_video.ps1   # build/video/castelo.mp4 (60 s, 1080p, com trilha)
