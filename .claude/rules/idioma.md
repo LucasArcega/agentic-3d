@@ -6,6 +6,7 @@ paths:
   - "tools/**"
   - "docs/**"
   - "README.md"
+  - "README.pt-BR.md"
 ---
 # Regras: idioma
 
