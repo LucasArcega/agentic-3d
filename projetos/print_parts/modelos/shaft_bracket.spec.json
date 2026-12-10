@@ -1,0 +1,22 @@
+{
+  "piece": "shaft_bracket",
+  "sculta": "shaft_bracket.sculta",
+  "printer": "bambu_a1",
+  "material": "petg",
+  "purpose": "Holds an 8 mm steel shaft (sliding fit) on a flat surface with two M4 screws.",
+  "orientation": "Base plate down on the build plate; shaft hole vertical (axis z) so it prints round.",
+  "dims": [
+    {"id": "D1", "what": "base length", "kind": "size", "part": "bracket", "axis": "x", "value": 50, "tol": 0.1},
+    {"id": "D2", "what": "base width", "kind": "size", "part": "bracket", "axis": "y", "value": 20, "tol": 0.1},
+    {"id": "D3", "what": "total height", "kind": "size", "part": "bracket", "axis": "z", "value": 16, "tol": 0.05},
+    {"id": "D4", "what": "base plate top", "kind": "plane", "part": "bracket", "axis": "z", "value": 4, "tol": 0.05},
+    {"id": "H1", "what": "left M4 screw hole", "kind": "bore", "part": "bracket", "axis": "z", "at": [-19, 0, 2],
+     "hardware": "M4", "use": "bolt_clearance_d", "tol": 0.05},
+    {"id": "H2", "what": "right M4 screw hole", "kind": "bore", "part": "bracket", "axis": "z", "at": [19, 0, 2],
+     "hardware": "M4", "use": "bolt_clearance_d", "tol": 0.05},
+    {"id": "H3", "what": "8 mm shaft", "kind": "bore", "part": "bracket", "axis": "z", "at": [0, 0, 8],
+     "nominal_d": 8, "fit": "slide", "tol": 0.05},
+    {"id": "S1", "what": "screw spacing", "kind": "spacing", "a": "H1", "b": "H2", "value": 38, "tol": 0.1},
+    {"id": "W1", "what": "wall around the shaft", "kind": "wall_min", "part": "bracket", "min": 1.6}
+  ]
+}

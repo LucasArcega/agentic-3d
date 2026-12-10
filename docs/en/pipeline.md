@@ -53,6 +53,7 @@ projetos/<p>/modelos/<m>.sculta ──sculta eval --scene──► <m>.glb
 | `python tools/gen_path.py --dir projetos/<p>/gerado --from=x,z --to=x,z [--avoid=x0,z0,x1,z1] [--via=x,z]` | `terrain_path.png`: least-cost trail (A* penalizing slope) over the terrain; `terreno` draws packed dirt and the scene keeps trees/rocks/brush off it |
 | `python tools/image_tiles.py <image> [--out=DIR] [--grids=2,3]` | Zoomed, overlapping tiles of a reference image with a ruler margin in original-image pixels (`full.png`, `full_grid.png`, `g<N>_r<row>c<col>.png`, `index.md`); used by the `image-to-plan` skill |
 | `python tools/plan_check.py <piece>.plano.json [--fit-camera] [--write] [--model-plans]` | Checks a creation plan: supports, overlaps, materials, parts' boxes projected through the camera against the image; fits the camera, writes the `.plano.md` tables, one sub-plan per model and the `reference` shot for `validate.json` |
+| `python tools/print_check.py <piece>.spec.json [--targets] [--coupon]` | 3D-print part: diameters to model, every spec measurement checked on the mesh (inscribed hole, walls, overhangs, layer, bed) and export of `modelos/print/<piece>.3mf/.stl/.svg/.png/.report.md`; fit-test coupon (see `docs/en/3d-printing.md`) |
 | `python tools/gen_pine_frond.py` | `assets/generated/pine_frond.png` |
 | `python tools/gen_ground_cover.py` | `grass_tuft.png`, `fern.png`, `ivy.png` |
 | `G --headless --path . --script tools/gen_rock_lods.gd` | `rocks_mid.res` / `rocks_low.res` (simplified rocks, 2000/400 tris) |

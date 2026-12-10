@@ -1,0 +1,18 @@
+{
+  "_notes": [
+    "Nominal ISO metric hardware sizes in mm (real objects, before any print compensation).",
+    "bolt_clearance_d: ISO 273 medium clearance hole. self_tap_pilot_d: hole for a screw cut directly into plastic.",
+    "nut_af: hex nut across flats (ISO 4032); nut_h: nut thickness. A nut trap is a hex of nut_af + fit gap.",
+    "shcs_head_d / shcs_head_h: socket head cap screw (ISO 4762) head diameter and height.",
+    "Heat-set inserts vary by brand: always take the hole size from the insert's own datasheet."
+  ],
+  "metric": {
+    "M2":   {"d": 2.0, "bolt_clearance_d": 2.4, "self_tap_pilot_d": 1.6, "nut_af": 4.0,  "nut_h": 1.6, "shcs_head_d": 3.8,  "shcs_head_h": 2.0},
+    "M2.5": {"d": 2.5, "bolt_clearance_d": 2.9, "self_tap_pilot_d": 2.0, "nut_af": 5.0,  "nut_h": 2.0, "shcs_head_d": 4.5,  "shcs_head_h": 2.5},
+    "M3":   {"d": 3.0, "bolt_clearance_d": 3.4, "self_tap_pilot_d": 2.5, "nut_af": 5.5,  "nut_h": 2.4, "shcs_head_d": 5.5,  "shcs_head_h": 3.0},
+    "M4":   {"d": 4.0, "bolt_clearance_d": 4.5, "self_tap_pilot_d": 3.3, "nut_af": 7.0,  "nut_h": 3.2, "shcs_head_d": 7.0,  "shcs_head_h": 4.0},
+    "M5":   {"d": 5.0, "bolt_clearance_d": 5.5, "self_tap_pilot_d": 4.2, "nut_af": 8.0,  "nut_h": 4.7, "shcs_head_d": 8.5,  "shcs_head_h": 5.0},
+    "M6":   {"d": 6.0, "bolt_clearance_d": 6.6, "self_tap_pilot_d": 5.0, "nut_af": 10.0, "nut_h": 5.2, "shcs_head_d": 10.0, "shcs_head_h": 6.0},
+    "M8":   {"d": 8.0, "bolt_clearance_d": 9.0, "self_tap_pilot_d": 6.8, "nut_af": 13.0, "nut_h": 6.8, "shcs_head_d": 13.0, "shcs_head_h": 8.0}
+  }
+}

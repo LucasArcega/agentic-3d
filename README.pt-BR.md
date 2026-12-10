@@ -136,6 +136,7 @@ gera a comparação referência | render | mistura.
 | [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Cena principal (desktop e web): castelo, relevo, floresta e cinemática |
 | [`divine_triad`](projetos/divine_triad/LEIAME.md) | Templo egípcio no deserto com três colossos; por ora o plano de criação feito a partir de uma imagem de referência |
 | `teste_flange` | Teste de física com o preset de estúdio |
+| `print_parts` | Peças funcionais para impressão 3D (sem cena Godot; `.3mf` para uma Bambu Lab A1) |
 
 ## Estrutura
 
@@ -161,6 +162,10 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 - **Plano → cena:** `plan-to-model` (orquestrada no Opus) cria o que o plano precisa (preset de clima, materiais,
   cena), despacha um `sculta-modeler` por sub-plano, posiciona a câmera do plano, regenera e valida contra a
   referência, devolvendo as correções ao mesmo modelador.
+- **Impressão 3D:** `print-part` faz peças funcionais para uma Bambu Lab A1 (PLA/PETG): pergunta toda medida que
+  precisa encaixar em algo real, escreve um `<peca>.spec.json` com ajustes e tolerâncias, modela em milímetros a
+  partir dos alvos calculados e repete o `tools/print_check.py` (mede a malha exportada) até zerar os erros; exporta
+  `.3mf`/`.stl` e um cupom de teste de encaixe para calibrar a impressora.
 - **Modelo → cena:** `sculta-part` / `sculta-modeler` (vaivém de compilar e corrigir), `regenerate` (eval, import,
   GI/AO, validação, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`,
   `new-climate-preset`, `new-project`.
@@ -174,6 +179,7 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 |---|---|---|
 | Visão geral, arquivos e ferramentas | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modelagem no Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| Impressão 3D | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materiais e shaders | pendente | [docs/materiais.md](docs/materiais.md) |
 | Presets de ambiente, céu, luz, GI | pendente | [docs/ambiente-e-luz.md](docs/ambiente-e-luz.md) |
 | Cenário externo | pendente | [docs/cenario-externo.md](docs/cenario-externo.md) |
