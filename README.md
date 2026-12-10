@@ -34,7 +34,6 @@ camera moves in one continuous shot.
 |---|---|
 | **279 lines** | of [Sculta](https://www.npmjs.com/package/sculta-3d) code describe the whole castle: walls, keep, roofs, window frames, balcony, gallery |
 | **2 renderers** | the same scene runs on desktop (Forward+, with GI and volumetric fog) and in the browser (WebGL 2) |
-| **24 / 30 FPS** | 24 FPS locked on desktop; 30 FPS in the browser on an **integrated** Intel Iris Xe |
 | **100% regenerable** | terrain, erosion, trail, GI cache, pine fronds, grass and ivy textures all come from scripts in `tools/` |
 | **15 skills, 5 agents** | Claude Code drives the pipeline end to end and checks its own screenshots |
 
@@ -95,7 +94,7 @@ flowchart LR
 </p>
 
 Features that only exist on desktop (VoxelGI, volumetric fog, TAA) are added by script behind a renderer check, and a
-`WEB` profile trims the scene until it holds its frame rate on the GPU a browser actually uses.
+`WEB` profile trims the scene so it runs smoothly on the integrated GPU a browser actually uses.
 
 ## Try it
 

@@ -34,7 +34,6 @@ e um entardecer roxo que escurece enquanto a câmera se move num único plano co
 |---|---|
 | **279 linhas** | de código [Sculta](https://www.npmjs.com/package/sculta-3d) descrevem o castelo inteiro: muralhas, torre de menagem, telhados, molduras, sacada, galeria |
 | **2 renderizadores** | a mesma cena roda no desktop (Forward+, com GI e névoa volumétrica) e no navegador (WebGL 2) |
-| **24 / 30 FPS** | 24 FPS travados no desktop; 30 FPS no navegador numa Intel Iris Xe **integrada** |
 | **100% regenerável** | relevo, erosão, trilha, cache de GI, galhos de pinheiro, texturas de grama e hera saem de scripts em `tools/` |
 | **15 skills, 5 agentes** | o Claude Code conduz a pipeline de ponta a ponta e confere os próprios prints |
 
@@ -95,7 +94,7 @@ flowchart LR
 </p>
 
 O que só existe no desktop (VoxelGI, névoa volumétrica, TAA) é criado por script com checagem de renderizador, e um
-perfil `WEB` enxuga a cena até ela manter o quadro na GPU que o navegador de fato usa.
+perfil `WEB` enxuga a cena para ela rodar liso na GPU integrada que o navegador de fato usa.
 
 ## Experimente
 
