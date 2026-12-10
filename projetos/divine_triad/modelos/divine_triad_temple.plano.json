@@ -1,0 +1,594 @@
+{
+ "image": "divine_triad_temple.ref.png",
+ "image_size": [
+  1448,
+  1086
+ ],
+ "camera": {
+  "position": [
+   0.39,
+   -82.38,
+   5.57
+  ],
+  "target": [
+   -0.49,
+   2.26,
+   13.33
+  ],
+  "fov_v": 35.09
+ },
+ "ruler": [
+  "escada 9 m = 178 px no topo (y=0)",
+  "ombros de Osíris 12 m = 246 px"
+ ],
+ "materials": {
+  "sandstone": "arenito esculpido (novo)",
+  "paving": "lajes da avenida (novo)",
+  "rock_desert": "rochas e penhascos (novo)"
+ },
+ "parts": [
+  {
+   "id": "P1.1",
+   "name": "Corpo do terraço",
+   "model": "terrace",
+   "size": [
+    51,
+    26,
+    3.8
+   ],
+   "at": [
+    -3,
+    13
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "material": "sandstone",
+   "bevel": 0.06,
+   "image_box": [
+    198,
+    735,
+    1202,
+    817
+   ]
+  },
+  {
+   "id": "P1.6",
+   "name": "Trecho final esquerdo, mais baixo e recuado",
+   "model": "terrace",
+   "size": [
+    3,
+    26,
+    3.3
+   ],
+   "at": [
+    -30,
+    14
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "contacts": [
+    "P1.1"
+   ],
+   "material": "sandstone",
+   "bevel": 0.08,
+   "image_box": [
+    92,
+    749,
+    198,
+    817
+   ]
+  },
+  {
+   "id": "P1.6.a",
+   "name": "Bloco terminal direito em talude",
+   "model": "terrace",
+   "size": [
+    2,
+    26,
+    3.8
+   ],
+   "at": [
+    23.5,
+    13
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "contacts": [
+    "P1.1"
+   ],
+   "material": "sandstone",
+   "bevel": 0.06,
+   "image_box": [
+    1195,
+    735,
+    1251,
+    813
+   ]
+  },
+  {
+   "id": "P2.1",
+   "name": "Escadaria (18 degraus)",
+   "model": "terrace",
+   "shape": "degraus",
+   "size": [
+    9,
+    7,
+    3.8
+   ],
+   "at": [
+    0,
+    -3.5
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "contacts": [
+    "P1.1",
+    "P2.2"
+   ],
+   "material": "sandstone",
+   "bevel": 0.02,
+   "image_box": [
+    643,
+    749,
+    837,
+    853
+   ]
+  },
+  {
+   "id": "P2.2",
+   "name": "Bloco do chacal",
+   "model": "terrace",
+   "size": [
+    8.5,
+    4.5,
+    4.6
+   ],
+   "at": [
+    -8.75,
+    1.75
+   ],
+   "z0": 0,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "ground",
+   "contacts": [
+    "P1.1"
+   ],
+   "material": "sandstone",
+   "bevel": 0.05,
+   "image_box": [
+    495,
+    732,
+    658,
+    820
+   ],
+   "image_box_mirror": [
+    813,
+    732,
+    976,
+    820
+   ]
+  },
+  {
+   "id": "P3.1",
+   "name": "Chacal deitado",
+   "model": "anubis_jackal",
+   "shape": "orgânico",
+   "size": [
+    5,
+    2.5,
+    4.5
+   ],
+   "at": [
+    -8.75,
+    1.25
+   ],
+   "z0": 4.6,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "P2.2",
+   "material": "sandstone",
+   "bevel": "orgânico",
+   "image_box": [
+    516,
+    643,
+    618,
+    735
+   ],
+   "image_box_mirror": [
+    846,
+    643,
+    945,
+    735
+   ]
+  },
+  {
+   "id": "P4.1",
+   "name": "Babuíno sentado",
+   "model": "anubis_jackal",
+   "shape": "orgânico",
+   "size": [
+    1,
+    1,
+    1.4
+   ],
+   "at": [
+    -5,
+    0.3
+   ],
+   "z0": 4.6,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "P2.2",
+   "material": "sandstone",
+   "bevel": 0.02
+  },
+  {
+   "id": "P5.1",
+   "name": "Corpo do pedestal",
+   "model": "central_pedestal",
+   "shape": "tronco de pirâmide",
+   "size": [
+    15,
+    12,
+    13.5
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 3.8,
+   "rests_on": "P1.1",
+   "contacts": [
+    "P2.2",
+    "P2.1"
+   ],
+   "material": "sandstone",
+   "bevel": 0.08,
+   "image_box": [
+    591,
+    488,
+    874,
+    749
+   ]
+  },
+  {
+   "id": "P5.3",
+   "name": "Cornija do pedestal",
+   "model": "central_pedestal",
+   "size": [
+    16.2,
+    13.2,
+    2.2
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 17.3,
+   "rests_on": "P5.1",
+   "material": "sandstone",
+   "bevel": 0.03,
+   "image_box": [
+    587,
+    421,
+    877,
+    488
+   ]
+  },
+  {
+   "id": "P5.5",
+   "name": "Laje do topo",
+   "model": "central_pedestal",
+   "size": [
+    14.6,
+    11.6,
+    0.5
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 19.5,
+   "rests_on": "P5.3",
+   "material": "sandstone",
+   "bevel": "lascas"
+  },
+  {
+   "id": "P6.1",
+   "name": "Tronco de Osíris",
+   "model": "osiris_bust",
+   "shape": "orgânico",
+   "size": [
+    12,
+    6,
+    10.8
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 20,
+   "rests_on": "P5.5",
+   "material": "sandstone",
+   "bevel": "orgânico",
+   "image_box": [
+    605,
+    276,
+    851,
+    421
+   ]
+  },
+  {
+   "id": "P6.4",
+   "name": "Cabeça de Osíris",
+   "model": "osiris_bust",
+   "shape": "orgânico",
+   "size": [
+    3.6,
+    4,
+    3.4
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 30.8,
+   "rests_on": "P6.1",
+   "material": "sandstone",
+   "bevel": "orgânico",
+   "image_box": [
+    676,
+    134,
+    785,
+    243
+   ]
+  },
+  {
+   "id": "P6.8",
+   "name": "Coroa branca da atef",
+   "model": "osiris_bust",
+   "size": [
+    4.4,
+    4,
+    5.7
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 34.2,
+   "rests_on": "P6.4",
+   "material": "sandstone",
+   "bevel": 0.04,
+   "image_box": [
+    682,
+    7,
+    781,
+    134
+   ]
+  },
+  {
+   "id": "P6.9",
+   "name": "Plumas da atef (par)",
+   "model": "osiris_bust",
+   "size": [
+    10.5,
+    1.2,
+    6.5
+   ],
+   "at": [
+    0,
+    10
+   ],
+   "z0": 34.2,
+   "rests_on": "P6.4",
+   "contacts": [
+    "P6.8"
+   ],
+   "material": "sandstone",
+   "bevel": 0.04,
+   "image_box": [
+    626,
+    28,
+    831,
+    177
+   ]
+  },
+  {
+   "id": "P7.0",
+   "name": "Envelope do colosso de Hórus (mãos incluídas)",
+   "model": "horus_colossus",
+   "shape": "orgânico",
+   "size": [
+    19,
+    7,
+    36
+   ],
+   "at": [
+    -22,
+    6
+   ],
+   "z0": 3.8,
+   "rests_on": "P1.1",
+   "material": "sandstone",
+   "bevel": "orgânico",
+   "image_box": [
+    153,
+    14,
+    549,
+    735
+   ],
+   "contacts": [
+    "P2.2"
+   ]
+  },
+  {
+   "id": "P8.0",
+   "name": "Envelope do colosso de Ísis (mãos incluídas)",
+   "model": "isis_colossus",
+   "shape": "orgânico",
+   "size": [
+    18,
+    7,
+    36.5
+   ],
+   "at": [
+    22.5,
+    6
+   ],
+   "z0": 3.8,
+   "rests_on": "P1.1",
+   "contacts": [
+    "P1.6.a"
+   ],
+   "material": "sandstone",
+   "bevel": "orgânico",
+   "image_box": [
+    926,
+    21,
+    1294,
+    742
+   ]
+  },
+  {
+   "id": "P9.1",
+   "name": "Avenida de lajes",
+   "model": "avenue",
+   "shape": "lajes",
+   "size": [
+    6.8,
+    55,
+    0.25
+   ],
+   "at": [
+    0,
+    -34.5
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "material": "paving",
+   "bevel": "0.01-0.04",
+   "notes": "sem image_box: a avenida passa por baixo da câmera"
+  },
+  {
+   "id": "P10.1",
+   "name": "Estela grande",
+   "model": "avenue",
+   "size": [
+    1.1,
+    1.1,
+    2.4
+   ],
+   "at": [
+    -5.2,
+    -48
+   ],
+   "z0": 0,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "ground",
+   "material": "sandstone",
+   "bevel": 0.03,
+   "image_box": [
+    400,
+    844,
+    481,
+    986
+   ],
+   "image_box_mirror": [
+    966,
+    844,
+    1044,
+    979
+   ]
+  },
+  {
+   "id": "P10.2",
+   "name": "Estela com remate",
+   "model": "avenue",
+   "size": [
+    0.8,
+    0.8,
+    2.3
+   ],
+   "at": [
+    -4.6,
+    -37
+   ],
+   "z0": 0,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "ground",
+   "material": "sandstone",
+   "bevel": 0.03,
+   "image_box": [
+    520,
+    827,
+    563,
+    926
+   ],
+   "image_box_mirror": [
+    888,
+    827,
+    929,
+    922
+   ]
+  },
+  {
+   "id": "P10.3",
+   "name": "Coluna com capitel campaniforme",
+   "model": "avenue",
+   "size": [
+    0.8,
+    0.8,
+    2.7
+   ],
+   "at": [
+    -4.0,
+    -28
+   ],
+   "z0": 0,
+   "mirror_x": true,
+   "qty": 2,
+   "rests_on": "ground",
+   "material": "sandstone",
+   "bevel": 0.02,
+   "image_box": [
+    580,
+    799,
+    611,
+    894
+   ],
+   "image_box_mirror": [
+    851,
+    799,
+    881,
+    891
+   ]
+  },
+  {
+   "id": "P11.6",
+   "name": "Maciço rochoso atrás do pedestal",
+   "model": "rocks",
+   "shape": "rocha",
+   "size": [
+    50,
+    20,
+    15
+   ],
+   "at": [
+    0,
+    36
+   ],
+   "z0": 0,
+   "rests_on": "ground",
+   "material": "rock_desert",
+   "bevel": "0.02-0.10",
+   "notes": "atrás do terraço (y 26…46); sobe junto às laterais do pedestal"
+  }
+ ],
+ "terrain": {
+  "sand": "areia das dunas (novo), no relevo gerado, fora do Sculta"
+ }
+}

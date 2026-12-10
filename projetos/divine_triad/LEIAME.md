@@ -9,6 +9,8 @@ sobre pedestal, Ísis-Hathor), avenida processional com estelas, dunas e mesas a
 |---|---|
 | `modelos/divine_triad_temple.ref.png` | Imagem de referência |
 | `modelos/divine_triad_temple.plano.md` | Plano de criação detalhado (skill `image-to-plan`): partes, medidas, materiais, imperfeições, ordem de construção |
+| `modelos/divine_triad_temple.plano.json` | Câmera ajustada e caixas das peças principais (conferidas por `tools/plan_check.py`) |
+| `modelos/<modelo>.plano.md` | Sub-plano por modelo Sculta (terrace, anubis_jackal, central_pedestal, osiris_bust, horus_colossus, isis_colossus, avenue, rocks), gerado; não editar |
 | `gerado/` | (vazio) relevo das dunas, quando houver |
 | `sessoes/` | Histórico |
 
@@ -16,6 +18,7 @@ sobre pedestal, Ísis-Hathor), avenida processional com estelas, dunas e mesas a
 
 ```
 python tools/image_tiles.py projetos/divine_triad/modelos/divine_triad_temple.ref.png --out=build/tiles/divine_triad_temple
+python tools/plan_check.py projetos/divine_triad/modelos/divine_triad_temple.plano.json --write --model-plans
 ```
 
 ## Estado

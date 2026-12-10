@@ -11,6 +11,7 @@ extends Node3D
 ##
 ## Command line (after `--`), also read by the `Screenshot` autoload (--shot, --bench, --tris, --no):
 ##   --cam=yaw,pitch,dist[,fx,fy,fz]  fixed orbit framing; focus relative to `cam_origin`
+##   --fov=deg                        vertical field of view (default 45; tools/plan_check.py prints the reference one)
 ##   --cine-t=seconds                 freeze the cinematic at this time
 ##   --bake-gi                        recompute cached GI/AO (see `bake_requested()`)
 ##   --mute                           start without music (M toggles it)
@@ -88,6 +89,8 @@ func _ready() -> void:
 				focus = cam_origin + Vector3(v[3], v[4], v[5])
 			cine_on = false
 			auto_orbit = 0.0
+		elif arg.begins_with("--fov="):
+			cam.fov = arg.trim_prefix("--fov=").to_float()
 		elif arg.begins_with("--cine-t="):
 			cine_t = arg.trim_prefix("--cine-t=").to_float()
 			cine_speed = 0.0

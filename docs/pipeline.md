@@ -49,7 +49,8 @@ projetos/<p>/modelos/<m>.sculta ──sculta eval --scene──► <m>.glb
 | `python tools/fetch_polyhaven.py <id> [...] --res 1k` | Texturas (cor, normal GL, ARM, altura), HDRIs (`--res 2k`) e modelos CC0 em `assets/<tipo>/<id>/` |
 | `python tools/gen_terrain.py --out projetos/<p>/gerado [--seed] [--drops] [--preview p.png]` | `terrain.bin` + `terrain_flow.png` do projeto (relevo com erosão, ~5 s); a cena passa o caminho para `TerrainData.load_file()` e injeta o `flow_map` no material `terreno` |
 | `python tools/gen_path.py --dir projetos/<p>/gerado --from=x,z --to=x,z [--avoid=x0,z0,x1,z1] [--via=x,z]` | `terrain_path.png`: trilha de menor custo (A* penalizando inclinação) sobre o relevo; o `terreno` desenha terra batida e a cena tira árvores/pedras/mato de cima |
-| `python tools/image_tiles.py <imagem> [--out=DIR] [--grids=2,3]` | Recortes ampliados e sobrepostos da imagem de referência (`full.png`, `g<N>_r<l>c<c>.png`, `index.md`) para ler detalhes por região; usado pela skill `image-to-plan` |
+| `python tools/image_tiles.py <imagem> [--out=DIR] [--grids=2,3]` | Recortes ampliados e sobrepostos da imagem de referência com régua na margem em px da imagem original (`full.png`, `full_grid.png`, `g<N>_r<l>c<c>.png`, `index.md`); usado pela skill `image-to-plan` |
+| `python tools/plan_check.py <peca>.plano.json [--fit-camera] [--write] [--model-plans]` | Confere o plano de criação: apoios, sobreposições, materiais, projeção das caixas pela câmera contra a imagem; ajusta a câmera, gera as tabelas do `.plano.md`, os sub-planos por modelo e o shot `reference` do `validate.json` |
 | `python tools/validate.py <projeto> [--full] [--bake] [--export]` | Validação em um comando: prints desktop+web, folha de contato, erros, FPS, triângulos (ver `docs/validacao-e-exportacao.md`) |
 | `python tools/gen_pine_frond.py` | `assets/generated/pine_frond.png` |
 | `python tools/gen_ground_cover.py` | `grass_tuft.png`, `fern.png`, `ivy.png` |

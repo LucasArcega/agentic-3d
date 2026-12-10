@@ -8,7 +8,10 @@
 | Nível de realismo | 4 · ultra-realista, look Octane render |
 | O que é | <objeto, época/estilo, função> |
 | Escala | <altura/largura/profundidade totais em m> · <de onde veio: medida conhecida ou estimativa> |
-| Vista da imagem | <ângulo, lente aparente, o que não aparece (costas, base, interior)> |
+| Régua | <objeto e medida: ex. escada 9 m = 178 px no topo> (a mesma em todo o plano) |
+| Câmera | posição (x, y, z), alvo (x, y, z), fov vertical — de `plan_check.py --fit-camera` (IoU médio …) |
+| Vista da imagem | <o que não aparece (costas, base, interior)> |
+| Geometria | `<peca>.plano.json` (fonte da verdade das caixas; tabelas da §3 geradas com `plan_check.py --write`) |
 
 ## 2. Silhueta e proporções
 - Caixa total (Sculta, m): x <largura> · y <profundidade> · z <altura>. Origem: <centro da base>.
@@ -16,9 +19,13 @@
 - Linhas de força, simetrias e onde a simetria **quebra**.
 
 ## 3. Decomposição (partes → subpartes → detalhes)
-Uma linha por elemento; IDs hierárquicos (P1, P1.1, P1.1.a). Quantidade sempre contada na imagem.
+Caixas das partes principais: geradas do JSON (não editar entre os marcadores). Quantidade sempre contada na imagem.
 
-| ID | Elemento | Forma / primitiva Sculta | Dimensões (m) | Posição (Sculta, m) | Qtd | Material | Chanfro/raio | Onde na imagem |
+<!-- parts:begin -->
+<!-- parts:end -->
+
+### Detalhes (à mão, IDs filhos das partes do JSON)
+| ID | Elemento | Forma / primitiva Sculta | Dimensões (m) | Posição (Sculta, m) | Qtd | Material | Chanfro/raio | Onde na imagem (px) |
 |---|---|---|---|---|---|---|---|---|
 
 ## 4. Materiais e superfícies (PBR)
@@ -63,5 +70,5 @@ O que foi inferido (costas, base, escala) e por quê.
 |---|---|
 
 ## 12. Histórico de verificação
-| Loop | Veredito | Altas / médias / baixas | Entrou no plano | Decidido fora |
-|---|---|---|---|---|
+| Loop | Modo | plan_check | Veredito | Altas / médias / baixas | Entrou no plano | Decidido fora |
+|---|---|---|---|---|---|---|

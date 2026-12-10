@@ -24,6 +24,9 @@ validate.json:
     "scene": "projetos/<project>/<scene>.tscn",
     "shot_delay": {"desktop": 6, "web": 5},
     "shots": [{"name": "overview", "args": ["--cam=yaw,pitch,dist,fx,fy,fz"]}, ...],
+               optional per shot: "resolution": "1448x1086" (window size), "ref": "projetos/<p>/modelos/x.ref.png"
+               (writes <shot>_<renderer>_vs_ref.png: reference | render | 50% blend, for the visual-reviewer
+               "reference" mode; tools/plan_check.py prints this shot from the plan camera)
     "bench": {"args": [["--cine-t=22"], ...], "seconds": 6, "resolution": "1920x1080"},
     "budget": {"fps_min": 23.0, "web_tris_max": 700000},
     "bake_delay": 60,
@@ -111,6 +114,24 @@ def contact_sheet(rows: list[tuple[str, list[Path | None]]], cols: list[str], ou
     sheet.save(out)
 
 
+def ref_compare(ref: Path, render: Path, out: Path, h: int = 540) -> None:
+    """Reference | render | 50% blend, same height, render resized to the reference aspect."""
+    a = Image.open(ref).convert("RGB")
+    w = round(a.width * h / a.height)
+    a = a.resize((w, h))
+    b = Image.open(render).convert("RGB").resize((w, h))
+    sheet = Image.new("RGB", (w * 3, h + 28), (20, 20, 24))
+    draw = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("arial.ttf", 18)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (img, label) in enumerate(((a, "reference"), (b, "render"), (Image.blend(a, b, 0.5), "blend 50%"))):
+        sheet.paste(img, (i * w, 28))
+        draw.text((i * w + 8, 5), label, fill=(230, 230, 230), font=font)
+    sheet.save(out)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("project")
@@ -162,7 +183,7 @@ def main() -> int:
         s, r = job
         png = out_dir / f"{s['name']}_{r}.png"
         png.unlink(missing_ok=True)
-        engine = ([] if r == "desktop" else WEB) + [scene]
+        engine = ([] if r == "desktop" else WEB) + (["--resolution", s["resolution"]] if s.get("resolution") else []) + [scene]
         user = ["--mute", *s.get("args", []), *extra_args, f"--shot={png}", f"--shot-delay={delay[r]}"]
         n_err = len(run.errors)
         run.godot_run(f"{s['name']} {r}", engine, user, timeout=120)
@@ -180,6 +201,20 @@ def main() -> int:
     if rows:
         contact_sheet(rows, renderers, out_dir / "contact.png")
         report += ["## Shots", "", f"Contact sheet: `{(out_dir / 'contact.png').relative_to(ROOT).as_posix()}`", ""]
+        for i, s in enumerate(shots):
+            ref = ROOT / s["ref"] if s.get("ref") else None
+            if not ref:
+                continue
+            if not ref.exists():
+                run.errors.append(f"{s['name']}: reference {s['ref']} not found")
+                continue
+            for k, r in enumerate(renderers):
+                png = pngs[i * len(renderers) + k]
+                if png.exists():
+                    cmp = out_dir / f"{s['name']}_{r}_vs_ref.png"
+                    ref_compare(ref, png, cmp)
+                    report.append(f"Reference comparison: `{cmp.relative_to(ROOT).as_posix()}`")
+        report.append("")
 
     budget = cfg.get("budget", {})
     if a.full:

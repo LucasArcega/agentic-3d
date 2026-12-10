@@ -22,6 +22,10 @@
 - `--args` acrescenta argumentos da cena a todos os prints, bench e tris (ex.: `--args="--no=sdfgi,trees"` para isolar
   um custo); `--tag=antes` grava em `build/validate/<projeto>/antes/` para comparar antes × depois.
 - Cena com sorteio (ex.: flanges) deve fixar a semente quando houver `--shot` para os prints serem comparáveis.
+- Enquadramento com `"resolution": "LxA"` abre a janela nesse tamanho; com `"ref": "projetos/<p>/modelos/x.ref.png"`
+  grava `<enquadramento>_<renderizador>_vs_ref.png` (referência | render | mistura 50%) para o agente
+  `visual-reviewer` no modo `referência`. O shot com a câmera da imagem sai pronto de `tools/plan_check.py` (skill
+  `image-to-plan`).
 
 ## Prints
 
@@ -30,6 +34,7 @@
 | `G --path . -- --shot=saida.png --shot-delay=6` | Desktop (6 s: exposição automática e SDFGI estabilizam) |
 | `G --path . --rendering-method gl_compatibility -- --shot=saida.png --shot-delay=4` | Como na web |
 | `... -- --cam=yaw,pitch,dist[,fx,fy,fz]` | Enquadramento fixo (foco relativo ao topo do morro); desliga a cinemática |
+| `... -- --fov=38` | Campo de visão vertical da câmera (padrão 45); usado no shot de referência |
 | `... -- --cine-t=29` | Congela a cinemática no segundo 29 do ciclo de 60 s (22 portão, 34 sol nas ameias, 40–46 horizonte, 44–60 anoitecer) |
 | `... -- --bake-gi` | Recalcula e salva o VoxelGI (~20 s) |
 | `G --headless --path . --import` (2×) | Importar assets novos antes de printar |
