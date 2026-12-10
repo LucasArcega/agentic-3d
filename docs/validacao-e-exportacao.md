@@ -4,7 +4,8 @@
 
 ## Validação em um comando
 
-`python tools/validate.py <projeto> [--full] [--bake] [--export] [--only=desktop|web] [--shots=a,b] [--skip-import]`
+`python tools/validate.py <projeto> [--full] [--bake] [--export] [--only=desktop|web] [--shots=a,b] [--skip-import]
+[--args="--no=a,b"] [--tag=nome]`
 
 - Lê `projetos/<projeto>/validate.json` (cena, enquadramentos, orçamento) e faz: `--import` → prints de cada
   enquadramento no desktop **e** na web (dois Godot em paralelo) → folha de contato → varredura de erros de script e
@@ -18,6 +19,8 @@
   Não funcionam: `--headless` (não renderiza), `--window-minimized`/`--position` (o Godot ignora) e minimizar por
   código (janela minimizada para de desenhar e o print trava).
 - `ignore_errors` no json lista erros conhecidos e inofensivos (ex.: `leaked` de textura ao fechar no Compatibility).
+- `--args` acrescenta argumentos da cena a todos os prints, bench e tris (ex.: `--args="--no=sdfgi,trees"` para isolar
+  um custo); `--tag=antes` grava em `build/validate/<projeto>/antes/` para comparar antes × depois.
 - Cena com sorteio (ex.: flanges) deve fixar a semente quando houver `--shot` para os prints serem comparáveis.
 
 ## Prints
@@ -58,8 +61,10 @@ Abertura ~8 s (relevo, vegetação e ondulação do castelo são gerados ao abri
 ## Vídeo MP4
 
 `powershell -ExecutionPolicy Bypass -File tools/gravar_video.ps1 [-Cena ...] [-Segundos 60] [-Fps 24] [-Largura 1920]
-[-Altura 1080] [-Saida build/video/castelo.mp4] [-ManterAvi]`
+[-Altura 1080] [-Saida build/video/castelo.mp4] [-ManterAvi] [-Show]`
 
+- A janela do Godot fica oculta (`Start-Process -WindowStyle Hidden`; continua renderizando); `-Show` mostra.
+  No fim o script confere com `ffprobe` a duração (±1 s) e a faixa de áudio e avisa se algo faltar.
 - Movie Maker do Godot (`--write-movie x.avi --fixed-fps 24 --quit-after N`): tempo fixo por quadro, então o vídeo sai
   liso mesmo a ~11% do tempo real (60 s de castelo no Forward+ ≈ 9 min). Grava o áudio da cena (a trilha) junto.
 - `--resolution` é ignorado pelo Movie Maker (grava o viewport do projeto, 1280×720): o script cria um `override.cfg`

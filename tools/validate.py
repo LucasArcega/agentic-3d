@@ -3,7 +3,7 @@ contact sheet, error scan, and optionally benchmark, triangle count, GI bake and
 
 Usage:
   python tools/validate.py <project> [--full] [--bake] [--export] [--only=desktop|web] [--shots=a,b]
-                                     [--skip-import] [--show] [--godot=PATH]
+                                     [--skip-import] [--show] [--args=--no=a,b] [--tag=NAME] [--godot=PATH]
 
   <project>     folder under projetos/ (reads projetos/<project>/validate.json)
   --full        also run the benchmark (desktop) and the triangle count (web), checked against the budget
@@ -12,6 +12,9 @@ Usage:
   --only        run shots on one renderer only
   --shots       run only these shots (names from validate.json)
   --show        show the Godot windows (default: hidden, same image and FPS)
+  --args        extra scene args for every shot, bench and tris run, comma-free list separated by spaces,
+                e.g. --args="--no=sdfgi,trees" to isolate a cost (keys in docs/desempenho.md)
+  --tag         write to build/validate/<project>/<tag>/ so runs can be compared (before/after)
 
 Output: build/validate/<project>/ with one PNG per shot and renderer, contact.png (rows = shots,
 columns = desktop | web) and report.md. Exit code 1 if anything failed (script/shader errors, budget).
@@ -118,6 +121,8 @@ def main() -> int:
     ap.add_argument("--shots")
     ap.add_argument("--skip-import", action="store_true")
     ap.add_argument("--show", action="store_true", help="show the Godot windows (default: hidden)")
+    ap.add_argument("--args", default="", help="extra scene args, space separated (use --args=\"...\")")
+    ap.add_argument("--tag", default="", help="output subfolder for before/after comparisons")
     ap.add_argument("--godot", default=os.environ.get("GODOT", str(DEFAULT_GODOT)))
     a = ap.parse_args()
 
@@ -127,10 +132,12 @@ def main() -> int:
         return 2
     cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     scene = cfg["scene"]
-    out_dir = ROOT / "build" / "validate" / a.project
+    out_dir = ROOT / "build" / "validate" / a.project / a.tag if a.tag else ROOT / "build" / "validate" / a.project
+    extra_args = a.args.split()
     out_dir.mkdir(parents=True, exist_ok=True)
     run = Run(a.godot, cfg.get("ignore_errors", []), a.show)
-    report: list[str] = [f"# Validation: {a.project}", "", f"Scene: `{scene}`", ""]
+    report: list[str] = [f"# Validation: {a.project}", "", f"Scene: `{scene}`",
+                         *([f"Extra args: `{a.args}`"] if extra_args else []), ""]
     t_start = time.time()
 
     if not a.skip_import:
@@ -156,7 +163,7 @@ def main() -> int:
         png = out_dir / f"{s['name']}_{r}.png"
         png.unlink(missing_ok=True)
         engine = ([] if r == "desktop" else WEB) + [scene]
-        user = ["--mute", *s.get("args", []), f"--shot={png}", f"--shot-delay={delay[r]}"]
+        user = ["--mute", *s.get("args", []), *extra_args, f"--shot={png}", f"--shot-delay={delay[r]}"]
         n_err = len(run.errors)
         run.godot_run(f"{s['name']} {r}", engine, user, timeout=120)
         if not png.exists() and run.errors[n_err:] and "timeout" in run.errors[-1]:
@@ -172,7 +179,7 @@ def main() -> int:
     rows = [(s["name"], [pngs[i * len(renderers) + k] for k in range(len(renderers))]) for i, s in enumerate(shots)]
     if rows:
         contact_sheet(rows, renderers, out_dir / "contact.png")
-        report += ["## Shots", "", f"Contact sheet: `build/validate/{a.project}/contact.png`", ""]
+        report += ["## Shots", "", f"Contact sheet: `{(out_dir / 'contact.png').relative_to(ROOT).as_posix()}`", ""]
 
     budget = cfg.get("budget", {})
     if a.full:
@@ -181,7 +188,7 @@ def main() -> int:
         report += ["## Benchmark (desktop)", "", "| args | fps | 1% low | gpu ms |", "|---|---|---|---|"]
         for extra in bench.get("args", [[]]):
             out = run.godot_run(f"bench {' '.join(extra)}", ["--resolution", bench.get("resolution", "1920x1080"), scene],
-                                ["--mute", f"--bench={bench.get('seconds', 6)}", *extra])
+                                ["--mute", f"--bench={bench.get('seconds', 6)}", *extra, *extra_args])
             m = re.search(r"BENCH fps=([\d.]+)\s+1%lento=([\d.]+) fps.*?gpu=([\d.]+) ms", out)
             if not m:
                 run.errors.append(f"bench {extra}: no BENCH line")
@@ -191,7 +198,7 @@ def main() -> int:
             if fps < budget.get("fps_min", 0):
                 run.errors.append(f"bench {extra}: {fps:.1f} fps < budget {budget['fps_min']}")
         print("triangles (web)", flush=True)
-        out = run.godot_run("tris web", WEB + [scene], ["--mute", "--tris"])
+        out = run.godot_run("tris web", WEB + [scene], ["--mute", "--tris", *extra_args])
         m = re.search(r"TRIS total=(\d+)", out)
         if m:
             tris = int(m.group(1))
@@ -214,7 +221,7 @@ def main() -> int:
     report += ["", f"Total time: {time.time() - t_start:.0f} s"]
     (out_dir / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report[report.index("## Result"):]))
-    print(f"\nreport: build/validate/{a.project}/report.md")
+    print(f"\nreport: {(out_dir / 'report.md').relative_to(ROOT).as_posix()}")
     return 1 if run.errors else 0
 
 
