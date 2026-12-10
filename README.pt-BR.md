@@ -1,6 +1,6 @@
 # Agentic 3D
 
-[English](README.md) · **Português**
+[English](README.md) · **Português** · 🤖 **Instalando com um agente? → [Guia de instalação para agentes](docs/instalacao.md)**
 
 <p align="center">
   <img src="docs/media/hero.gif" alt="Castelo do Drácula: a câmera atravessa o entardecer roxo em direção a um castelo gótico num morro com floresta" width="800">
@@ -98,7 +98,15 @@ perfil `WEB` enxuga a cena para ela rodar liso na GPU integrada que o navegador 
 
 ## Experimente
 
-Requisitos: [Godot 4.7.2](https://godotengine.org), Node.js (para o Sculta), Python 3 com `numpy` e `Pillow`.
+Requisitos: [Godot 4.7.2](https://godotengine.org), Node.js 18+ (para o Sculta), Python 3.10+ com `numpy` e
+`Pillow`. Opcionais: templates de exportação do Godot (build web), ffmpeg (vídeo).
+
+> **Deixe o seu agente instalar.** Clone o repositório, abra no [Claude Code](https://claude.com/claude-code) e cole:
+> *"Instale as dependências deste repositório seguindo `docs/instalacao.md`. Comece com
+> `python tools/check_setup.py`, me peça confirmação antes de cada instalação e repita a checagem até dar ready."*
+>
+> 📦 **[Guia de instalação para agentes](docs/instalacao.md)** ([English](docs/en/installation.md)) ·
+> `python tools/check_setup.py` confere cada dependência e mostra o comando que corrige o que falta.
 
 ```powershell
 git clone https://github.com/LucasArcega/agentic-3d.git
@@ -144,7 +152,7 @@ gera a comparação referência | render | mistura.
 projetos/<nome>/   uma pasta por projeto: cena, script, modelos/ (.sculta + .glb), gerado/ (dados gerados), sessoes/
 shared/            presets, materiais, shaders e scripts reutilizáveis (ArchDetail, MaterialLibrary, TerrainData, PineBuilder...)
 tools/             geradores e checagens (relevo, trilhas, texturas de vegetação, Poly Haven, gravador de vídeo,
-                   validate.py, image_tiles.py, plan_check.py)
+                   validate.py, image_tiles.py, plan_check.py, check_setup.py)
 .claude/           skills e agentes que conduzem a pipeline com o Claude Code
 assets/            assets CC0 do Poly Haven e texturas geradas
 docs/              conhecimento da pipeline em português; docs/en/ em inglês
@@ -177,6 +185,7 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 
 | Assunto | English | Português |
 |---|---|---|
+| **Instalação (para agentes e pessoas)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Visão geral, arquivos e ferramentas | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modelagem no Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
 | Impressão 3D | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |

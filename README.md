@@ -1,6 +1,6 @@
 # Agentic 3D
 
-**English** · [Português](README.pt-BR.md)
+**English** · [Português](README.pt-BR.md) · 🤖 **Setting up with an agent? → [Installation guide for agents](docs/en/installation.md)**
 
 <p align="center">
   <img src="docs/media/hero.gif" alt="Dracula's Castle: the camera flies through a purple dusk toward a gothic castle on a forested hill" width="800">
@@ -98,7 +98,15 @@ Features that only exist on desktop (VoxelGI, volumetric fog, TAA) are added by 
 
 ## Try it
 
-Requirements: [Godot 4.7.2](https://godotengine.org), Node.js (for Sculta), Python 3 with `numpy` and `Pillow`.
+Requirements: [Godot 4.7.2](https://godotengine.org), Node.js 18+ (for Sculta), Python 3.10+ with `numpy` and
+`Pillow`. Optional: Godot export templates (web build), ffmpeg (video).
+
+> **Let your agent install it.** Clone the repo, open it in [Claude Code](https://claude.com/claude-code) and paste:
+> *"Install this repository's dependencies following `docs/en/installation.md`. Start with
+> `python tools/check_setup.py`, ask me before each install, and rerun the check until it says ready."*
+>
+> 📦 **[Installation guide for agents](docs/en/installation.md)** ([Português](docs/instalacao.md)) ·
+> `python tools/check_setup.py` checks every dependency and prints the command that fixes what is missing.
 
 ```powershell
 git clone https://github.com/LucasArcega/agentic-3d.git
@@ -144,7 +152,7 @@ reference | render | blend comparison.
 projetos/<name>/   one folder per project: scene, script, modelos/ (.sculta + .glb), gerado/ (generated data), sessoes/
 shared/            reusable presets, materials, shaders and scripts (ArchDetail, MaterialLibrary, TerrainData, PineBuilder...)
 tools/             generators and checks (terrain, trails, vegetation textures, Poly Haven fetcher, video recorder,
-                   validate.py, image_tiles.py, plan_check.py)
+                   validate.py, image_tiles.py, plan_check.py, check_setup.py)
 .claude/           skills and agents that drive the pipeline with Claude Code
 assets/            CC0 Poly Haven assets and generated textures
 docs/              pipeline knowledge in Portuguese; docs/en/ in English
@@ -177,6 +185,7 @@ of [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 
 | Topic | English | Português |
 |---|---|---|
+| **Installation (for agents and people)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Pipeline overview, files and tools | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modeling in Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
 | 3D printing | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |

@@ -81,6 +81,7 @@ mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos 
 
 | Assunto | Onde |
 |---|---|
+| Instalação das dependências (máquina nova; `python tools/check_setup.py`) | `docs/instalacao.md`, `docs/en/installation.md` |
 | Visão geral, arquivos e ferramentas | `docs/pipeline.md` |
 | Modelagem no Sculta: linguagem, armadilhas, receitas de arquitetura | `docs/sculta.md` |
 | Biblioteca de materiais e shaders | `docs/materiais.md` |
