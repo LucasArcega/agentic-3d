@@ -52,6 +52,7 @@ projetos/<p>/modelos/<m>.sculta ──sculta eval --scene──► <m>.glb
 | `python tools/image_tiles.py <imagem> [--out=DIR] [--grids=2,3]` | Recortes ampliados e sobrepostos da imagem de referência com régua na margem em px da imagem original (`full.png`, `full_grid.png`, `g<N>_r<l>c<c>.png`, `index.md`); usado pela skill `image-to-plan` |
 | `python tools/plan_check.py <peca>.plano.json [--fit-camera] [--write] [--model-plans]` | Confere o plano de criação: apoios, sobreposições, materiais, projeção das caixas pela câmera contra a imagem; ajusta a câmera, gera as tabelas do `.plano.md`, os sub-planos por modelo e o shot `reference` do `validate.json` |
 | `python tools/print_check.py <peca>.spec.json [--targets] [--coupon]` | Peça para impressão 3D: diâmetros a modelar, conferência de cada medida da spec na malha (furo inscrito, paredes, balanços, camada, mesa) e exportação `modelos/print/<peca>.3mf/.stl/.svg/.png/.report.md`; cupom de ajuste (ver `docs/impressao-3d.md`) |
+| `python tools/check_setup.py [--sculta]` | Confere as dependências (Python, numpy, Pillow, Node, Godot 4.7.2, templates web, ffmpeg) e mostra o comando que corrige cada falta (ver `docs/instalacao.md`) |
 | `python tools/validate.py <projeto> [--full] [--bake] [--export]` | Validação em um comando: prints desktop+web, folha de contato, erros, FPS, triângulos (ver `docs/validacao-e-exportacao.md`) |
 | `python tools/gen_pine_frond.py` | `assets/generated/pine_frond.png` |
 | `python tools/gen_ground_cover.py` | `grass_tuft.png`, `fern.png`, `ivy.png` |
