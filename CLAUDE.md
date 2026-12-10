@@ -64,7 +64,9 @@ Skills em `.claude/skills/`, agentes em `.claude/agents/`; eles apontam para `do
 Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-material`, `polyhaven-asset`,
 `new-climate-preset`, `snapshot` (antes de mudança grande), `record-video`, `translation-phase2`, `image-to-plan`
 (imagem → câmera e régua → `modelos/<peca>.plano.md` + `.plano.json` conferido por `tools/plan_check.py`, até 5 loops
-de verificação, sub-planos por modelo). Agentes:
+de verificação, sub-planos por modelo), `plan-to-model` (orquestrada no Opus: plano → clima, materiais, um
+`sculta-modeler` por sub-plano com aceite pelas caixas do JSON, cena com a câmera do plano, validação contra a
+referência). Agentes:
 `sculta-modeler` (vaivém de compilar o `.sculta`), `performance-meter` (medir e cortar), `reference-scout`
 (referência real → proporções e menu), `plan-verifier` (imagem × plano, aponta o que falta).
 

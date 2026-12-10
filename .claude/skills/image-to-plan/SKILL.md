@@ -1,6 +1,6 @@
 ---
 name: image-to-plan
-description: Use when the user gives a reference image (photo, render, concept art) of an object, building or scene to turn into 3D - asks the desired realism level (default ultra-realistic, Octane-render look), fixes the camera first, writes projetos/<p>/modelos/<piece>.plano.md + .plano.json, checks geometry and camera with tools/plan_check.py and runs up to 5 verification loops with the plan-verifier agent. Ends with one sub-plan per Sculta model. Plans only; modeling comes after (sculta-part / sculta-modeler).
+description: Use when the user gives a reference image (photo, render, concept art) of an object, building or scene to turn into 3D - asks the desired realism level (default ultra-realistic, Octane-render look), fixes the camera first, writes projetos/<p>/modelos/<piece>.plano.md + .plano.json, checks geometry and camera with tools/plan_check.py and runs up to 5 verification loops with the plan-verifier agent. Ends with one sub-plan per Sculta model. Plans only; modeling comes after (plan-to-model skill).
 ---
 
 # Imagem → plano de criação 3D
@@ -80,6 +80,7 @@ Depois do 5º loop ainda incompleto: pare e liste ao usuário o que sobrou.
 ```
 python tools/plan_check.py <json> --write --model-plans
 ```
+- Próximo passo: skill `plan-to-model` (orquestra a modelagem inteira a partir do plano).
 - Gera `modelos/<model>.plano.md` por modelo (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
   especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez (Sonnet; `model: "opus"` para modelo
   orgânico: estátua, rosto, mãos, animal).

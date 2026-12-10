@@ -64,6 +64,10 @@ The pipeline is meant to be driven by [Claude Code](https://claude.com/claude-co
   `.plano.json` with camera, ruler and part boxes. `tools/plan_check.py` checks support, overlaps and how the camera
   projects each part against the image; up to 5 loops with the `plan-verifier` agent list what is missing. It ends
   with one sub-plan per Sculta model.
+- **From plan to scene:** the `plan-to-model` skill runs on Opus as the orchestrator. It builds what the plan
+  needs (climate preset, materials, scene), sends each sub-plan to a `sculta-modeler` agent (Sonnet, or Opus for
+  organic models), accepts each model only when its boxes match the plan JSON, places the camera from the plan,
+  regenerates and validates against the reference image, looping fixes back to the same modeler.
 - **Model → scene:** `sculta-part` / `sculta-modeler` (compile-and-fix loop), `regenerate` (eval, import, GI/AO,
   validate, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`, `new-climate-preset`.
 - **Review and record:** `visual-reviewer` (unbiased look at screenshots, also against a reference),
