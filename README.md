@@ -1,5 +1,7 @@
 # Agentic 3D
 
+**English** · [Português](README.pt-BR.md)
+
 An agent-driven 3D pipeline: models are written as code in **[Sculta](https://www.npmjs.com/package/sculta-3d)**
 (`npx -y sculta-3d`), assembled in **Godot 4.7.2** (scene, materials, lighting, physics) and shipped to **desktop
 (Forward+)** and **web (Compatibility / WebGL 2)**. The goal is to grow *this* pipeline with reusable pieces in

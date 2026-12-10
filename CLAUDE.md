@@ -47,7 +47,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
    (ex.: `estilizado/`).
 
 9. **Idioma:** código, identificadores e comentários em **inglês**; docs em pt-BR em `docs/` e em inglês em `docs/en/`
-   (`README.md` da raiz em inglês). Renomear nomes ainda em português (pastas, materiais) só pela fase 2 de
+   (`README.md` da raiz em inglês, `README.pt-BR.md` em pt-BR: mudou um, mude o outro). Renomear nomes ainda em português (pastas, materiais) só pela fase 2 de
    `docs/en/translation-plan.md`.
 
 ## Fluxo de trabalho padrão
