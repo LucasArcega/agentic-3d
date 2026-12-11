@@ -1,0 +1,18 @@
+{
+ "name": "horus_statue",
+ "parts": [
+  {"in": "projetos/divine_triad/gerado/horus_statue_body.glb", "out": "projetos/divine_triad/gerado/horus_statue_body_relief.glb"},
+  {"in": "projetos/divine_triad/modelos/horus_statue.glb", "out": "projetos/divine_triad/gerado/horus_statue_relief.glb"},
+  {"in": "projetos/divine_triad/gerado/horus_statue_head.glb", "out": "projetos/divine_triad/gerado/horus_statue_head_relief.glb"}
+ ],
+ "context": ["projetos/divine_triad/modelos/horus_statue_pedestal.glb"],
+ "views": [
+  {"name": "front", "image": "projetos/divine_triad/modelos/horus_statue.front.ref.png", "turn": 0},
+  {"name": "left", "image": "projetos/divine_triad/modelos/horus_statue.left.ref.png", "turn": 90},
+  {"name": "back", "image": "projetos/divine_triad/modelos/horus_statue.back.ref.png", "turn": 180},
+  {"name": "right", "image": "projetos/divine_triad/modelos/horus_statue.right.ref.png", "turn": 270}
+ ],
+ "ppm": 40, "focus": [0, 0, 7.8875], "pitch": 0.06, "bg_tol": 40,
+ "depth": 0.06, "lines": 1.0, "line_width": 0.03, "luminance": 0.5,
+ "cell": 0.04, "max_tris": 250000
+}

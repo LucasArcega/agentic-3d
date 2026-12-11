@@ -1,0 +1,181 @@
+{
+ "_doc": "Regions over divine_triad_temple.ref.png (1448x1086 px) for realism_mode match (tools/validate.py). Figure boxes stop above the horizon so their background is sky; color boxes sit on the same surface in reference and render. rocks: foreground boulder clusters at the bottom corners (overlap of reference and render rocks). items: one box per piece for item-by-item work (SSIM and detail ratio per crop, sheet <shot>_items.png); report only.",
+ "figures": {
+  "horus": [
+   100,
+   0,
+   580,
+   580
+  ],
+  "osiris": [
+   580,
+   0,
+   880,
+   420
+  ],
+  "isis": [
+   900,
+   0,
+   1330,
+   580
+  ]
+ },
+ "regions": {
+  "sky": [
+   [
+    0,
+    0,
+    90,
+    520
+   ],
+   [
+    1350,
+    0,
+    1448,
+    500
+   ]
+  ],
+  "statue_stone": [
+   [
+    660,
+    290,
+    800,
+    380
+   ],
+   [
+    250,
+    480,
+    340,
+    580
+   ],
+   [
+    1120,
+    480,
+    1220,
+    580
+   ]
+  ],
+  "pedestal": [
+   [
+    650,
+    460,
+    830,
+    620
+   ]
+  ],
+  "sand": [
+   [
+    960,
+    800,
+    1150,
+    870
+   ]
+  ],
+  "paving": [
+   [
+    650,
+    980,
+    790,
+    1080
+   ]
+  ],
+  "rocks": [
+   [
+    20,
+    1000,
+    150,
+    1050
+   ],
+   [
+    1180,
+    1000,
+    1290,
+    1050
+   ]
+  ]
+ },
+ "targets": {
+  "iou_min": 0.8,
+  "de_max": 10
+ },
+ "items": {
+  "pedestal_face": [
+   585,
+   425,
+   895,
+   745
+  ],
+  "terrace_left": [
+   90,
+   735,
+   665,
+   805
+  ],
+  "terrace_right": [
+   815,
+   735,
+   1250,
+   805
+  ],
+  "stairs": [
+   655,
+   745,
+   835,
+   850
+  ],
+  "stela_left": [
+   390,
+   835,
+   490,
+   995
+  ],
+  "stela_right": [
+   955,
+   835,
+   1050,
+   995
+  ],
+  "horus": [
+   150,
+   10,
+   560,
+   745
+  ],
+  "osiris": [
+   600,
+   0,
+   860,
+   430
+  ],
+  "isis": [
+   920,
+   20,
+   1300,
+   750
+  ],
+  "paving": [
+   470,
+   850,
+   1010,
+   1086
+  ],
+  "sand_left": [
+   0,
+   800,
+   390,
+   900
+  ],
+  "rocks_left": [
+   0,
+   870,
+   300,
+   1086
+  ],
+  "rocks_right": [
+   1140,
+   750,
+   1448,
+   1086
+  ]
+ }
+}

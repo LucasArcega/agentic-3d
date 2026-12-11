@@ -1,0 +1,117 @@
+{
+ "name": "osiris_body",
+ "out": "projetos/divine_triad/gerado/osiris_body.glb",
+ "macros": {
+  "gender": 1.0,
+  "age": 0.5,
+  "muscle": 1.0,
+  "weight": 0.55,
+  "proportions": 1.0,
+  "height": 0.5
+ },
+ "scale": 21,
+ "pelvis": [
+  0.0,
+  9.8,
+  20.4
+ ],
+ "joints": {
+  "shoulder_r": [
+   -5.4,
+   9.7,
+   28.1
+  ],
+  "elbow_r": [
+   -5.3,
+   9.9,
+   21.6
+  ],
+  "wrist_r": [
+   -5.1,
+   9.0,
+   15.0
+  ],
+  "shoulder_l": [
+   5.4,
+   9.7,
+   28.1
+  ],
+  "elbow_l": [
+   5.3,
+   9.9,
+   21.6
+  ],
+  "wrist_l": [
+   5.1,
+   9.0,
+   15.0
+  ],
+  "neck": [
+   0.0,
+   9.4,
+   29.6
+  ],
+  "head": [
+   0.0,
+   9.0,
+   31.2
+  ]
+ },
+ "pose": {
+  "spine_02": [
+   0,
+   0,
+   0
+  ],
+  "neck_01": [
+   0,
+   4,
+   0
+  ],
+  "spine_03": [
+   0,
+   0,
+   2
+  ]
+ },
+ "pose_scale": {
+  "upperarm_l": 1.15,
+  "upperarm_r": 1.15
+ },
+ "cut_below": 19.9,
+ "drop_bones": [
+  "head"
+ ],
+ "targets": {
+  "arms/l-upperarm-muscle-incr": 0.6,
+  "arms/r-upperarm-muscle-incr": 0.6,
+  "arms/l-upperarm-shoulder-muscle-incr": 0.6,
+  "arms/r-upperarm-shoulder-muscle-incr": 0.6,
+  "arms/l-upperarm-scale-horiz-incr": 0.5,
+  "arms/r-upperarm-scale-horiz-incr": 0.5,
+  "torso/torso-muscle-pectoral-incr": 1.0,
+  "torso/torso-muscle-dorsi-incr": 0.8,
+  "torso/torso-scale-horiz-incr": 0.7,
+  "torso/torso-scale-depth-decr": 0.4,
+  "stomach/stomach-tone-incr": 1.0,
+  "neck/neck-scale-horiz-incr": 0.6,
+  "neck/neck-scale-depth-incr": 0.4,
+  "arms/l-upperarm-scale-depth-incr": 0.3,
+  "arms/r-upperarm-scale-depth-incr": 0.3
+ },
+ "drapes": [],
+ "subdiv": 2,
+ "max_tris": 160000,
+ "material": "sandstone_fine",
+ "preview_cam": {
+  "target": [
+   0,
+   9,
+   27
+  ],
+  "yaw": 10,
+  "pitch": 3,
+  "dist": 45,
+  "lens": 50
+ }
+}

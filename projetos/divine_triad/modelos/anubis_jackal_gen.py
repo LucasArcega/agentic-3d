@@ -1,0 +1,114 @@
+"""Generate anubis_jackal.sculta (P3 lying jackals + P4 seated baboons, mirrored pair in x).
+
+Run: python anubis_jackal_gen.py  (writes anubis_jackal.sculta next to this script)
+Then: npx -y sculta-3d eval --scene --out anubis_jackal.glb anubis_jackal.sculta
+
+Local frame for the jackal: o = distance outward from the block centre (|x| = 8.75 + o),
+so the haunch (o > 0) faces away from the stair axis and the forelegs (o < 0) point inward.
+"""
+from pathlib import Path
+
+CX = 8.75          # jackal block centre |x|
+BX = 5.0           # baboon centre |x|
+TOP = 4.62         # coping top of the jackal block (terrace.sculta)
+Z0 = TOP - 0.03    # bases sink 3 cm into the coping (no touching faces)
+PL_TOP = Z0 + 0.30 # jackal plinth top (P3.6)
+
+
+def f(v):
+    return f"{v:.3f}"
+
+
+def ell(x, y, z, rx, ry, rz):
+    return f"sphere(1) | scale({f(rx)},{f(ry)},{f(rz)}) | move({f(x)},{f(y)},{f(z)})"
+
+
+def jackal(s):
+    X = lambda o: s * (CX + o)
+    hx = X(-1.25)  # head / neck axis
+    L = []
+    # torso, haunch (outer), folded hind leg and paw, raised chest (inner)
+    L.append(ell(X(0.10), 1.35, PL_TOP + 0.64, 1.50, 0.80, 0.68))
+    L.append(ell(X(1.35), 1.30, PL_TOP + 0.62, 0.95, 0.85, 0.70))
+    L.append(ell(X(1.20), 0.55, PL_TOP + 0.46, 0.75, 0.30, 0.45))
+    L.append(ell(X(0.60), 0.35, PL_TOP + 0.12, 0.55, 0.20, 0.14))
+    L.append(ell(X(-1.15), 1.15, PL_TOP + 0.96, 0.80, 0.75, 1.00))
+    # forelegs pointing inward, paws near the front edge
+    for y in (0.30, 1.00):
+        L.append(f"cyl(0.21, 1.15, axis=x, at=({f(X(-1.78))},{f(y)},{f(PL_TOP + 0.19)}))")
+        L.append(ell(X(-2.35), y - 0.04, PL_TOP + 0.12, 0.21, 0.24, 0.14))
+    # neck, broad collar (P3.5)
+    L.append(f"cone(0.55, 0.42, 1.45, at=({f(hx)},1.000,0), z0={f(6.10)})")
+    L.append(f"cyl(0.60, 0.30, at=({f(hx)},0.980,{f(6.55)})) | bevel(all, 0.03)")
+    # nemes hood (P3.4): tapered loft behind the head
+    secs = [(6.25, 1.50, 0.90, 1.25), (7.30, 1.05, 0.85, 1.10), (7.85, 0.95, 0.80, 1.05), (8.05, 0.60, 0.55, 1.05)]
+    loft = ", ".join(
+        f"({f(z)}, [({f(hx - w/2)},{f(yc - d/2)}),({f(hx + w/2)},{f(yc - d/2)}),({f(hx + w/2)},{f(yc + d/2)}),({f(hx - w/2)},{f(yc + d/2)})])"
+        for z, w, d, yc in secs)
+    L.append(f"loft([{loft}])")
+    # lappets falling in front of the shoulders + ~10 horizontal stripes each
+    lap = [(hx - 0.48, 0.72), (hx + 0.48, 0.72)]
+    L.append(f"box(0.32, 0.25, 1.20, at=[{', '.join(f'({f(x)},{f(y)},6.750)' for x, y in lap)}])")
+    stripes = [f"({f(x)},0.600,{f(6.25 + k * 0.11)})" for x, _ in lap for k in range(10)]
+    L.append(f"box(0.34, 0.06, 0.05, at=[{', '.join(stripes)}])")
+    # head (P3.2): skull, long thin snout toward -y, nose
+    L.append(ell(hx, 0.95, 7.65, 0.42, 0.48, 0.42))
+    L.append(ell(hx, 0.30, 7.53, 0.18, 0.58, 0.17))   # long muzzle
+    L.append(ell(hx, 0.35, 7.40, 0.13, 0.45, 0.09))   # lower jaw
+    L.append(ell(hx, -0.24, 7.56, 0.07, 0.06, 0.06))  # nose tip
+    # ears (P3.3): tall pointed, flattened in y
+    for dx in (-0.24, 0.24):
+        L.append(f"cone(0.24, 0.03, 1.15, segs=4) | scale(1, 0.45, 1) | move({f(hx + dx)},1.000,{f(7.95 + 0.575)})")
+    # tail curling from the haunch along the plinth toward the front
+    pts = [(1.90, 1.60, 5.20), (2.40, 1.50, 4.98), (2.55, 0.90, 4.98), (2.30, 0.30, 4.98), (1.90, 0.10, 4.98)]
+    L.append(f"tube([{', '.join(f'({f(X(o))},{f(y)},{f(z)})' for o, y, z in pts)}], r=0.10)")
+    cuts = []
+    # ear hollows (concave front) and almond eyes
+    for dx in (-0.24, 0.24):
+        cuts.append(f"cone(0.16, 0.02, 0.85, segs=4) | scale(1, 0.30, 1) | move({f(hx + dx)},0.900,{f(8.12 + 0.425)})")
+    for dx in (-0.17, 0.17):
+        cuts.append(ell(hx + dx, 0.55, 7.72, 0.08, 0.05, 0.035))
+    return L, cuts
+
+
+def baboon(s):
+    X = lambda dx: s * BX + dx
+    L = []
+    L.append(ell(X(0), 0.45, 5.30, 0.33, 0.30, 0.45))           # torso
+    L.append(ell(X(0), 0.47, 5.55, 0.36, 0.30, 0.22))           # mantle
+    for dx in (-0.18, 0.18):
+        L.append(ell(X(dx), 0.20, 5.08, 0.15, 0.32, 0.20))      # thighs, knees up front
+        L.append(f"tube([({f(X(dx * 1.6))},0.450,5.600),({f(X(dx * 1.5))},0.150,5.380),({f(X(dx * 1.1))},-0.020,5.250)], r=0.065)")
+        L.append(ell(X(dx * 1.1), -0.03, 5.24, 0.08, 0.07, 0.06))  # hands on knees
+    L.append(ell(X(0), 0.40, 5.79, 0.21, 0.20, 0.21))           # head
+    L.append(ell(X(0), 0.20, 5.74, 0.10, 0.13, 0.09))           # muzzle
+    return L
+
+
+def part(name, items, cuts=(), tail=""):
+    head, rest = items[0], items[1:]
+    lines = [f"{name} = {head}"]
+    lines += [f"  | add({i})" for i in rest]
+    lines += [f"  | cut({c})" for c in cuts]
+    if tail:
+        lines.append(f"  | {tail}")
+    lines.append('  | smooth(50) | mat("sandstone")')
+    return "\n".join(lines)
+
+
+out = ["# P3 lying jackals (Anubis) + P4 seated baboons on the jackal blocks (terrace.sculta, coping top z 4.62).",
+       "# GENERATED by anubis_jackal_gen.py -- edit the script, not this file.",
+       "# Global plan coordinates (Z-up, front = -y); left/right copies mirrored in x.",
+       ""]
+for s, side in ((-1, "l"), (1, "r")):
+    out.append(f"# P3.6 jackal plinth 5.4 x 2.8 x 0.3, sunk 3 cm into the coping")
+    out.append(f'jackal_plinth_{side} = box(5.4, 2.8, 0.30, at=({f(s * CX)},1.250,0), z0={f(Z0)}) | bevel(all, 0.03) | mat("sandstone")')
+    L, C = jackal(s)
+    out.append(f"# P3.1-P3.5 jackal body, head, ears, nemes, collar")
+    out.append(part(f"jackal_{side}", L, C))
+    out.append(f"# P4.1 seated baboon on its small block")
+    out.append(f'baboon_base_{side} = box(0.80, 0.75, 0.30, at=({f(s * BX)},0.350,0), z0={f(Z0)}) | bevel(all, 0.02) | mat("sandstone")')
+    out.append(part(f"baboon_{side}", baboon(s)))
+    out.append("")
+Path(__file__).with_name("anubis_jackal.sculta").write_text("\n".join(out), encoding="utf-8")
+print("ok")

@@ -1,0 +1,68 @@
+{
+ "silhouette": "background",
+ "bg_tol": 40,
+ "figures": {
+  "statue": [
+   0,
+   0,
+   300,
+   660
+  ]
+ },
+ "bands": {
+  "statue": [
+   22,
+   546
+  ],
+  "pedestal": [
+   578,
+   642
+  ]
+ },
+ "ssim_width": 150,
+ "lowpass_px": 1.5,
+ "targets": {
+  "iou_min": 0.9,
+  "de_max": 10.0,
+  "ssim_min": 0.5
+ },
+ "items": {
+  "crown": [
+   95,
+   5,
+   205,
+   125
+  ],
+  "head_wig": [
+   85,
+   117,
+   215,
+   228
+  ],
+  "torso": [
+   70,
+   205,
+   230,
+   295
+  ],
+  "kilt": [
+   90,
+   290,
+   210,
+   450
+  ],
+  "legs": [
+   90,
+   425,
+   210,
+   575
+  ],
+  "pedestal": [
+   40,
+   572,
+   260,
+   650
+  ]
+ },
+ "lines": "inner"
+}

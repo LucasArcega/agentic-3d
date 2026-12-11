@@ -1,0 +1,77 @@
+{
+  "scene": "projetos/divine_triad/temple.tscn",
+  "shot_delay": {
+    "desktop": 6,
+    "web": 5
+  },
+  "shots": [
+    {
+      "name": "reference",
+      "args": [
+        "--cam=0.0104,-0.0914,85.00,-0.49,13.33,-2.26",
+        "--fov=35.09"
+      ],
+      "resolution": "1344x1008",
+      "ref": "projetos/divine_triad/modelos/divine_triad_temple.ref.png",
+      "match": "projetos/divine_triad/modelos/divine_triad_temple.regions.json"
+    },
+    {
+      "name": "osiris",
+      "args": [
+        "--cam=0.25,0.05,40,0,26,-10",
+        "--fov=35"
+      ]
+    },
+    {
+      "name": "overview",
+      "args": [
+        "--cam=0.6,0.12,140,0,14,-10"
+      ]
+    },
+    {
+      "name": "horus",
+      "args": [
+        "--cam=-0.15,0.05,38,-24,22,-6",
+        "--fov=35"
+      ]
+    },
+    {
+      "name": "isis",
+      "args": [
+        "--cam=0.15,0.05,38,24,22,-6",
+        "--fov=35"
+      ]
+    },
+    {
+      "name": "stela",
+      "args": [
+        "--cam=0.45,-0.06,12,-5.2,3.4,48",
+        "--fov=40"
+      ]
+    }
+  ],
+  "bench": {
+    "args": [
+      [
+        "--cam=0.0104,-0.0914,85.00,-0.49,13.33,-2.26",
+        "--fov=35.09"
+      ]
+    ],
+    "seconds": 6,
+    "resolution": "1920x1080"
+  },
+  "budget": {
+    "fps_min": 23.0,
+    "web_tris_max": 700000
+  },
+  "bake_delay": 60,
+  "ignore_errors": [
+    "leaked"
+  ],
+  "realism_level": 4,
+  "image_budget": {
+    "cast_max": 22.0,
+    "chroma_mid_max": 42.0
+  },
+  "realism_mode": "match"
+}
