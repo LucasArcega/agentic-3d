@@ -37,7 +37,9 @@ $cfg = "[display]`n`nwindow/size/viewport_width=$Largura`nwindow/size/viewport_h
 [IO.File]::WriteAllText($override, $cfg)
 try {
 	$style = if ($Show) { "Normal" } else { "Hidden" }
-	$p = Start-Process -FilePath $godot -WorkingDirectory $root -WindowStyle $style -Wait -PassThru `
+	# The *_console.exe is a launcher whose child window ignores Hidden: start the GUI exe directly when hiding.
+	$exe = if ($Show) { $godot } else { $godot -replace "_console\.exe$", ".exe" }
+	$p = Start-Process -FilePath $exe -WorkingDirectory $root -WindowStyle $style -Wait -PassThru `
 		-ArgumentList @("--path", ".", "--write-movie", $avi, "--fixed-fps", $Fps, "--quit-after", $frames, $Cena)
 	if ($p.ExitCode -ne 0) { Write-Warning "Godot exit code $($p.ExitCode)" }
 } finally {

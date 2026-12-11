@@ -1,0 +1,16 @@
+[gd_resource type="Environment" format=3]
+
+; Turnaround/reference-sheet studio: flat cream backdrop (the colour of an illustrated model sheet), warm ambient,
+; linear tonemap so the backdrop comes out exactly the background colour (silhouette match against the sheet).
+[resource]
+background_mode = 1
+background_color = Color(0.957, 0.914, 0.874, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.93, 0.84, 1)
+ambient_light_energy = 0.18
+reflected_light_source = 1
+tonemap_mode = 0
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.6

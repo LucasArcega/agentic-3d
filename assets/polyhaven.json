@@ -89,5 +89,33 @@
     "res": "2k",
     "license": "CC0",
     "url": "https://polyhaven.com/a/white_plaster_02"
+  },
+  "worn_rock_natural_01": {
+    "type": "textures",
+    "name": "Worn Rock Natural 01",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/worn_rock_natural_01"
+  },
+  "sandstone_cracks": {
+    "type": "textures",
+    "name": "Sandstone Cracks",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/sandstone_cracks"
+  },
+  "sand_02": {
+    "type": "textures",
+    "name": "Sand 02",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/sand_02"
+  },
+  "rock_06": {
+    "type": "textures",
+    "name": "Rock 06",
+    "res": "2k",
+    "license": "CC0",
+    "url": "https://polyhaven.com/a/rock_06"
   }
 }

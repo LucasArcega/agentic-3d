@@ -19,6 +19,7 @@ const WOBBLE := {
 	"cantaria": [0.02, 0.35, 0.6],
 	"telha": [0.08, 0.16, 0.7],
 	"rocha": [0.12, 0.2, 1.0],
+	"rock_desert": [0.15, 0.15, 1.2],
 }
 const WINDOW_MATS := ["janela", "janela_escura"]
 const DRIP_MATS := ["reboco", "pedra"]

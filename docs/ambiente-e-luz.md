@@ -5,8 +5,10 @@
 | Preset | Uso | Conteúdo |
 |---|---|---|
 | `shared/studio.tscn` | Objetos/peças | Céu, sol 1,25, preenchimento, chão albedo ~0,36 (acima de ~0,5 estoura na web), ambiente 0,3, névoa 0,005, Filmic |
+| `shared/studio_sheet.tscn` | Prancha de modelo (a peça gira, câmera fixa) | Sem chão, fundo creme (0,957; 0,914; 0,874), chave do alto à direita (~60° do eixo da vista, 32° de altura, 2,1), preenchimento 0,2, ambiente 0,18, tonemap linear, SSAO; sombra com bias 0,03 / normal 0,4 e uma divisão (entalhe de 5–10 cm precisa projetar sombra). Mais dura (2,6 / 0,08) baixou o SSIM |
 | `shared/outdoor_dusk.tscn` | Externo, entardecer | HDRI `belfast_sunset_puresky` (energia 0,35), lua fraca azulada |
 | `shared/outdoor_dusk_purple.tscn` | Externo, anoitecer roxo (castelo) | Céu procedural roxo, **sol** amarelado a ~7° (`rotation (-0.13, 3.8, 0)`, cor (1, 0.74, 0.42), energia 1,4) |
+| `shared/outdoor_desert_noon.tscn` | Externo, deserto ao meio-dia (divine_triad) | `ProceduralSkyMaterial` azul saturado, **sol** a 45° da direita-frente (`rotation (-0.785, 1.222, 0)`, energia 2,5), ambiente 0,3, névoa 0,0008 com perspectiva aérea 0,6, exposição fixa (`camera_desert.tres`, sem DOF). Usado no nível 4 (só desktop) |
 | `shared/presets/estilizado/` | Visual "PS3" anterior | Snapshot de ambiente, câmera, materiais e código |
 
 Clima novo = copiar um `outdoor_*.tscn` + `env_*.tres` e ajustar. O ambiente padrão do projeto (`project.godot`) é o do estúdio.

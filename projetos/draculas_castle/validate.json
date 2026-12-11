@@ -11,5 +11,6 @@
   "bench": {"args": [["--cine-t=22"], ["--cine-t=34"], ["--cine-t=50"]], "seconds": 6, "resolution": "1920x1080"},
   "budget": {"fps_min": 23.0, "web_tris_max": 700000},
   "bake_delay": 60,
-  "ignore_errors": ["leaked"]
+  "ignore_errors": ["leaked"],
+  "realism_level": 4
 }

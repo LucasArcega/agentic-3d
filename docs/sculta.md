@@ -14,11 +14,30 @@
 
 | Sintoma | Causa | Correção |
 |---|---|---|
+| Roupa "engole" as pernas, lê como vestido | `loft` é sólido: o que está dentro some | Recortar a abertura (prisma `extrude2d(...) \| rot(90,0,0)`) onde o corpo aparece; o perfil lateral continua dado pelas abas |
+| Colar/acessório sai como prateleira à frente do peito | Anel revolvido não segue o tronco | Casca: `loft` das seções medidas do tronco (`sections` do `blender_figure.py`) + 7 cm; borda em V com dois `cut(box \| rot(0,±20,0))` |
 | Peça no lugar errado em altura | `at=` posiciona pelo **centro**; `z0=` sobrescreve o z do `at` | Use `z0=` para apoiar a base; para pontos no ar, z explícito no `at` |
 | `non-manifold result ... (auto-rolled back)` | Peças que só **encostam** (face, aresta ou vértice), ou faces coplanares | Sobreponha alguns cm ou afaste. Ex.: cilindro de raio 1,8 tocando a face de uma caixa → 1,85; muralha que terminava exatamente na base da torre → estendida 0,15 m para dentro |
 | Erro numa linha que é o início da parte | O erro aponta a parte, não a operação | Bisseção: compile a parte acumulando uma linha por vez (`sed -n inicio,Np` + `mat(...)` num arquivo temporário) |
 | Blocos empilhados dão non-manifold | Altura igual ao passo (faces encostadas) | Altura 3 cm maior que o passo (sobreposição) e faces externas em planos levemente diferentes |
+| `ERR: unexpected character ':'` | Comentário com `//` | Comentário no `.sculta` é `#` |
+| `ERR: expected 3-tuple` | `at=(x,y)` | `at=` sempre `(x,y,z)`, mesmo com `z0=` |
+| Peça girada sai do lugar | `rot`/`scale` giram em torno da **origem do mundo** | Modele na origem, gire, depois `move`. `rot(+a,0,0)` leva +z para −y |
+| Pregas/caneluras somem no `loft` | `loft` reduz seções densas (120 → ~72 pontos) | `sweep(perfil, [p0,p1], scale_end=k)` mantém os vértices (no caminho +z o x do perfil vira y) |
+| `sphere(r, at=[lista])` pesado | Resolução alta (~860 tris por instância) | `sphere(r, segs=8, ...)` para contas e pequenos volumes |
+| `add()` de tubos/cilindros dá non-manifold | Tubos que se tocam (espaçamento < 2r) | Fileiras intercaladas como partes separadas (partes podem se sobrepor) |
+| `cut(sphere, at=[90 pontos])` leva minutos e falha | Muitos cortes curvos numa superfície curva | Picotado e alvéolos ficam no material |
+| `bevel(...)` dá "folds faces" | Degraus de estrato mais finos que o chanfro | Chanfro menor que o degrau, ou sem chanfro |
+| Elipsoides somados mostram costura / lascas viram buracos a 85 m | Relevo anatômico como volumes separados; lascas de fundo plano | Some o relevo nas seções do `loft` (função no gerador); lasca = placas rasas (3–10 cm) |
 | `--render` com arquivo dá "unexpected extra input file" | Sintaxe do subcomando | Valide pelo Godot (prints) |
+| Peça anexa (aba, cabelo) fica para trás / vira "poste" depois de mover a cabeça | Herdou o transform do grupo em vez de acompanhar o volume | Peças anexas em coordenadas finais, fora do grupo; conferir em 3/4 frente **e** 3/4 trás |
+| Dobra ou prega fina lê como risco | Tubo fino de raio constante | `sweep` grossa com centro enterrado (relevo = r − profundidade) e `scale_end` < 1 para sumir sem aresta |
+| Membro em dois trechos mostra anel na emenda | Duas `sweep` com o mesmo raio na junta | Um trecho só |
+| Perda de bloco lê como furo redondo | Cavidade feita com elipsoide | Prisma `extrude2d` de polígono irregular, fundo em degraus, alinhado à tangente |
+| `extrude2d` dá "área não positiva" | Polígono horário | Contorno CCW |
+| `mcp__sculta__eval` com `out=` estraga o `.glb` | Grava só a última parte | `out` só no CLI, ou caminho de teste |
+| Laje/bloco com chanfro, lasca ou fenda sem booleanos | — | `loft` de polígono (côncavo vale) com 3 seções, a última reduzida; `loft \| cut \| rot \| move` dentro de `add()` para variação por peça |
+| Topo de rocha "liso" | Último estrato plano | 2–3 seções finais deslocadas do centro e menores (calota facetada) |
 
 Listas grandes de coordenadas (janelas, peitoris, cunhais, cravos): gere com um script Python e cole no `.sculta`
 (o próprio `.sculta` registra que foi gerado).
@@ -66,5 +85,6 @@ antiga (os prints e o GI saem com o modelo anterior).
 
 ## Nomes de materiais reconhecidos pela biblioteca
 
-`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura` (e `casca`, `chao` para outros usos).
+`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `paving`,
+`rock_desert`, `sand` (e `casca`, `chao` para outros usos).
 Nome sem arquivo correspondente em `shared/materials/` fica com a cor do Sculta (ex.: `luz`).

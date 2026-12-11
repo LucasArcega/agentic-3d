@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Environment" path="res://shared/env_studio_sheet.tres" id="1"]
+
+; Model-sheet studio (turnaround views): no floor, cream backdrop, key light fixed to the camera side (upper right,
+; in front, as measured on the Horus sheet: right half ~9 L* brighter), so turning the model, not the camera, keeps the
+; sheet's lighting in every view.
+; The camera looks along -z (from +z).
+[node name="StudioSheet" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+
+; key: from upper right, ~60 deg off the view axis, ~32 deg high (side light that models the forms). One orthogonal
+; shadow split and small biases: carvings 5-10 cm deep must cast their shadow (normal bias 2 erased them)
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.56, 1.05, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 2.1
+light_angular_distance = 2.0
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.4
+shadow_blur = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 215.0
+
+; fill: from the left, low, no shadow
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.25, -0.9, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+light_energy = 0.2

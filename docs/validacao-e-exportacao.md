@@ -16,6 +16,8 @@
 - Tempos no castelo: só prints ~2 min; `--full` ~3,5 min; `--export` +1 min.
 - As janelas do Godot abrem **ocultas** (Windows: `STARTUPINFO` com `SW_HIDE` + `CREATE_NO_WINDOW`): a janela oculta
   continua renderizando, o print e o FPS saem iguais e nada aparece na tela. `--show` mostra as janelas.
+  O `..._console.exe` é só um lançador e o processo filho ignora o `SW_HIDE` (a janela aparecia mesmo assim): ao
+  ocultar, `validate.py` (`gui_exe()`) e `gravar_video.ps1` chamam o `..._win64.exe` direto; a saída continua no pipe.
   Não funcionam: `--headless` (não renderiza), `--window-minimized`/`--position` (o Godot ignora) e minimizar por
   código (janela minimizada para de desenhar e o print trava).
 - `ignore_errors` no json lista erros conhecidos e inofensivos (ex.: `leaked` de textura ao fechar no Compatibility).
@@ -26,6 +28,11 @@
   grava `<enquadramento>_<renderizador>_vs_ref.png` (referência | render | mistura 50%) para o agente
   `visual-reviewer` no modo `referência`. O shot com a câmera da imagem sai pronto de `tools/plan_check.py` (skill
   `image-to-plan`).
+- Todo print do desktop ganha métricas de imagem no `report.md` (tabela "Image (desktop)", CIELAB): `black_pct`
+  (% com L* < 3, preto esmagado), `clip_pct` (% estourado), `cast` (dominante de cor dos meios-tons) e `chroma_mid`
+  (saturação média dos meios-tons). Com `"realism_level": 4` no json o projeto é **só desktop** (sem prints, `--tris`
+  nem `--export` da web) e as métricas viram orçamento (`black_pct` ≤ 5, `clip_pct` ≤ 1, `cast` ≤ 15,
+  `chroma_mid` ≤ 30; sobrescrever em `"image_budget"`). Regras em `.claude/rules/realismo-nivel-4.md`.
 
 ## Prints
 
@@ -77,12 +84,108 @@ Abertura ~8 s (relevo, vegetação e ondulação do castelo são gerados ao abri
 - Qualidade do MJPEG intermediário: `editor/movie_writer/mjpeg_quality=0.95` no `project.godot`.
 - ffmpeg em `C:\ffmpeg` (no PATH do usuário): H.264 CRF 18 `-preset slow` + AAC 192k, `+faststart`.
 
+## Nível 4, modo `match` (igual à referência)
+Com `"realism_mode": "match"` no `validate.json`, o shot com `"ref"` e `"match": "projetos/<p>/modelos/<peca>.regions.json"`
+é aceito por número (regra em `.claude/rules/realismo-nivel-4.md`, "Dois modos"). O arquivo de regiões é desenhado uma
+vez sobre a referência (pixels dela; uma grade ajuda a ler as coordenadas):
+
+| Chave | O que mede |
+|---|---|
+| `figures: {"nome": [x0, y0, x1, y1]}` | Caixa onde a figura fica contra o céu: silhueta = pixels que não são céu (b* ≥ −8), IoU render × referência (meta `iou_min`, padrão 0,8) |
+| `regions: {"nome": [[x0, y0, x1, y1], ...]}` | Cor média CIELAB em cada região, ΔE76 entre render e referência (meta `de_max`, padrão 10) |
+| (automático) | Estrutura: SSIM do L* em 256 px de largura. **Só relatório**; vira meta apenas se `targets` trouxer `ssim_min` (prancha de modelo em clay). No quadro inteiro não é alvo: textura aleatória e referência pintada têm teto baixo |
+| (automático) | Linhas: F1 do mapa Canny render × referência, imagem inteira (`tools/canny_lines.py`; meta opcional `lines_f1_min`) |
+| `items: {"nome": [x0, y0, x1, y1]}` | Uma caixa por peça, para trabalhar **um item por vez**: F1 de linhas, cobertura, precisão, melhor deslocamento, SSIM e razão de detalhe (só relatório) |
+
+**Ordem de trabalho** (`.claude/rules/staged-match.md`, skill `item-match`): blockout (`tools/plan_blockout.py`, antes
+de modelar) → forma primária e secundária em clay (`--args="--clay" --tag=clay`: `MaterialLibrary.clay` zera o detalhe
+de textura de toda superfície) → entalhe (`tools/relief_panel.py`) → material e cor → luz. Um item por vez; o número
+da etapa decide. Com `items`, o `validate.py` grava `<shot>_pairs/<item>_pair.png` (referência | render | linhas, grade
+A1–C3): é o que o `visual-reviewer` recebe no modo `comparador`, um por chamada.
+
+F1 de linhas em clay: com o limiar global do Canny, o contorno da figura contra fundo claro domina e a forma interna
+pouco sombreada não vira linha no render (coluna do render só com contorno = número cego para a etapa 2). Em prancha
+de vistas (fundo liso) use `"lines": "inner"` no match spec (`python tools/canny_lines.py compare ... --inner`):
+contorno fora, limiar por caixa de item só com bordas dentro da figura; itens que não mudaram ficam com o número
+idêntico entre rodadas. Com `"silhouette": "background"` a tabela Items ganha `silhouette IoU` por item (massa),
+separado do F1 (vinco e borda). F1 medido sem `--clay` numa peça com a cor da prancha projetada (`--paint`) mede o
+alinhamento da projeção, não a forma: não compare com rodadas em clay. `tools/sheet_views.py` repassa `items` e `lines` do `<peca>.sheet.json` para o match spec.
+
+Hook de rodada: `.claude/settings.json` (PostToolUse em Bash) devolve, a cada `tools/validate.py`, o lembrete de
+registrar a rodada na nota de sessão e consolidar o aprendizado antes da próxima mudança.
+
+Saída: tabela "Match (reference)" no `report.md` e `<shot>_match.png` (vermelho = só na referência, verde = só no
+render, amarelo = os dois; caixas de cor em azul). No modo `photo` a tabela sai só como informação.
+
+**Linhas (Canny) por item:** o SSIM não enxerga entalhe (textura aleatória pesa tanto quanto um ankh esculpido).
+`tools/canny_lines.py` faz o mapa de linhas do Canny (o mesmo esqueleto que o ControlNet-Canny usa, aqui só para
+medir) na referência e no render, com limiar automático por imagem (densidade fixa de bordas fortes, então o render
+com menos contraste ainda é comparável) e tolerância de 3 px:
+- **cobertura** = linhas da referência que o render tem (baixa = falta entalhe, junta, degrau);
+- **precisão** = linhas do render que a referência tem (baixa = sobra, como riscos da textura);
+- **melhor deslocamento** `(dx, dy) -> F1`: quanto mover o conteúdo do render na caixa (+x direita, +y baixo) e o F1
+  que daria. Ganho grande com deslocamento pequeno = posicionar/escalar a peça primeiro; pouco ganho = faltam as
+  linhas em si (entalhe). Só vale quando a forma já está certa: lida numa forma errada a sugestão troca de sinal entre
+  rodadas (estela do `divine_triad`: −4 px → +11 px até acertar largura e giro; depois convergiu em 2 rodadas).
+Saídas: `<shot>_lines/lines_full.png` (sobreposição: vermelho = só na referência, verde = só no render, amarelo = os
+dois), `<shot>_lines/lines_items.png` (por item: linhas da referência | do render | sobreposição) e
+`<shot>_items.png` (recortes de foto lado a lado). Os itens são recortes do mapa da imagem inteira: com limiar
+calculado no recorte, a borda forte da própria peça sobe o limiar e apaga o entalhe.
+
+Uso avulso (qualquer imagem, inclusive para ver o Canny da referência antes de modelar):
+```
+python tools/canny_lines.py edges <imagem> [--out linhas.png] [--sigma 1.6] [--density 0.12]
+python tools/canny_lines.py compare <ref> <render> --boxes <peca>.regions.json --out-dir <pasta>
+```
+`sigma` define a menor linha mantida (grão de textura abaixo dele some); `density` a fração de bordas fortes.
+
+**Mapas clássicos de estrutura** (`tools/control_maps.py`, também dentro do `validate.py`, pasta `<shot>_maps/`): os
+preprocessadores do ControlNet que não usam rede neural, para medir.
+| Mapa | O que diz | Saída |
+|---|---|---|
+| Segmentos retos (tipo MLSD) | Arestas retas H/V/oblíquas: degraus, fiadas, quinas, juntas. F1 por item (mesma classe a ≤ 5 px) e contagem de segmentos | `segments_ref.png`, `segments_render.png`, `segments_overlay.png` |
+| Linhas paralelas | Quantas linhas horizontais empilhadas (degraus, fiadas) e verticais lado a lado (pregas, colunas de glifos) por item, referência × render. Pedestal: 43 × 23 verticais = colunas de glifos faltando | tabela |
+| Grade de cor | ΔE por célula de 48 px, com o eixo que mais erra (`L+8` = render mais claro, `b-13` = menos amarelo, `a+6` = mais vermelho); dispensa caixas de cor desenhadas à mão | `color_grid_de.png`, `color_grid.png` |
+| SSIM por escala | 64/128/256/512 px: baixo só no fino = falta detalhe; baixo no grosso = massa, valor ou posição | tabela |
+Contagem por picos e não por período: em perspectiva os degraus mudam de espaçamento e a autocorrelação não acha
+período estável. Avulso: `python tools/control_maps.py mlsd|color <imagem>` e
+`compare <ref> <render> --boxes <peca>.regions.json --out-dir <pasta>`. Estimadores neurais (pose, profundidade,
+normal, segmentação) ficaram de fora por decisão do usuário (2026-12-11).
+
+**Proporção da janela:** o render tem que sair na proporção da referência. Janela mais alta que a tela é cortada
+(1448×1086 saía 1448×1061 numa tela de 1080 p): o campo vertical cobre menos pixels e tudo desliza na horizontal
+(2,3%), e os ajustes de posição feitos assim ficam errados. Use uma resolução menor com a mesma proporção
+(`"resolution": "1344x1008"`); o `validate.py` acusa erro quando a proporção difere.
+
+### Prancha de modelo (turnaround, várias vistas)
+Uma imagem com frente/lado/costas da mesma peça (`projetos/divine_triad/360/`): `tools/sheet_views.py <peca>.sheet.json`
+recorta cada vista (`views`: faixa x em px), retifica a escala x por par de vistas (`calib_rows`, `pairs`: a prancha de
+IA deriva 5–10% entre vistas; mede-se a largura do pedestal) e escreve `<peca>.<vista>.ref.png` + `<peca>.match.json`
+(`"silhouette": "background"`: figura = pixels a mais de `bg_tol` da cor da borda; `bands` em metros viram linhas de
+cor; `ssim_width`; `lowpass_px`). O projeto ganha um `validate.<peca>.json` (`--config=`), cena com a peça girando
+(`--turn=graus`, câmera fixa) e o preset `shared/studio_sheet.tscn`.
+- **Forma antes de textura:** cena com `--clay` (só a cor média) e `lowpass_px` (σ em px da referência, igual nas
+  duas imagens antes do SSIM; 1,5 px ≈ 4 cm a 40 px/m). Textura é fase posterior.
+- **Câmera:** `--tele=<altura em m>`, não `--ortho` (o ortográfico perde sombra e SSAO). Resolução na proporção do
+  recorte e com altura ≤ tela (400×880 para recorte 300×660).
+- **Antes de perseguir o SSIM:** medir o teto (referência × ela mesma com mediana 9 px: 0,83–0,86 no Hórus) e decompor
+  (luminância, contraste, estrutura). Estrutura baixa em toda a altura = falta forma; luz mais dura não ajuda.
+- Apoio: `tools/match_color.py <dir> <shots> <prefixo ref> --rows=y0:y1` (fator de tint por razão linear; amortecer
+  com expoente 0,5 neste shader) e `tools/sheet_rows.py` (largura da silhueta por linha, em metros).
+
 ## Solução de problemas (já vistos)
 
 | Sintoma | Causa / correção |
 |---|---|
+| Peça vinda do Blender sai branca na cena | glb exportado com `export_materials="PLACEHOLDER"` perde o nome do material e a `MaterialLibrary` não aplica; exportar com o padrão |
+| Entalhe, cinto e relevo somem na vista de prancha; na perspectiva aparecem | Câmera ortográfica do Godot não desenha sombra projetada nem SSAO; usar `--tele=<altura>` (fov 5° a ~190 m, quase ortográfica) |
+| Sombra de detalhe raso (< ~20 cm) não aparece | `shadow_normal_bias` alto (2) empurra a sombra para fora; em prancha usar bias 0,03, normal bias 0,4, `directional_shadow_mode = 0` |
+| SSIM baixo e parado com o modelo melhorando | Textura da referência (poros) pesando: render `--clay` + `lowpass_px` igual nas duas; se continuar, medir o teto (referência × ela mesma com mediana) antes de mexer em luz |
 | Objeto transparente (partículas, vidro alfa) não aparece | O `FilmFinish` copia a tela **antes** da passada transparente e cobre a tela inteira. Dê `render_priority = 127` ao material (o FilmFinish usa 126). Alpha hash não serve: no Compatibility vira opaco |
-| Print/GI saem com o modelo antigo | Rode `--import` depois de recompilar o `.glb` |
+| Print/GI saem com o modelo antigo | Rode `--import` depois de recompilar o `.glb` (`--skip-import` do `validate.py` não reimporta) |
+| Peça solta some ou sai "enterrada" na duna | Altura calculada pelo terreno, sem o monte de areia gerado por cima: somar a altura do monte (`rocks_gen.py`, `drift()`) |
+| Manchas laranja tipo ferrugem na pedra das estátuas | Cavidades do relevo iluminadas pelo rebote laranja da areia (GI); recortar o print antes de mexer. Rachadura/lasca escurecem para tom neutro (`shade_neutral`) |
+| Revisor muda o veredito com a cena igual | Um revisor oscila ~2 itens: portão com 3 em paralelo e maioria por item (`.claude/rules/realismo-nivel-4.md`) |
 | `shader type fog not supported` na web | FogVolume num `.tscn`; criar por script fora do Compatibility |
 | Anéis/moiré nas paredes na web | *Shadow acne*: `shadow_bias` 0,12, `shadow_normal_bias` 2 |
 | Texturas cintilando de longe | Sem mipmaps: `[importer_defaults]` + reimportar |

@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  Sem escultura. Sem asset pago. Sem malha gerada por IA.<br>
+  Sem escultura. Sem asset pago.<br>
   Todo modelo é um arquivo de texto, toda textura é CC0 ou gerada por script, e um comando reconstrói tudo.
 </p>
 
@@ -81,7 +81,7 @@ flowchart LR
   faltando em até cinco loops.
 - **Ele orquestra.** `plan-to-model` manda cada sub-plano para o seu próprio agente `sculta-modeler` e só aceita o
   modelo quando as caixas batem com o plano.
-- **Ele gasta com critério.** O Opus planeja e cria; o Sonnet revisa, pesquisa e roda o vaivém de modelagem; o Haiku
+- **Ele gasta com critério.** O Opus planeja, cria e revisa os renders; o Sonnet pesquisa e roda o vaivém de modelagem; o Haiku
   só executa cadeias de comandos. Nunca Haiku para ler imagens.
 - **Ele lembra.** Cada sessão deixa uma nota em `projetos/<p>/sessoes/` e leva o que aprendeu para `docs/` e
   `.claude/rules/`, então a próxima sessão já começa sabendo mais.
@@ -193,6 +193,7 @@ A pipeline se mantém honesta porque algumas regras não se negociam (lista comp
 
 - Toda mudança visual é validada por print no desktop **e** no renderizador web.
 - Luz e céu só por presets compartilhados; superfícies só pela biblioteca de materiais.
-- Assets só CC0 do Poly Haven, ou gerados por scripts em `tools/`.
+- Assets sem custo: CC0 do Poly Haven, gerados por scripts em `tools/`, ou malha gerada por IA ou malha pronta
+  gratuita usada como base, com fonte e licença registradas ao lado (`ORIGEM.md`).
 - Tudo se regenera por um comando documentado.
 - Código, identificadores e comentários em **inglês**; docs em pt-BR em `docs/` e em inglês em `docs/en/`.

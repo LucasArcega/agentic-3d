@@ -24,7 +24,9 @@ prints, decidir) ficam na sessão.
 3. **Trilha** → `python tools/gen_path.py --dir projetos/<p>/gerado --from=x,z --to=x,z [--avoid=...]` com os
    argumentos do LEIAME (valores negativos só na forma `--opt=valor`).
 4. **Texturas geradas** → `python tools/gen_pine_frond.py` / `python tools/gen_ground_cover.py` (com `--seed`).
-5. **Import** (sempre que 1–4 rodou ou entrou asset novo) → `G --headless --path . --import`, **duas vezes**.
+4b. **Painéis de relevo** (`modelos/<painel>.relief.json` ou a referência mudou) →
+   `python tools/relief_panel.py projetos/<p>/modelos/<painel>.relief.json` → `gerado/<painel>_relief.glb`.
+5. **Import** (sempre que 1–4b rodou ou entrou asset novo) → `G --headless --path . --import`, **duas vezes**.
 6. **GI e oclusão** (modelo ou relevo mudou) → `python tools/validate.py <p> --bake --skip-import`. Recalcula VoxelGI e
    `AOVolume` (`gerado/*_gi.res`, `gerado/*_ao.res`) com a janela oculta. Nunca `-- --bake-gi` pelo terminal.
 7. **Validar** → skill `validate` (o passo 6 já tira os prints; acrescente `--full` se a mudança pesa).

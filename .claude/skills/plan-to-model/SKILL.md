@@ -1,6 +1,6 @@
 ---
 name: plan-to-model
-description: Use when a creation plan from image-to-plan (projetos/<p>/modelos/<piece>.plano.json + sub-plans) is ready to become 3D - Opus orchestrates - checks what is missing (scene, climate preset, materials), builds it, dispatches one sculta-modeler per sub-plan (Sonnet, Opus for organic models), checks each model against the plan boxes, assembles the scene with the plan camera, regenerates, validates against the reference and loops fixes. Also when the user asks to "model the plan" or "start modeling" a planned project.
+description: Use when a creation plan from image-to-plan (projetos/<p>/modelos/<piece>.plano.json + sub-plans) is ready to become 3D - Opus orchestrates - checks what is missing (scene, climate preset, materials), builds it, dispatches one sculta-modeler per sub-plan (Sonnet, Opus for organic models), checks each model against the plan boxes, assembles the scene with the plan camera at blockout quality, then takes the hero piece and each item through the staged item-match loop (form in clay, carving, material, light). Also when the user asks to "model the plan" or "start modeling" a planned project.
 model: opus
 ---
 
@@ -19,10 +19,16 @@ Modelo por tarefa (regra do `CLAUDE.md`):
 | Modelo de arquitetura/rocha/pavimento | `sculta-modeler` | Sonnet |
 | Modelo orgânico (estátua, rosto, mãos, animal) | `sculta-modeler` | `model: "opus"` |
 | Cadeia de regeneração (eval, import, GI/AO) | `general-purpose` (skill `regenerate`) | Haiku |
-| Revisão dos prints contra a referência | `visual-reviewer`, modo `referência` | Sonnet |
+| Diferenças por item contra a referência | `visual-reviewer`, modo `comparador` (um recorte por chamada) | Opus |
 | FPS e triângulos, propor cortes | `performance-meter` | Sonnet |
 
+A ordem e os portões vêm de `.claude/rules/staged-match.md`: blockout → forma primária → forma secundária → entalhe →
+material e cor → luz → quadro inteiro. Esta skill leva a **cena inteira até a forma primária** e a **peça-herói até o
+fim**; o resto item a item pela skill `item-match`.
+
 ## 0. Entrada e conferência do plano
+0. `python tools/plan_blockout.py <json>` com `GATE: PASS` e sem aviso de caixa grossa. Falhou → skill
+   `image-to-plan` (§3): não se modela sobre plano que não cai na referência.
 1. Caminho do `<peca>.plano.json`. Rode `python tools/plan_check.py <json>`: **erro** (apoio, sobreposição,
    material sem definição) → volte à skill `image-to-plan`; avisos ficam listados para o fim.
 2. Sub-planos desatualizados ou ausentes (`modelos/<model>.plano.md` mais velho que o JSON) →
@@ -41,6 +47,8 @@ Ordem: `snapshot` (só se a cena já tem visual a preservar) → `new-project` (
 Essas skills mexem em arquivos compartilhados (`MaterialLibrary`, listas de materiais): não paralelize.
 
 ## 3. Modelagem (despacho)
+Nesta passada cada modelo sai na **forma primária**: massas, silhueta, proporção. Nada de glifo, lasca, prega fina ou
+relevo: isso é das etapas 2–3, um item por vez, e peça CSG de entalhe feita agora é jogada fora depois.
 1. **Ordem**: pelo `rests_on` (quem apoia vem antes) e pela "ordem de construção" do plano geral. Modelos sem
    dependência entre si podem ir **juntos**, até 4 agentes por mensagem (cada um escreve só o seu `.sculta`).
 2. **Orgânico?** Se alguma parte do modelo tem forma ou chanfro `orgânico`, ou o modelo é figura/animal →
@@ -50,10 +58,13 @@ Essas skills mexem em arquivos compartilhados (`MaterialLibrary`, listas de mate
    - saída `modelos/<model>.sculta` → `modelos/<model>.glb`, compilando sem `ERR`;
    - coordenadas do plano (globais, Sculta Z-up, frente `-y`): o modelo fica na posição do plano, a cena instancia na
      origem;
+   - listas de coordenadas por script: o gerador fica em `modelos/<model>_gen.py` (nunca no scratchpad);
    - devolver: caixa (AABB) de cada parte medida no `.glb` (`sculta inspect`), triângulos, o que ficou simplificado.
 4. **Aceite (Opus)**: compare cada AABB com `size`/`at`/`z0` do JSON. Tolerância: 5% no tamanho, 0,1 m na posição,
    apoio sem vão. Fora disso ou detalhe da §3 faltando → `SendMessage` ao **mesmo** agente com a lista exata (ele tem o
    contexto). Até 3 voltas por modelo; depois, decida (simplificar e anotar em "Fora do plano" ou modelar você mesmo).
+   Caixa certa não basta: confira também no shot `reference` (câmera baixa esconde o que fica atrás, como um rosto
+   1 m atrás do peito).
 
 ## 4. Montar a cena
 - No `_build()` do script: cada `.glb` instanciado na origem, `ArchDetail.process(no)` e `MaterialLibrary.apply(no)`;
@@ -61,14 +72,20 @@ Essas skills mexem em arquivos compartilhados (`MaterialLibrary`, listas de mate
 - Câmera: o `plan_check` imprime o shot `reference` (`--cam=yaw,pitch,dist,fx,fy,fz`, `--fov=`, `resolution`, `ref`);
   copie para o `validate.json`, mais um enquadramento de perto do elemento principal.
 
-## 5. Regenerar, validar, corrigir (até 3 rodadas)
-1. Skill `regenerate` (cadeia no Haiku): eval de todos os modelos, import 2×, GI/AO.
-2. Skill `validate`: lê `reference_<renderer>_vs_ref.png` (referência | render | mistura) do desktop e da web.
-3. `visual-reviewer` no modo `referência` só com os PNGs e o "look" do plano: devolve divergências separando
-   **modelo** (silhueta, proporção, posição) de **luz/material**.
-4. Opus classifica cada divergência: modelo → `SendMessage` ao `sculta-modeler` daquele modelo; material → ajuste na
-   biblioteca (`add-material`/`.tres`); luz → preset de clima; câmera → `plan_check --fit-camera` só se o plano
-   errou. Volte ao passo 1 só com o que mudou.
+## 5. Portão da forma primária (cena inteira, em clay)
+1. Skill `regenerate` (cadeia no Haiku): eval de todos os modelos, import 2×; **sem** `--bake` de GI ainda.
+2. `<peca>.regions.json` com `figures`, `regions` e `items` (uma caixa por peça, px da referência).
+3. `python tools/validate.py <p> --shots=reference --args="--clay" --tag=clay`. Portão por item: figura IoU ≥ 0,85
+   e razões do `tools/figure_rows.py` entre 0,9 e 1,1; demais itens "best move" ≤ 3 px. Corrija **no plano e no
+   gerador** (não com escala na cena), um item por vez, até 3 rodadas por item.
+
+## 5b. Peça-herói, depois o resto
+1. Skill `item-match` na peça-herói marcada no plano: etapas 2 → 3 → 4, sozinha. Os outros itens ficam como estão.
+2. Passou → mostre ao usuário o `reference_pairs/<heroi>_pair.png` e os números, e siga com `item-match` nos demais
+   itens por área × erro. Platô na peça-herói → **pare**: é o teto da pipeline, decide-se antes do resto.
+3. Com todos os itens na etapa 4: etapa 5 (preset de clima, `--bake`) e etapa 6 (quadro inteiro).
+4. `visual-reviewer`: modo `comparador` por item durante as etapas; o portão do nível 4 (3 revisores, maioria por
+   item) só na etapa 6 de projeto `photo`.
 
 ## 6. Desempenho
 O plano não tem orçamento; o corte acontece aqui. `performance-meter` com `--full` (desktop 24 FPS, web 24+ em GPU
@@ -76,7 +93,7 @@ integrada). Cortes vão para o perfil `WEB` da cena antes de simplificar o model
 
 ## 7. Entrega
 - `LEIAME.md` do projeto: arquivos, comandos de regeneração exatos, estado; `CLAUDE.md` ("Projetos hoje") se mudou.
-- Skill `session-wrapup`: o que foi modelado, voltas de aceite por modelo, divergências que ficaram, avisos do
-  `plan_check`.
+- Skill `session-wrapup`: o que foi modelado, voltas de aceite por modelo, etapa e número de cada item, o que ficou
+  em platô, avisos do `plan_check`.
 - Resumo ao usuário: modelos (com modelo de IA usado e voltas), prints desktop/web com a comparação à referência, FPS,
   o que ficou fora do plano.

@@ -5,7 +5,8 @@ description: Use when the scene needs an external texture, HDRI or model - searc
 
 # Asset do Poly Haven
 
-Restrição 4 do `CLAUDE.md`: só CC0 do Poly Haven, ou gerado por script em `tools/`. **Nada de vegetação do Poly Haven**
+Restrição 4 do `CLAUDE.md`: CC0 do Poly Haven, ou gerado por script em `tools/`; desde 2026-12-11 também malha
+gerada por IA ou malha pronta **sem custo**, com `ORIGEM.md` (fora desta skill, que cobre só o Poly Haven). **Nada de vegetação do Poly Haven**
 (milhões de polígonos): árvores e plantas saem de `PineBuilder`/`GroundCover` e texturas de `tools/gen_*`.
 
 ## Passos

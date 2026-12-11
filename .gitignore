@@ -3,3 +3,6 @@ build/
 .claude/settings.local.json
 *.bak
 override.cfg
+__pycache__/
+# regenerable high-resolution crops (tools/views_to_refs.py)
+*.hi.png

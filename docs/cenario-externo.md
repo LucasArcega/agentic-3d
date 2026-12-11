@@ -7,6 +7,9 @@
   por gotas (lotes vetorizados em numpy, ~5 s) + platô achatado no topo (raio 21 m).
 - Saídas: `terrain.bin` (cabeçalho `[N, tamanho, topo_y, platô]` + alturas float32) e `terrain_flow.png`
   (R = escoamento/ravinas, G = sedimento), usado pelo shader `terreno`.
+- Deserto: `python tools/gen_dunes.py` grava o mesmo `terrain.bin` com dunas transversais (perfil serrote: barlavento
+  75 %, face de escorregamento 25 %) que crescem com a distância de um retângulo-núcleo plano (`--core`, `--ramp`), dunas
+  pequenas perto dele (`--small-height`) e uma faixa achatada para avenida (`--flat`). Comando exato no docstring.
 - No Godot: `TerrainData.load_file()`, `height(x, z)` (bilinear), `build_mesh()` (malha indexada, normais suaves).
 - O `.bin` não é recurso: entra na web pelo `include_filter="assets/generated/*.bin"`.
 

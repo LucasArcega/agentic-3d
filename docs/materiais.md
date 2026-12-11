@@ -13,6 +13,12 @@ exceto onde indicado.
 | `cantaria` | `triplanar_relevo` | rock_face_03 2k | pedra clara aparelhada, relevo 1,2 cm |
 | `telha` | `triplanar_relevo` | clay_roof_tiles_02 1k | relevo 5 cm, musgo 0,35, tint terracota (1,05; 0,8; 0,62) |
 | `rocha` | `triplanar_relevo` | rock_face_03 2k | relevo 15 cm, musgo 0,7 |
+| `sandstone` | `triplanar_relevo` | worn_rock_natural_01 2k | arenito esculpido ocre-dourado (divine_triad), tint (1,08; 0,97; 0,74), relevo 4 cm, mais pálido que a areia |
+| `sandstone_recess` | `triplanar_relevo` | worn_rock_natural_01 2k | fundo de painel entalhado: `sandstone` escurecido (tint 0,6×), sem pó, areia, lasca nem rachadura. Placa 4 mm à frente do piso do recorte; o relevo fica claro sobre ela. Relevo de 5 cm não projeta sombra que o mapa do sol resolva a 35 m: sem o fundo escuro o entalhe some |
+| `sandstone_fine` | `triplanar_relevo` | worn_rock_natural_01 2k | corpos esculpidos (Hórus, Ísis): `sandstone` com estrato 0,12, relevo 2 cm, normal 0,55, contraste 0,28, para a luz ler a anatomia |
+| `paving` | `triplanar_relevo` | sandstone_cracks 2k | lajes da avenida, tint (0,95; 0,8; 0,58), relevo 1,5 cm, escala 0,4 |
+| `rock_desert` | `triplanar_relevo` | rock_06 2k | rochas e mesas do deserto, tint (1,05; 0,82; 0,58), saturação 0,35, relevo 4 cm; mesas distantes usam cópia com `tex_scale` 0,012 (senão vira grade) |
+| `sand` | `triplanar_relevo` | sand_02 2k | areia das dunas, tint forte (1,9; 1,25; 0,5) medido contra a referência, ripples |
 | `madeira` | `triplanar_relevo` | old_planks_02 1k | portão e galeria |
 | `metal` | `triplanar_relevo` | rusty_metal_02 1k | ferragens, lampiões, calhas, pináculos |
 | `casca` | `ORMMaterial3D` | bark_brown_02 | troncos |
@@ -33,6 +39,25 @@ exceto onde indicado.
   Parâmetros: `tex_scale` (repetições/m), `relief_depth` (m), `relief_steps`, `tint`, `normal_strength`,
   envelhecimento `moss_amount` (musgo nas faces para cima + manchas), `grime_amount` (sujeira subindo da **origem do
   objeto** até `grime_height` + escorridos verticais), `variation` (manchas de tom em grande escala contra repetição).
+  Correção da foto e deserto (todos desligados por padrão): `albedo_contrast` (< 1 doma manchas fortes da foto, que em
+  peça grande leem como camuflagem), `albedo_saturation` (< 1 puxa textura vermelha/roxa para o cinza antes do
+  `tint`), `strata_amount`/`strata_spacing`/`strata_tint` (bandas horizontais de sedimento em altura de mundo, com
+  ruído), `dust_amount`/`dust_color` (pó nas faces para cima), `ripple_amount`/`ripple_length`/`ripple_dir`
+  (ondulações de vento na areia: normal procedural que some com a distância; perfil assimétrico, amplitude em manchas
+  e direção que gira com ruído largo, senão lê como onda impressa), `foot_sand_amount`/`foot_sand_height`/
+  `foot_sand_color`/`foot_sand_base` (areia do chão subindo no pé da peça, a partir da altura `foot_sand_base` acima
+  da origem: peça sobre terraço usa a altura do terraço; a cor é a da areia do chão, não o pó da pedra),
+  `edge_wear` (quinas gastas e claras), `spall_amount`/`spall_scale` (lascas, manchas de perda de superfície) e
+  `crack_amount`/`crack_scale` (rachaduras), `roughness_floor` (rugosidade mínima: pedra fosca) e `specular_amount`
+  (padrão 0,5 do Godot; rocha escura pede ~0,15, senão o reflexo do céu a acinzenta). A altura do `foot_sand_*` é
+  medida da **origem do objeto**: peça do Blender com origem no centro (rochedos do `blender_rocks.py`) fica coberta
+  de areia inteira, então use `foot_sand_amount` 0 nela (o contato vem dos montes de areia). Rachadura, lasca e aresta escurecem para um tom neutro
+  (`shade_neutral`): multiplicar a cor de pedra quente dá traço laranja saturado que lê como ferrugem. Valores do deserto: `sandstone`
+  contraste 0,4 e estratos 0,6; `rock_desert` saturação 0,35 e pó 0,6; `sand` ripples 0,35 (0,55 vira padrão). No modo
+  `match` do `divine_triad` (2026-12-11) os tints foram medidos contra a referência dourada por ΔE em CIELAB (razão
+  linear render × referência por região, aplicada com amortecimento): `sandstone` (1,35; 1,05; 0,245), `sand`
+  (2,13; 1,38; 0,186), `paving` (0,92; 0,5; 0,143), `rock_desert` (0,78; 0,55; 0,12); o estado "photo" anterior está em
+  `shared/presets/divine_triad_photo/`.
 - **`terreno.gdshader`**: chão (duas escalas/rotações misturadas por ruído = sem repetição visível) + manchas de folhas
   onde o mapa de escoamento indica sedimento (canal G) + rocha triplanar nas encostas (`slope_start/end`) com musgo por
   cima + ravinas escuras e úmidas (canal R). Normais por perturbação (malha sem tangentes).

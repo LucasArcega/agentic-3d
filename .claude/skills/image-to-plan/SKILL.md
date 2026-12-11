@@ -1,6 +1,6 @@
 ---
 name: image-to-plan
-description: Use when the user gives a reference image (photo, render, concept art) of an object, building or scene to turn into 3D - asks the desired realism level (default ultra-realistic, Octane-render look), fixes the camera first, writes projetos/<p>/modelos/<piece>.plano.md + .plano.json, checks geometry and camera with tools/plan_check.py and runs up to 5 verification loops with the plan-verifier agent. Ends with one sub-plan per Sculta model. Plans only; modeling comes after (plan-to-model skill).
+description: Use when the user gives a reference image (photo, render, concept art) of an object, building or scene to turn into 3D - asks the desired realism level (default ultra-realistic, Octane-render look), fixes the camera first, writes projetos/<p>/modelos/<piece>.plano.md + .plano.json, checks geometry and camera with tools/plan_check.py and passes the blockout gate (tools/plan_blockout.py: plan boxes drawn over the reference) and runs up to 5 verification loops with the plan-verifier agent. Ends with one sub-plan per Sculta model. Plans only; modeling comes after (plan-to-model skill).
 ---
 
 # Imagem → plano de criação 3D
@@ -22,7 +22,7 @@ Dois arquivos, cada um com seu papel:
   Várias vistas são bem-vindas.
 - Pergunte numa mensagem só o que faltar, em menu numerado:
   - **Nível de realismo** (padrão **4**): 1. Estilizado / low-poly · 2. Semi-realista · 3. Realista (jogo AAA) ·
-    4. **Ultra-realista, look Octane render**
+    4. **Ultra-realista, look Octane render** (só desktop; regras em `.claude/rules/realismo-nivel-4.md`)
   - Projeto (`projetos/<p>/`; não existe → skill `new-project`, pode ficar só com a estrutura até a modelagem) e nome
     da peça (minúsculas, sem espaço, em inglês).
 
@@ -30,7 +30,11 @@ Dois arquivos, cada um com seu papel:
 ```
 copiar a imagem para projetos/<p>/modelos/<peca>.ref.<ext>
 python tools/image_tiles.py projetos/<p>/modelos/<peca>.ref.<ext> --out=build/tiles/<peca>
+python tools/canny_lines.py edges projetos/<p>/modelos/<peca>.ref.<ext> --out=build/tiles/<peca>/canny.png
+python tools/control_maps.py mlsd projetos/<p>/modelos/<peca>.ref.<ext> --out=build/tiles/<peca>/mlsd.png
 ```
+O mapa Canny (linhas da referência: contornos, entalhes, juntas, degraus) mostra o que o plano precisa listar como
+geometria: toda linha nítida ali é aresta ou relevo que o modelo tem que ter.
 Cada recorte tem margem com régua em **px da imagem original**; `full_grid.png` tem grade. Toda medida (no plano e
 pelos verificadores) é lida nas réguas, nunca em px do recorte. Detalhe muito pequeno: `--grids=4` ou `5`.
 
@@ -43,6 +47,15 @@ pelos verificadores) é lida nas réguas, nunca em px do recorte. Detalhe muito 
    medido na régua. Partes simétricas: `mirror_x` + `image_box_mirror`.
 4. `python tools/plan_check.py <json> --fit-camera`: ajusta a câmera às caixas. IoU médio < 0,5 ou várias partes fora:
    escala ou posições erradas; corrija e repita. Com o resultado bom, `--write` grava a câmera e as tabelas.
+5. **Figuras** (estátua, pessoa, animal): uma caixa **por massa** (coroa, cabeça, tronco, cada braço, saia/pernas),
+   nunca uma caixa só. Meça as proporções na referência e registre na §3 do md (cabeça+coroa, pescoço e ombros como
+   fração da altura): `python tools/figure_rows.py <ref> --box x0,y0,x1,y1` (figura contra o céu; `--bg` para fundo
+   liso). Corpo humano de biblioteca não tem proporção de colosso: o número medido é que manda.
+6. **Portão de blockout** (obrigatório antes dos loops e de novo antes da entrega):
+   `python tools/plan_blockout.py <json>` desenha as caixas pela câmera do plano sobre a referência
+   (`build/blockout/<peca>/blockout.png`) e mede por modelo: IoU ≥ 0,85, topo contra o céu a ≤ 4% da altura, aviso de
+   caixa grossa. **Abra o overlay**: caixa fora da figura, deslocada ou maior que ela se vê ali. Falhou → corrija
+   posição/tamanho/câmera no JSON e repita; não siga para a escrita do plano com `GATE: FAIL`.
 
 ## 4. Escrever o plano
 Copie [template.md](template.md) para `<peca>.plano.md` e preencha todas as seções na profundidade do nível (o que
@@ -55,8 +68,9 @@ cada nível exige está em `.claude/agents/plan-verifier.md`). Convenções:
 - Cena inteira (vários objetos): campo `model` em cada parte = um `.sculta` por modelo.
 
 ## 5. Loops de verificação (até 5)
-Antes de **cada** loop: `python tools/plan_check.py <json>` sem erros (sobreposição, apoio, materiais). O agente fica
-só com o visual.
+Antes de **cada** loop: `python tools/plan_check.py <json>` sem erros (sobreposição, apoio, materiais) e
+`python tools/plan_blockout.py <json>` com `GATE: PASS`. O agente fica só com o visual; passe a ele também
+`build/blockout/<peca>/blockout.png`.
 
 Para `n` = 1..5:
 1. Chame o agente `plan-verifier` (**novo** a cada loop), passando só: imagens, `build/tiles/<peca>/`, os dois
@@ -78,8 +92,12 @@ Depois do 5º loop ainda incompleto: pare e liste ao usuário o que sobrou.
 
 ## 6. Entrega
 ```
+python tools/plan_blockout.py <json>          # GATE: PASS, senão o plano não está pronto
 python tools/plan_check.py <json> --write --model-plans
 ```
+- No plano geral, marque a **peça-herói** (o item com mais entalhe e forma orgânica no quadro): é o primeiro a ser
+  levado até o fim (`.claude/rules/staged-match.md`, regra 2). Liste também os **painéis de relevo** (superfícies com
+  glifos, frisos, relevos): cada um com os 4 cantos em px da referência, para `tools/relief_panel.py`.
 - Próximo passo: skill `plan-to-model` (orquestra a modelagem inteira a partir do plano).
 - Gera `modelos/<model>.plano.md` por modelo (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
   especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez (Sonnet; `model: "opus"` para modelo

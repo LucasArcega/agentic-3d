@@ -13,6 +13,9 @@ modelar sem olhar a imagem). Você não escreve o plano nem edita arquivos. Resp
 - Caminho da imagem de referência e da pasta de recortes (`full.png`, `full_grid.png`, `g2_*`, `g3_*`, `index.md`).
   Cada recorte tem régua na margem em **px da imagem original**: toda posição que você citar é lida na régua.
 - Caminhos do `plano.md` e do `plano.json` (câmera, régua e caixas das partes com `image_box` em px originais).
+- `build/blockout/<peca>/blockout.png` (referência | caixas do plano pela câmera | overlay), quando vier: confira
+  **primeiro** se cada caixa colorida cobre o objeto certo (caixa deslocada, maior que a figura ou uma caixa só para
+  uma figura inteira é lacuna **alta**, antes de qualquer detalhe).
 - Nível de realismo (1 estilizado · 2 semi-realista · 3 realista · 4 ultra-realista Octane), número do loop (1–5) e
   modo: `completo` ou `focado` (com a lista de IDs e regiões que mudaram).
 

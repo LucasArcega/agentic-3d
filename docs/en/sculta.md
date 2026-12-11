@@ -17,11 +17,30 @@
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| Clothing "swallows" the legs, reads as a dress | `loft` is solid: whatever is inside disappears | Cut the opening (prism `extrude2d(...) \| rot(90,0,0)`) where the body shows; the side profile is still given by the flaps |
+| Collar/accessory sticks out like a shelf in front of the chest | A revolved ring does not follow the torso | Shell: `loft` of the measured torso sections (`sections` of `blender_figure.py`) + 7 cm; V edge with two `cut(box \| rot(0,±20,0))` |
 | Part at the wrong height | `at=` positions by the **center**; `z0=` overrides the `at` z | Use `z0=` to rest the base; for points in the air, explicit z in `at` |
 | `non-manifold result ... (auto-rolled back)` | Parts that only **touch** (face, edge or vertex), or coplanar faces | Overlap a few cm or move apart. E.g. a radius-1.8 cylinder touching a box face → 1.85; a wall ending exactly at the tower base → extended 0.15 m inward |
 | Error on a line that is the start of the part | The error points at the part, not the operation | Bisect: compile the part adding one line at a time (`sed -n start,Np` + `mat(...)` in a temp file) |
 | Stacked blocks give non-manifold | Height equal to the step (touching faces) | Height 3 cm larger than the step (overlap) and outer faces on slightly different planes |
 | `--render` with a file gives "unexpected extra input file" | Subcommand syntax | Validate through Godot (screenshots) |
+| `ERR: unexpected character ':'` | `//` comment | `.sculta` comments use `#` |
+| `ERR: expected 3-tuple` | `at=(x,y)` | `at=` is always `(x,y,z)`, even with `z0=` |
+| Rotated piece ends up elsewhere | `rot`/`scale` pivot on the **world origin** | Model at the origin, rotate, then `move`. `rot(+a,0,0)` takes +z to −y |
+| Pleats/flutes vanish in a `loft` | `loft` decimates dense sections (120 → ~72 points) | `sweep(profile, [p0,p1], scale_end=k)` keeps the vertices (on a +z path the profile's x becomes y) |
+| Heavy `sphere(r, at=[list])` | High resolution (~860 tris each) | `sphere(r, segs=8, ...)` for beads and small volumes |
+| `add()` of tubes/cylinders goes non-manifold | Tubes touching (spacing < 2r) | Interleaved rows as separate parts (parts may overlap) |
+| `cut(sphere, at=[90 points])` takes minutes and fails | Many curved cuts on a curved surface | Pitting and alveoli go in the material |
+| `bevel(...)` says "folds faces" | Strata steps thinner than the bevel | Bevel smaller than the step, or none |
+| Added ellipsoids show seams / chips read as holes at 85 m | Anatomy as separate volumes; flat-bottomed chips | Add relief into the `loft` sections (a function in the generator); chips = shallow plates (3–10 cm) |
+| Attached piece (lappet, hair) lags behind / reads as a "pole" after moving the head | It inherited the group transform instead of following the volume | Attached pieces in final coordinates, outside the group; check at 3/4 front **and** 3/4 back |
+| Thin fold or pleat reads as a scratch | Thin constant-radius tube | Thick `sweep` with a buried center (relief = r − depth) and `scale_end` < 1 so it fades without an edge |
+| Limb in two segments shows a ring at the joint | Two `sweep`s with the same radius at the joint | One segment |
+| Missing chunk reads as a round hole | Cavity made with an ellipsoid | Irregular-polygon `extrude2d` prism, stepped bottom, aligned to the tangent |
+| `extrude2d` says "non-positive area" | Clockwise polygon | CCW outline |
+| `mcp__sculta__eval` with `out=` ruins the `.glb` | Writes only the last part | `out` only in the CLI, or a test path |
+| Slab/block with bevel, chips or a crack without booleans | — | Polygon `loft` (concave is fine) with 3 sections, the last one shrunk; `loft \| cut \| rot \| move` inside `add()` for per-piece variation |
+| Rock top looks "flat" | Last stratum is flat | 2–3 final sections off-center and smaller (faceted cap) |
 
 Large coordinate lists (windows, sills, quoins, studs): generate them with a Python script and paste into the `.sculta`
 (the `.sculta` itself notes that it was generated).
@@ -69,5 +88,5 @@ After recompiling the `.glb`, run `--import` before screenshots and `--bake-gi`:
 
 ## Material names recognized by the library
 
-`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura` (and `casca`, `chao` for
+`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `paving`, `rock_desert`, `sand` (and `casca`, `chao` for
 other uses). A name with no matching file in `shared/materials/` keeps the Sculta color (e.g. `luz`).

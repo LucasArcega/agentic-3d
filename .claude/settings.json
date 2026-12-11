@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "grep -Eq '\"command\": ?\"[^\"]*tools/validate\\.py' && echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"validate.py ran: this closes a round. Before the next model change, write the round line (what changed, metric before/after per item) in the current projetos/<p>/sessoes/ note, and if the learning is reusable put it in .claude/rules/, the skill and docs/ (pt + en). Two rounds without gain on the stage metric: change lever (staged-match rule 5).\"}}' || true"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,8 +8,12 @@ paths:
 ---
 # Regras: materiais, shaders e assets
 
-- Assets externos só do Poly Haven (CC0) via `python tools/fetch_polyhaven.py <id> --res 1k` (2k só para superfícies
-  grandes e próximas; HDRI 2k). Nada de vegetação do Poly Haven.
+- Texturas, HDRIs e modelos de cenário: Poly Haven (CC0) via `python tools/fetch_polyhaven.py <id> --res 1k` (2k só
+  para superfícies grandes e próximas; HDRI 2k). Nada de vegetação do Poly Haven.
+- Malha gerada por IA ou malha pronta: só **sem custo** (restrição 4 do `CLAUDE.md`). IA: `python tools/ai_mesh.py`
+  (Hunyuan3D multivista no Hugging Face, só forma) → `tools/blender_fit_mesh.py` (escala, posição, corte de
+  triângulos, um material com nome da biblioteca). Sempre com `ORIGEM.md` na pasta (serviço, licença, entrada,
+  parâmetros, comando). Enviar imagem a serviço de terceiros pede OK do usuário.
 - Modelos do Poly Haven costumam ter 10–16 mil tris por peça: para instâncias repetidas, gere versão simplificada
   por script (`tools/gen_rock_lods.gd`) e confira com `-- --tris`.
 - Texturas procedurais saem de scripts em `tools/` para `assets/generated/` (reprodutíveis com `--seed`).

@@ -12,6 +12,11 @@ extends Node3D
 ## Command line (after `--`), also read by the `Screenshot` autoload (--shot, --bench, --tris, --no):
 ##   --cam=yaw,pitch,dist[,fx,fy,fz]  fixed orbit framing; focus relative to `cam_origin`
 ##   --fov=deg                        vertical field of view (default 45; tools/plan_check.py prints the reference one)
+##   --ortho=metres                   orthographic camera with this vertical extent (turnaround sheets). Godot drops
+##                                    cast shadows and SSAO in orthographic views: prefer --tele
+##   --tele=metres                    near-orthographic telephoto (fov 5 deg) with this vertical extent at the focus;
+##                                    overrides the --cam distance and keeps shadows and SSAO (turnaround sheets)
+##   --clay                           untextured surfaces (MaterialLibrary.clay): form stages of a reference match
 ##   --cine-t=seconds                 freeze the cinematic at this time
 ##   --bake-gi                        recompute cached GI/AO (see `bake_requested()`)
 ##   --mute                           start without music (M toggles it)
@@ -72,6 +77,8 @@ func _ready() -> void:
 	add_child(cam)
 	cam.fov = 45
 	_build()
+	if "--clay" in args: # form phase of a reference match: no texture detail
+		MaterialLibrary.clay(self)
 	if WEB and web_resolution < 1.0: # after _build: the scene may change web_resolution
 		var w := get_window()
 		w.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
@@ -91,9 +98,18 @@ func _ready() -> void:
 			auto_orbit = 0.0
 		elif arg.begins_with("--fov="):
 			cam.fov = arg.trim_prefix("--fov=").to_float()
+		elif arg.begins_with("--ortho="): # orthographic, vertical extent in metres (turnaround sheets)
+			cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+			cam.size = arg.trim_prefix("--ortho=").to_float()
 		elif arg.begins_with("--cine-t="):
 			cine_t = arg.trim_prefix("--cine-t=").to_float()
 			cine_speed = 0.0
+	for arg in args:
+		if arg.begins_with("--tele="): # after --cam: it sets the distance
+			cam.fov = 5.0
+			dist = arg.trim_prefix("--tele=").to_float() / (2.0 * tan(deg_to_rad(2.5)))
+			cam.near = maxf(dist - 25.0, 0.05)
+			cam.far = dist + 25.0
 	cine_keys = _cine_build()
 	if cine_keys.is_empty():
 		cine_on = false

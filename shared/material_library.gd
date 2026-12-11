@@ -18,5 +18,31 @@ static func apply(root: Node) -> void:
 			if ResourceLoader.exists(path):
 				(mi as MeshInstance3D).set_surface_override_material(i, load(path))
 
+## Shader parameters zeroed by clay(): the texture detail of shared/materials/triplanar_relevo.gdshader
+const CLAY_OFF := ["albedo_contrast", "normal_strength", "relief_depth", "variation", "strata_amount", "dust_amount",
+	"grime_amount", "edge_wear", "spall_amount", "crack_amount", "strata_patchiness", "peel_amount", "drip_amount",
+	"ripple_amount"]
+
+## Form phase of a reference match (--clay, .claude/rules/staged-match.md): every shader surface under root keeps only
+## its mean colour (no grain, cracks, strata, dust or wear), so silhouettes and line maps compare form, not texture.
+## Works on per-surface copies; the library resources stay untouched.
+static func clay(root: Node) -> void:
+	var done := {}
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var src := m.get_active_material(i) as ShaderMaterial
+			if src == null:
+				continue
+			if not done.has(src):
+				var c := src.duplicate() as ShaderMaterial
+				for k in CLAY_OFF:
+					if c.get_shader_parameter(k) != null:
+						c.set_shader_parameter(k, 0.0)
+				done[src] = c
+			m.set_surface_override_material(i, done[src])
+
 static func get_material(name: String) -> Material:
 	return load(DIR + name + ".tres")

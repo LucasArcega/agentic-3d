@@ -54,7 +54,7 @@ func _apply_off(list: PackedStringArray) -> void:
 			"fogvol":
 				for n in get_tree().root.find_children("*", "FogVolume", true, false): n.queue_free()
 			"relief":
-				for m in ["pedra", "telha", "rocha", "cantaria", "madeira", "metal"]:
+				for m in ["pedra", "telha", "rocha", "cantaria", "madeira", "metal", "sandstone", "sandstone_fine", "paving", "rock_desert", "sand"]:
 					(load("res://shared/materials/%s.tres" % m) as ShaderMaterial).set_shader_parameter("relief_depth", 0.0)
 			"grass":
 				for n in get_tree().root.find_children("*", "MultiMeshInstance3D", true, false):
