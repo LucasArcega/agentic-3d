@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmkwjcaf66jjw"
-path.s3tc="res://.godot/imported/horus_statue_4k.front.ref.png-716c6a0bb1c4b5b2f33db246956ca9b4.s3tc.ctex"
+uid="uid://bktoksisbad8u"
+path.s3tc="res://.godot/imported/isis_statue.back.ref.png-6d7f1f5a7237d863485b09c4da84d7ad.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://projetos/divine_triad/modelos/horus_statue_4k.front.ref.png"
-dest_files=["res://.godot/imported/horus_statue_4k.front.ref.png-716c6a0bb1c4b5b2f33db246956ca9b4.s3tc.ctex"]
+source_file="res://projetos/divine_triad/modelos/isis_statue.back.ref.png"
+dest_files=["res://.godot/imported/isis_statue.back.ref.png-6d7f1f5a7237d863485b09c4da84d7ad.s3tc.ctex"]
 
 [params]
 

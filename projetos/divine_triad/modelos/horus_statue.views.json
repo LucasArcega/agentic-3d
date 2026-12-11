@@ -1,0 +1,15 @@
+{
+ "_doc": "Standard references of the Horus statue: four separate 2160x3840 views (360/horus/). Slots follow the shot turn: left = turn 90 (figure facing image right = Perfil_Direito), right = turn 270. Height is the sheet convention (pedestal bottom to crown top). Regenerate: python tools/views_to_refs.py projetos/divine_triad/modelos/horus_statue.views.json",
+ "height": 15.79,
+ "focus_z": 7.8875,
+ "views": {
+  "front": "projetos/divine_triad/360/horus/Horus_Frente.png",
+  "left": "projetos/divine_triad/360/horus/Horus_Perfil_Direito.png",
+  "back": "projetos/divine_triad/360/horus/Horus_Costas.png",
+  "right": "projetos/divine_triad/360/horus/Horus_Perfil_Esquerdo.png"
+ },
+ "outputs": [
+  {"out": "projetos/divine_triad/modelos/horus_statue", "ppm": 40, "crop": "300x660", "suffix": "ref"},
+  {"out": "projetos/divine_triad/360/horus/horus_statue", "ppm": 160, "crop": "1200x2640", "suffix": "hi"}
+ ]
+}

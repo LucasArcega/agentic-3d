@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7w2v0ib8racb"
-path.s3tc="res://.godot/imported/Prancha de Referência do Hórus em Arenito.png-9b5028548900f732027c30f0db5d2257.s3tc.ctex"
+uid="uid://c6m1ppsjh6uo1"
+path.s3tc="res://.godot/imported/osiris_statue.left.ref.png-c43a4519c150fa4d4e1608a9a05c7992.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://projetos/divine_triad/360/Prancha de Referência do Hórus em Arenito.png"
-dest_files=["res://.godot/imported/Prancha de Referência do Hórus em Arenito.png-9b5028548900f732027c30f0db5d2257.s3tc.ctex"]
+source_file="res://projetos/divine_triad/modelos/osiris_statue.left.ref.png"
+dest_files=["res://.godot/imported/osiris_statue.left.ref.png-c43a4519c150fa4d4e1608a9a05c7992.s3tc.ctex"]
 
 [params]
 

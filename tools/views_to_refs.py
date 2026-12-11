@@ -1,7 +1,13 @@
 """Reference crops in the sheet-shot geometry from separate per-view images (one figure on a flat backdrop each).
 
+    python tools/views_to_refs.py projetos/<p>/modelos/<piece>.views.json          (the project's standard)
     python tools/views_to_refs.py --front=F.png --left=L.png --back=B.png --right=R.png --out=<prefix>
                                   --height=15.79 [--ppm=40] [--crop=300x660] [--focus_z=7.8875] [--suffix=ref]
+
+<piece>.views.json (repo-relative paths) keeps the run repeatable and writes every scale in one go:
+  {"height": 15.79, "focus_z": 7.8875, "views": {"front": "...png", "left": "...", "back": "...", "right": "..."},
+   "outputs": [{"out": "projetos/<p>/modelos/<piece>", "ppm": 40, "crop": "300x660", "suffix": "ref"},
+               {"out": "projetos/<p>/360/<figure>/<piece>", "ppm": 160, "crop": "1200x2640", "suffix": "hi"}]}
 
 The counterpart of cutting views out of a single model sheet, for when each view is its own (high-resolution) image.
 Per view: the figure is found against the border's median colour, scaled so its height is --height metres at --ppm
@@ -14,12 +20,28 @@ Slot names follow the shots' turn: left = turn 90 (figure facing image right), r
 from __future__ import annotations
 
 import argparse
+import json
+import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 
 def main() -> None:
+    if len(sys.argv) == 2 and sys.argv[1].endswith(".json"):
+        root = Path(__file__).resolve().parent.parent
+        spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+        for o in spec["outputs"]:
+            sys.argv = [sys.argv[0], f"--out={root / o['out']}", f"--height={spec['height']}",
+                        f"--focus_z={spec.get('focus_z', 7.8875)}", f"--ppm={o['ppm']}", f"--crop={o['crop']}",
+                        f"--suffix={o['suffix']}"] + [f"--{v}={root / p}" for v, p in spec["views"].items()]
+            run()
+        return
+    run()
+
+
+def run() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     for v in ("front", "left", "back", "right"):
         ap.add_argument(f"--{v}")

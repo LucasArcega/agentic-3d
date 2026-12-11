@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dibx1dcrstao2"
-path.s3tc="res://.godot/imported/Prancha de Referência da Estátua de Ísis.png-f8a19717c1fd4b11e8394927a24cda94.s3tc.ctex"
+uid="uid://b5do4ogcahcrf"
+path.s3tc="res://.godot/imported/osiris_statue.back.ref.png-46a25e488b57140d175227c910ff33ba.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://projetos/divine_triad/360/Prancha de Referência da Estátua de Ísis.png"
-dest_files=["res://.godot/imported/Prancha de Referência da Estátua de Ísis.png-f8a19717c1fd4b11e8394927a24cda94.s3tc.ctex"]
+source_file="res://projetos/divine_triad/modelos/osiris_statue.back.ref.png"
+dest_files=["res://.godot/imported/osiris_statue.back.ref.png-46a25e488b57140d175227c910ff33ba.s3tc.ctex"]
 
 [params]
 

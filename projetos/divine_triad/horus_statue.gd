@@ -1,8 +1,8 @@
 extends SceneBase
-## Horus statue on its pedestal, alone, as on the model sheet 360/Prancha de Referência do Hórus em Arenito.png.
+## Horus statue on its pedestal, alone, as on the four 4K views in 360/horus/ (the standard references).
 ## Turnaround scene: the camera stays in front (orthographic, like the sheet) and the statue turns (--turn=deg), so
 ## the sheet light (shared/studio_sheet.tscn, upper left) is the same in every view. Match by numbers against the four
-## views: validate.horus_statue.json, references cut by tools/sheet_views.py (modelos/horus_statue.sheet.json).
+## views: validate.horus_statue.json, references cut by tools/views_to_refs.py (modelos/horus_statue.views.json).
 ## Model at the origin: Sculta (0, 0, 0) = centre of the pedestal bottom, front = -y.
 ## --turn=deg turns the statue; --clay renders it untextured (form phase); --relief loads
 ## gerado/<part>_relief.glb (tools/project_relief.py) instead of the plain parts.
@@ -30,7 +30,7 @@ func _build() -> void:
 	ArchDetail.edge_scale = 0.5
 	# --ai: the whole statue as one AI-generated base mesh (tools/ai_mesh.py + tools/blender_fit_mesh.py, see
 	# gerado/ORIGEM.md) instead of the modelled parts
-	# --ai=<name> picks gerado/<name>_fit.glb (e.g. --ai=horus_statue_4k, from the separate 4K views)
+	# --ai=<name> picks gerado/<name>_fit.glb (another base mesh)
 	var ai_mesh := AI_MESH
 	var use_ai := "--ai" in args
 	for arg in args:

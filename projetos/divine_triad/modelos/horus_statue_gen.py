@@ -1,5 +1,5 @@
 # Generates horus_statue.sculta: the accessories of the standalone Horus statue of the 360 model sheet
-# (360/Prancha de Referência do Hórus em Arenito.png). Run: python horus_statue_gen.py
+# (first matched to the old single sheet, now deleted; references are the 4K views in 360/horus/). Run: python horus_statue_gen.py
 # Body: horus_statue_body.body.json (MPFB, tools/blender_figure.py); falcon head: horus_statue_head.sculpt.json
 # (tools/blender_sculpt.py); pedestal: horus_statue_pedestal_gen.py.
 # Coordinates: Sculta, m, Z-up, front = -y, origin = centre of the pedestal bottom; feet on z = 1.85.

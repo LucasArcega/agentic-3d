@@ -158,6 +158,11 @@ normal, segmentação) ficaram de fora por decisão do usuário (2026-12-11).
 (`"resolution": "1344x1008"`); o `validate.py` acusa erro quando a proporção difere.
 
 ### Prancha de modelo (turnaround, várias vistas)
+**Padrão: uma imagem por vista, em alta resolução** (`projetos/divine_triad/360/<figura>/`, 2160×3840):
+`python tools/views_to_refs.py projetos/<p>/modelos/<peca>.views.json` escreve `<peca>.<vista>.ref.png` (40 px/m,
+validação) e `<peca>.<vista>.hi.png` (160 px/m, cor e entrada de IA; fora do git). Prancha única de baixa resolução
+(abaixo) dá ~40 px/m e vistas que derivam entre si: use só quando não houver vistas separadas.
+
 Uma imagem com frente/lado/costas da mesma peça (`projetos/divine_triad/360/`): `tools/sheet_views.py <peca>.sheet.json`
 recorta cada vista (`views`: faixa x em px), retifica a escala x por par de vistas (`calib_rows`, `pairs`: a prancha de
 IA deriva 5–10% entre vistas; mede-se a largura do pedestal) e escreve `<peca>.<vista>.ref.png` + `<peca>.match.json`

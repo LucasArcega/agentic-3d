@@ -22,8 +22,9 @@ Nasceu de uma imagem de referência (skills `image-to-plan` → `plan-to-model`)
 | `gerado/terrain.bin` | Dunas (`tools/gen_dunes.py`) |
 | `modelos/<figura>_body.body.json` → `gerado/<figura>_body.glb` | Corpos de Hórus e Ísis: humano do MPFB (MakeHuman, CC0) posado nas articulações do plano por `tools/blender_figure.py` (Blender 4.5, sem janela), com braçadeiras e pulseiras abraçando o braço. Os `.sculta` de Hórus/Ísis ficam só com acessórios (`BLENDER_BODY = True` no gerador); o vestido da Ísis segue as seções medidas em `gerado/isis_body.sections.json` |
 | `sessoes/` | Histórico |
-| `horus_statue.tscn` / `.gd`, `validate.horus_statue.json` | Peça isolada: Hórus da prancha `360/` (modo match por 4 vistas). A estátua gira (`--turn=`), `--clay` tira a textura (fase de forma), câmera `--tele=16.5`; preset `shared/studio_sheet.tscn` |
-| `modelos/horus_statue.sheet.json` → `horus_statue.<vista>.ref.png` + `.match.json` | Recorte das vistas da prancha por `tools/sheet_views.py` |
+| `horus_statue.tscn` / `.gd`, `validate.horus_statue.json` | Peça isolada: Hórus das vistas 4K de `360/horus/` (modo match por 4 vistas). A estátua gira (`--turn=`), `--clay` tira a textura (fase de forma), câmera `--tele=16.5`; preset `shared/studio_sheet.tscn` |
+| `360/<figura>/` (`horus`, `osiris`, `isis`) | **Referências padrão**: quatro vistas separadas de 2160×3840 por figura (`<Figura>_Frente/Costas/Perfil_Direito/Perfil_Esquerdo.png`), fora da importação do Godot (`.gdignore`) |
+| `modelos/<figura>_statue.views.json` → `<figura>_statue.<vista>.ref.png` (40 px/m) + `360/<figura>/<figura>_statue.<vista>.hi.png` (160 px/m, fora do git) | Recortes por `tools/views_to_refs.py`. `left` = giro 90 = `Perfil_Direito` (figura olhando para a direita). `horus_statue.match.json` (caixas dos itens) é mantido à mão |
 | `modelos/horus_statue_gen.py`, `horus_statue_pedestal_gen.py`, `horus_statue_body.body.json`, `horus_statue_head.sculpt.json` | Acessórios, pedestal, corpo MPFB e cabeça por metaballs da estátua isolada (saídas em `modelos/` e `gerado/`) |
 
 Usa de `shared/`:
@@ -54,9 +55,9 @@ python tools/validate.py divine_triad --full  # prints do desktop, comparação 
 python tools/plan_check.py projetos/divine_triad/modelos/divine_triad_temple.plano.json   # câmera e caixas do plano
 ```
 
-Estátua isolada do Hórus (prancha `360/`):
+Referências das três figuras e estátua isolada do Hórus:
 ```
-python tools/sheet_views.py projetos/divine_triad/modelos/horus_statue.sheet.json
+for f in horus osiris isis; do python tools/views_to_refs.py projetos/divine_triad/modelos/${f}_statue.views.json; done
 "$B" -b --python tools/blender_figure.py -- projetos/divine_triad/modelos/horus_statue_body.body.json
 "$B" -b --python tools/blender_sculpt.py -- projetos/divine_triad/modelos/horus_statue_head.sculpt.json
 cd projetos/divine_triad/modelos
@@ -93,10 +94,8 @@ Em 2026-12-11, modo `match` (igual à referência, aceite por número; nota `ses
   dois no platô, aguardando decisão de alavanca. Python da máquina agora é o 3.15 (`py -3.15`).
   Linhas internas passaram para o relevo projetado (`validate.horus_statue_relief.json`, `--relief`): coroa 0,35,
   cabeça+peruca 0,40, torso 0,36, saiote 0,46, pernas 0,41; o rosto piora a olho com relevo.
-  Malha base por IA (`--ai`, Hunyuan3D multivista, `gerado/ORIGEM.md`): forma melhor a olho, F1 interno menor
-  (coroa 0,27, saiote 0,39 com relevo); base ainda não escolhida.
-  Base de IA escolhida: ajuste por faixa de altura (silhueta 0,92/0,92/0,89/0,85) e cor das vistas projetada por
-  vértice (`validate.horus_statue_ai_paint.json`, `--ai --relief --paint`): todos os itens 0,58 a 0,72 sem clay.
+  Base de IA (Hunyuan3D, cor projetada) tentada e **descartada** em 2026-12-11: malha em blocos e cor duplicando
+  membros fora do lugar. Decisão do usuário: seguir só com o que roda offline (Sculta, MPFB, Blender).
   Nota `sessoes/2026-12-11-fluxo-por-etapas.md`, partes 3 a 9.
 - **Fluxo por etapas (2026-12-11, `.claude/rules/staged-match.md`):** o plano **não passa** o portão de blockout
   (`python tools/plan_blockout.py projetos/divine_triad/modelos/divine_triad_temple.plano.json`): Hórus −50 px, Ísis
@@ -106,9 +105,14 @@ Em 2026-12-11, modo `match` (igual à referência, aceite por número; nota `ses
   ≥ 0,6, ΔE ≤ 10; o SSIM do quadro deixou de ser meta (só relatório). Nota `sessoes/2026-12-11-fluxo-por-etapas.md`.
 - Estado "photo" anterior (7/10 no portão de revisores) congelado em `shared/presets/divine_triad_photo/`.
 
-## Estado da base de IA do Hórus (2026-12-11)
+## Estado das referências (2026-12-11)
 
-Rodada das vistas 4K apagada (braço fora do lugar, cor duplicou o membro; `sessoes/2026-12-11-fluxo-por-etapas.md`,
-Partes 11 e 12). Ficam `360/horus_4k/` (imagens), `modelos/horus_statue_4k.*` e `validate.horus_statue_4k*.json`
-para a próxima malha (`gerado/horus_statue_4k_fit.glb`). As malhas de IA da prancha antiga (`gerado/ai_src/*.glb`,
-`gerado/horus_statue_ai_fit*.glb`) não estão no git: licença do Hunyuan3D restringe territórios (`gerado/ORIGEM.md`).
+As vistas 4K de `360/<figura>/` são o padrão; as pranchas antigas de 1536×1024 (três imagens em `360/`) e o
+`horus_statue.sheet.json` foram apagados (baixa resolução, desenho diferente do atual). Consequências:
+- As peças modeladas do Hórus (`horus_statue_gen.py`, corpo, cabeça) foram ajustadas à prancha antiga: os números de
+  `validate.horus_statue.json` contra as vistas novas precisam de nova linha de base (pilar dorsal, friso do pedestal).
+- Ísis e Osíris têm só as referências (`isis_statue`, `osiris_statue`): ainda sem cena, `match.json` nem `validate`.
+- Base de IA apagada (malhas, configs `validate.horus_statue_ai*`, `horus_statue_ai.project.json`) e relevos
+  projetados `gerado/horus_statue*_relief.glb` (vinham da prancha antiga; refazer com
+  `python tools/project_relief.py projetos/divine_triad/modelos/horus_statue.project.json`). As ferramentas ficam em
+  `tools/`. Histórico: `sessoes/2026-12-11-fluxo-por-etapas.md`, Partes 11 a 14.

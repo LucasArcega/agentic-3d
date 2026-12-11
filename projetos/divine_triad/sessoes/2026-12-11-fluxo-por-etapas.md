@@ -390,3 +390,35 @@ Aprendizados:
 
 Pendências: nova malha com geometria fiel (outro gerador; cota anônima do Hunyuan esgotada em 2026-12-11), seguindo
 a ordem malha → conferência em clay por membro → cor.
+
+## Parte 13: vistas 4K das três figuras como referência padrão
+
+Pedido: importar `Horus_4K.zip`, `Osiris_4K.zip`, `Isis_4K.zip`, apagar referências corrompidas ou confusas e
+torná-las padrão. O zip do Hórus é idêntico (md5) ao já importado.
+
+- `360/horus/`, `360/osiris/`, `360/isis/`: quatro vistas de 2160×3840 cada (`.gdignore`).
+- `modelos/<figura>_statue.views.json` + `tools/views_to_refs.py <json>`: recortes `ref` (40 px/m) e `hi` (160 px/m).
+  Altura 15,79 m para as três (convenção da prancha, pedestal ao topo da coroa; Ísis e Osíris sem medida própria).
+- Apagados: as três pranchas antigas de `360/` (+ `.import`), `horus_statue.sheet.json`, recortes da prancha antiga,
+  os arquivos `horus_statue_4k.*` (viraram `horus_statue.*`), `validate.horus_statue_4k*.json` e
+  `validate.horus_statue_ai_relief.json`. Tudo recuperável do commit `7884c32`.
+- `horus_statue_ai.project.json` agora usa as vistas `hi` e textura assada; `validate.horus_statue_ai_paint.json` sem `--relief`.
+
+Aprendizado: referência tem um nome só. Manter `horus_statue.*` e `horus_statue_4k.*` lado a lado deixou configs
+apontando para desenhos diferentes da mesma peça; ao trocar a referência, sobrescrever o nome padrão e apagar a antiga.
+
+Pendências: nova linha de base de `validate.horus_statue.json` contra as vistas novas; cenas e `match.json` de Ísis e
+Osíris; malha de IA nova (as do disco são da prancha antiga).
+
+Linha de base das peças modeladas contra as vistas novas (`std_0`, clay): IoU 0,83/0,72/0,84/0,73 (frente/esquerda/
+costas/direita); contra a prancha antiga era 0,91/0,90/0,89/0,84. A queda é a troca de desenho, não regressão.
+
+## Parte 14: limpeza e decisão de seguir offline
+
+O usuário decidiu tentar só com o que roda offline, a partir das vistas novas. Apagados: `gerado/ai_src/` (malhas
+cruas do Hunyuan3D e `.origem.json`), `gerado/horus_statue_ai_fit*.glb`, `validate.horus_statue_ai*.json`,
+`modelos/horus_statue_ai.project.json` e os relevos projetados `gerado/horus_statue*_relief.glb` (derivados da prancha
+antiga). `gerado/ORIGEM.md` ficou só com o histórico. Ferramentas de IA e de projeção continuam em `tools/`.
+
+Próximo passo (outro agente): Hórus isolado contra as vistas 4K só com Sculta + MPFB + Blender, pelo fluxo por
+etapas, com conferência por membro em clay antes de qualquer cor.
