@@ -45,6 +45,51 @@
 Large coordinate lists (windows, sills, quoins, studs): generate them with a Python script and paste into the `.sculta`
 (the `.sculta` itself notes that it was generated).
 
+## Principles of modeling from views
+
+Tool-independent concepts of reference-driven polygon modeling (sources: the "First steps | 3D Modeling with Blender
+for Cosplay" tutorial, Kamui Cosplay, principles 1–12; the video "I studied Japan's 3D modeling philosophy for 30
+days", with the method of anime 3D/Guilty Gear veterans, principles 13–19; the "Sculpt your muscles" tutorial, PIXXO
+3D, principles 20–25; Dec/2026 videos on hard-surface poles, geometry-node erosion, bas-relief by frequency
+separation, decimate instead of retopology and a timelapse of the Egyptian "Green Head" in Berlin, principles 26–33).
+They apply to Sculta, Blender and print parts. Lighting: `docs/ambiente-e-luz.md` (pt-BR).
+
+| # | Principle | In the pipeline today |
+|---|---|---|
+| 1 | **Reference before form:** orthographic views (front + side at least) at the same scale and aligned; a crooked reference makes everything crooked | 4K views, `sheet_views.py` |
+| 2 | **Form = two projections:** each point is placed in the front view (X, Z) and corrected in the side view (Y); the volume is the intersection of the silhouettes | by hand in Sculta (gap: automatic silhouette hull) |
+| 3 | **Symmetry is a constraint, not a copy:** model half the piece over a fixed axis, seam welded on the symmetry plane (no gap in the middle) | mirroring in code |
+| 4 | **Grow by extrusion, from little to much:** plane → extended edges → thickness only at the end, extruding the outline | `extrude2d`, `loft` |
+| 5 | **Little detail until the form is right:** blocks as long as possible; refine later | form gate in `--clay` (`staged-match.md`) |
+| 6 | **Quads where the mesh subdivides or deforms:** quads subdivide and smooth predictably; there triangles and 5+-sided faces cause defects; cut along edge loops (loop cut). Elsewhere principle 14 applies | no rule (gap) |
+| 7 | **Smoothness controlled by crease:** subdivision rounds everything; crease keeps edges hard. Rigid piece: hard outer contour, smooth interior. This is what separates a manufactured part from a blob | subdivision only on figures (gap: hard-surface recipe) |
+| 8 | **Detail by subtraction:** recesses and carving come from a cutter subtracted (boolean), not modeled into the mesh | `cut(...)`, `relief_panel.py` |
+| 9 | **Face orientation:** every face has an outside; a flipped face breaks shading, booleans and printing — check it as an invariant | not checked (gap) |
+| 10 | **Fit against the real body:** a wearable piece is checked on the wearer's scan, not only by measurements | none (gap) |
+| 11 | **Explicit units and scale through export:** physical size survives export; fix and check it, don't discover it by trial | mm in `.sculta`, `print_check.py` |
+| 12 | **Wear tells the material's story:** layers revealed on edges and exposed areas (metal base → paint → scraped where rubbed) | `edge_wear`, `spall` (`materiais.md`) |
+| 13 | **Shape regions vs connecting regions:** model the shape-giving masses (torso, thigh, arm, part) separately and join them at the hinges afterwards; extra geometry in one region does not spread to the others through edge flow | separate parts in Sculta; the MPFB figure is a single mesh |
+| 14 | **Topology serves the purpose:** "quads only, poles in place" is a studio convention for handing the mesh on (rigger, animation). Triangles and cuts that break the flow are fine if the final shape is right. Still renders and parts that don't deform (level 4, architecture, printing) may triangulate freely | the pipeline already triangulates in the `.glb` |
+| 15 | **Refine by hand, don't subdivide and apply:** applied subdivision only multiplies vertices without giving shape; add geometry only where the shape asks for it | gap: high `subdiv` in `blender_figure` as a stand-in for shape |
+| 16 | **N-gon as a shaping tool:** dissolve the edges of the region to change (it becomes one face), draw the new shape with knife/lines (muscle, cheekbone, rim) and clean up later: cleanup only removes the n-gon, triangles may stay | no equivalent (`relief_panel`/`project_relief` draw by map, not by line) |
+| 17 | **Profile + front, then fill:** draw the side and front outlines, join them and fill quickly with large faces; only then sculpt the inner shapes | same as 2 (gap: silhouette hull) |
+| 18 | **Effort proportional to what shows:** hair as planes, what the camera doesn't show stays rough; for a still render, don't refine topology nobody sees | plan camera and triangle budget |
+| 19 | **Pose early:** the neutral reference (T-pose, views) gives proportion; the posed reference gives shape and life. Block out, pose it right away and compare with the posed reference before detailing (short leg, long neck, missing volume show up there) | partial: `joints`/`pose` in `.body.json` and `figure_rows`, but the pose usually comes after the form |
+| 20 | **Anatomy from primitive masses:** a block torso + one capsule/plate per muscle group (pecs, abs as 6 plates, deltoid, biceps, oblique), placed and mirrored; each piece is closed (watertight) so the fusion works | `blender_sculpt.py` (metaballs: ellipsoids and chains) |
+| 21 | **Fuse by voxel, then symmetrize:** joining the pieces and voxel-remeshing gives one continuous mesh; the remesh comes out slightly asymmetric, so symmetrize before sculpting | metaballs already fuse; symmetry is not re-applied (check) |
+| 22 | **Reusable base file:** the primitive body is built once and adjusted (scale, position) per character instead of starting over | MPFB body + `.body.json` (same idea, more complete) |
+| 23 | **Sculpting order:** smooth the joints → volume with clay strips → big masses with grab → separation lines with crease (back V, spine, deltoid outline) → more clay on one side of the crease → smooth where the line meets a big group → small detail (clavicle, sternal notch as inverted clay). Smooth more than you add | `blender_brush.py` (Grab, Clay Strips, Smooth... strokes) with no prescribed order (gap) |
+| 24 | **Overlapping muscle = crease + volume on one side:** the line marks the edge and clay only on the upper side makes one muscle pass over the other; the line's end fades out smoothed, never stops dry | same; projected relief only gives a symmetric groove |
+| 25 | **Finish with grab, not more detail:** once the lines are in, stop sculpting detail and only redistribute volume (add where missing, remove where excessive) against the reference | matches the `item-match` plateau |
+| 26 | **Poles off hard edges:** a 3-edge (N) or 5-edge (E) pole diverts the support loop and dents the creased edge however much you subdivide. Put the pole inside the face or on a corner (there the flow turns with it); to move it off the edge: bevel with profile 1, or knife + merge. E-poles come from extrusion bases and support loops around a detail; N-poles from extruded corner tops; avoid 6-poles | only for meshes that subdivide (Blender); Sculta's CSG has no poles (hard-surface recipe gap) |
+| 27 | **Support loops, not crease, for a hard edge on a curved surface:** crease pinches; two loops parallel to the edge give hardness without distorting the curvature. Space and relax the loops evenly | same |
+| 28 | **Test the surface by its reflection:** a harsh matcap or stripes (zebra) show dents, seams and badly placed poles the scene light hides; the reflection must follow the curvature, straight where the part is straight | gap: `validate.py` has no matcap/zebra view |
+| 29 | **Procedural geometric erosion:** worn edges = edges above an angle → tubes with noise-varied radius (resample the curve for resolution) → SDF/remesh → fine distortion → boolean difference in manifold mode. Face erosion = scattered points, deleted by biased noise → SDF with random radius (varied depth) → distortion → difference. Then delete loose islands by total island area. Works on any mesh and rebuilds when the model changes | gap: the shader's `edge_wear`/`spall` only touch color and normal; nothing removes stone volume (it would be a headless Blender step, level 4) |
+| 30 | **Bas-relief by frequency separation:** global volume (low frequency, from estimated depth: avoids flat relief), main structure (height) and carved lines (curvature, high frequency), weighted height > volume > lines; input ≥ 2K (below that curvature turns into aliasing); soft falloff at the figure's edge (no sawtooth); a clean dark background isolates the silhouette | partial: `project_relief.py` uses one brightness band; `canny_lines.py` already finds the lines; the volume band is missing (a free local depth estimator would provide it) |
+| 31 | **Polished stone fools form reading:** photo reflections and gloss hide form and invent false forms; read the form across several photos and lights, not from one shading | warning for `project_relief.py` (brightness becomes height: a highlight becomes a bump) |
+| 32 | **Piece camera = each photo's camera:** references shot at different angles and focal lengths; turn the model to each photo's angle and compare side by side, with the black silhouette always in view. A broken part is rebuilt with the style's typical traits (Egyptian nose), not copied | 4K per-angle views + silhouette IoU; rebuild vs copy the damage is a plan decision |
+| 33 | **Decimate instead of retopology:** decimation keeps the silhouette, is instant and deforms well enough even for animation; watch the polygon total and keep density with a vertex group where it bends (fingers, face) | `max_tris` in `blender_figure`/`blender_sculpt`/`blender_fit_mesh`; gap: density by vertex group |
+
 ## Architecture recipes (castle)
 
 - **Roofs:** **square** tower → 4-sided pyramid; round tower → cone. Never a round cone on a square tower. Both with a

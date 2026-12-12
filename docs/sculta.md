@@ -42,6 +42,51 @@
 Listas grandes de coordenadas (janelas, peitoris, cunhais, cravos): gere com um script Python e cole no `.sculta`
 (o próprio `.sculta` registra que foi gerado).
 
+## Princípios de modelagem a partir de vistas
+
+Conceitos de modelagem poligonal por referência, independentes da ferramenta (fontes: tutorial "First steps | 3D
+Modeling with Blender for Cosplay", Kamui Cosplay, princípios 1–12; vídeo "Estudei a filosofia de modelagem 3D do
+Japão por 30 dias", com o método de veteranos do anime 3D/Guilty Gear, princípios 13–19; tutorial "Esculpa seus
+músculos", PIXXO 3D, princípios 20–25; vídeos de dez/2026 sobre polos em superfície dura, erosão por nós de geometria,
+baixo-relevo por separação de frequência, decimar em vez de retopologia e um timelapse da "Green Head" egípcia de
+Berlim, princípios 26–33). Valem para Sculta, Blender e peças de impressão. Luz: `ambiente-e-luz.md`.
+
+| # | Princípio | Na pipeline hoje |
+|---|---|---|
+| 1 | **Referência antes da forma:** vistas ortogonais (frente + lado, no mínimo) na mesma escala e alinhadas; referência torta faz tudo torto | vistas 4K, `sheet_views.py` |
+| 2 | **Forma = duas projeções:** cada ponto é posto na frente (X, Z) e corrigido no lado (Y); o volume é a interseção das silhuetas | manual no Sculta (lacuna: casco por silhuetas automático) |
+| 3 | **Simetria é restrição, não cópia:** modelar meia peça sobre um eixo fixo, costura soldada no plano de simetria (sem fenda no meio) | espelhar por código |
+| 4 | **Crescer por extrusão, do pouco ao muito:** plano → bordas estendidas → espessura só no fim, extrudando o contorno | `extrude2d`, `loft` |
+| 5 | **Pouco detalhe até a forma estar certa:** blocos o maior tempo possível; refino depois | portão de forma em `--clay` (`staged-match.md`) |
+| 6 | **Quadriláteros onde a malha subdivide ou deforma:** subdividem e suavizam previsivelmente; ali triângulo e face de 5+ lados dão defeito; cortar em laços de aresta (loop cut). Fora disso vale o 14 | sem regra (lacuna) |
+| 7 | **Suavidade controlada por vinco:** subdivisão arredonda tudo; o vinco (crease) mantém arestas duras. Peça rígida: contorno externo duro, miolo suave. É o que separa peça fabricada de bolha | subdivisão só em figura (lacuna: receita de superfície dura) |
+| 8 | **Detalhe por subtração:** rebaixo e entalhe saem de uma peça cortadora subtraída (booleana), não modelados na malha | `cut(...)`, `relief_panel.py` |
+| 9 | **Orientação das faces:** toda face tem um lado de fora; face invertida quebra sombra, booleana e impressão — checar como invariante | não verificado (lacuna) |
+| 10 | **Encaixe contra o corpo real:** peça vestível conferida sobre o scan de quem usa, não só por medidas | não há (lacuna) |
+| 11 | **Unidade e escala explícitas até a saída:** o tamanho físico sobrevive à exportação; fixar e conferir, não descobrir por tentativa | mm no `.sculta`, `print_check.py` |
+| 12 | **Desgaste conta a história do material:** camadas que se revelam nas quinas e nas áreas expostas (base metálica → tinta → raspada no atrito) | `edge_wear`, `spall` (`materiais.md`) |
+| 13 | **Regiões de forma × regiões de ligação:** modele as massas que dão forma (tronco, coxa, braço, peça) separadas e só depois una pelas juntas; geometria a mais numa região não se espalha pelas outras pelo fluxo de arestas | peças separadas no Sculta; figura MPFB é uma malha só |
+| 14 | **Topologia serve ao propósito:** "só quads, polos no lugar" é convenção de estúdio para passar a malha adiante (rigger, animação). Triângulo e corte que quebra o fluxo são aceitáveis se a forma final fica certa. Render parado e peça que não deforma (nível 4, arquitetura, impressão) podem triangular à vontade | a pipeline já triangula no `.glb` |
+| 15 | **Refinar à mão, não subdividir e aplicar:** subdivisão aplicada só multiplica vértices sem dar forma; acrescente geometria só onde a forma pede | lacuna: `subdiv` alto no `blender_figure` como substituto de forma |
+| 16 | **N-gon como ferramenta de forma:** dissolva as arestas da região a mudar (vira uma face só), desenhe a nova forma com faca/linhas (músculo, maçã do rosto, borda) e limpe depois: na limpeza só o n-gon sai, triângulo pode ficar | sem equivalente (o `relief_panel`/`project_relief` desenha por mapa, não por linha) |
+| 17 | **Perfil + frente, depois preencher:** desenhe o contorno de lado e o de frente, una e preencha rápido com faces grandes; só então esculpa as formas internas | igual ao 2 (lacuna: casco por silhuetas) |
+| 18 | **Esforço proporcional ao que aparece:** cabelo em planos, o que a câmera não mostra fica bruto; para render parado, não refine topologia que ninguém vê | câmera do plano e orçamento de triângulos |
+| 19 | **Pose cedo:** a referência neutra (T-pose, vistas) dá a proporção; a referência posada dá forma e vida. Faça o blockout, ponha na pose logo e compare com a referência posada antes de detalhar (perna curta, pescoço longo, volume faltando aparecem aí) | parcial: `joints`/`pose` do `.body.json` e `figure_rows`, mas a pose costuma vir depois da forma |
+| 20 | **Anatomia por massas primitivas:** tronco em bloco + uma cápsula/placa por grupo muscular (peitoral, abdômen em 6 placas, deltoide, bíceps, oblíquo), posicionadas e espelhadas; cada peça é fechada (estanque) para a fusão funcionar | `blender_sculpt.py` (metaballs: elipsoides e cadeias) |
+| 21 | **Fundir por voxel, depois simetrizar:** juntar as peças e remalhar por voxel vira uma malha só, contínua; a remalha sai levemente assimétrica, então simetrize antes de esculpir | metaball já funde; simetria não é reaplicada (conferir) |
+| 22 | **Arquivo-base reutilizável:** o corpo de primitivas é feito uma vez e ajustado (escala, posição) a cada personagem, em vez de recomeçar | corpo MPFB + `.body.json` (mesma ideia, mais completa) |
+| 23 | **Ordem do esculpir:** suavizar as junções → volume com faixas de argila → grandes massas com grab → linhas de separação com vinco (V das costas, coluna, contorno do deltoide) → mais argila de um lado do vinco → suavizar onde a linha encontra um grupo grande → detalhe pequeno (clavícula, fúrcula como argila invertida). Suaviza-se mais do que se acrescenta | `blender_brush.py` (traços Grab, Clay Strips, Smooth...) sem ordem prescrita (lacuna) |
+| 24 | **Músculo sobreposto = vinco + volume de um lado:** a linha marca a borda e a argila só do lado de cima faz um músculo passar por cima do outro; a ponta da linha some suavizada, nunca termina seca | idem; o relevo projetado só dá sulco simétrico |
+| 25 | **Fechar com grab, não com mais detalhe:** quando as linhas estão postas, pare de esculpir detalhe e só redistribua volume (põe onde falta, tira onde sobra) olhando a referência | combina com o platô do `item-match` |
+| 26 | **Polos fora das arestas duras:** polo de 3 (N) ou 5 (E) arestas desvia o laço de apoio e afunda a aresta vincada, por mais que se subdivida. Polo vai para dentro da face ou para um canto (no canto o fluxo dobra junto); para tirá-lo da aresta: chanfro com perfil 1 ou faca + unir. E-polo nasce na base de extrusão e no laço de apoio em volta de um detalhe; N-polo no topo de canto extrudado; polo de 6 evitar | só vale para malha que subdivide (Blender); o CSG do Sculta não tem polo (lacuna da receita de superfície dura) |
+| 27 | **Laço de apoio, não vinco, para aresta dura em superfície curva:** o vinco belisca; dois laços paralelos à aresta dão dureza sem distorcer a curvatura. Espaçar e relaxar os laços por igual | idem |
+| 28 | **Testar a superfície pelo reflexo:** matcap duro ou listras (zebra) mostram afundado, costura e polo mal posto que a luz da cena esconde; o reflexo tem que seguir a curvatura, reto onde a peça é reta | lacuna: `validate.py` não tem vista de matcap/zebra |
+| 29 | **Erosão geométrica procedural:** quina gasta = arestas acima de um ângulo → tubos com raio variado por ruído (reamostrar a curva para ter resolução) → SDF/remalha → distorção fina → subtração booleana em modo estanque. Erosão de face = pontos espalhados, apagados por ruído com viés → SDF com raio aleatório (profundidade variada) → distorção → subtração. Depois apagar ilhas soltas pela área total da ilha. Funciona em qualquer malha e se refaz ao mudar o modelo | lacuna: o shader tem `edge_wear`/`spall` só em cor e normal; nada tira volume da pedra (seria uma etapa Blender headless, nível 4) |
+| 30 | **Baixo-relevo por separação de frequência:** volume global (baixa frequência, de profundidade estimada: evita o relevo achatado), estrutura principal (altura) e linhas entalhadas (curvatura, alta frequência), com pesos altura > volume > linhas; entrada ≥ 2K (abaixo disso a curvatura vira serrilhado); queda suave na borda da figura (sem dente de serra); fundo limpo e escuro isola a silhueta | parcial: `project_relief.py` usa uma banda de brilho só; `canny_lines.py` já acha as linhas; falta a banda de volume (um estimador de profundidade local e gratuito resolveria) |
+| 31 | **Pedra polida engana a leitura de forma:** reflexo e brilho de foto escondem a forma e inventam formas falsas; leia a forma em várias fotos e luzes, não pelo sombreado de uma só | alerta para `project_relief.py` (brilho vira altura: um reflexo vira calombo) |
+| 32 | **Câmera da peça = câmera de cada foto:** referências tiradas de ângulos e focais diferentes; gire o modelo para o ângulo de cada foto e compare lado a lado, com a silhueta em preto sempre à vista. Parte quebrada é reconstruída com os traços típicos do estilo (nariz egípcio), não copiada | vistas 4K por ângulo + IoU de silhueta; reconstruir × copiar o dano é decisão do plano |
+| 33 | **Decimar em vez de retopologia:** decimar preserva a silhueta, é instantâneo e deforma bem o bastante até para animação; vigiar o total de polígonos e manter densidade com grupo de vértices onde dobra (dedos, rosto) | `max_tris` no `blender_figure`/`blender_sculpt`/`blender_fit_mesh`; lacuna: densidade por grupo de vértices |
+
 ## Receitas de arquitetura (castelo)
 
 - **Telhados:** torre **quadrada** → pirâmide de 4 águas; torre redonda → cone. Nunca cone redondo sobre torre

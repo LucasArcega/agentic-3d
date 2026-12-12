@@ -98,7 +98,7 @@ mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos 
 | Assunto | Onde |
 |---|---|
 | Visão geral, arquivos e ferramentas | `docs/pipeline.md` |
-| Modelagem no Sculta: linguagem, armadilhas, receitas de arquitetura | `docs/sculta.md` |
+| Modelagem no Sculta: linguagem, armadilhas, princípios de modelagem a partir de vistas, receitas de arquitetura | `docs/sculta.md` |
 | Biblioteca de materiais e shaders | `docs/materiais.md` |
 | Presets de ambiente, céu, sol, névoa, GI, câmera | `docs/ambiente-e-luz.md` |
 | Cenário externo: relevo, floresta, vegetação, detalhes de vida, cinemática | `docs/cenario-externo.md` |

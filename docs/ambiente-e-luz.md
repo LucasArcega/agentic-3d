@@ -59,6 +59,20 @@ Clima novo = copiar um `outdoor_*.tscn` + `env_*.tres` e ajustar. O ambiente pad
   O cache fica fora da exportação web (`exclude_filter`) e não é carregado no Compatibility.
 - Lightmaps (LightmapGI) só calculam pelo editor (não há `bake()` por script): não usar.
 
+## Princípios de luz externa (vídeo "Desert Lighting Breakdown", dez/2026)
+
+- **Luz cedo, junto com a forma:** um sol provisório já no blockout mostra onde a sombra esconde (não precisa de
+  detalhe) e onde a luz rasante revela (precisa). Complementa a ordem forma → entalhe → material → luz do
+  `staged-match`: a luz *final* é a última etapa, mas a luz de leitura entra no começo.
+- **Sol de frente (atrás da câmera) mata a cena:** sem sombra não há leitura nem mistério. Sol baixo, lateral ou
+  voltado para a câmera; a sombra esconde e organiza. Duna e relevo dão sombras longas: use.
+- **No sol só a rotação importa** (sem queda com a distância); sol mais baixo = mais quente. Zonas de luz de
+  Ansel Adams: separar realce, meio-tom e sombra.
+- **Sombreador fora de quadro:** um bloco invisível à câmera que só projeta sombra quebra áreas grandes e sugere um
+  prédio ou muro fora de cena. Entra no preset ou na cena como objeto de sombra, não como luz nova (restrição 2).
+- **Preencher sombra pelo ambiente (cor do céu/mundo), não por luz extra;** perspectiva aérea tira contraste com a
+  distância (névoa por material/ambiente).
+
 ## Câmera
 
 - `shared/camera_outdoor.tres`: exposição automática com faixa estreita (escala 0,11, sensibilidade 100–300; mais larga
