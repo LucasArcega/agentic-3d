@@ -3,12 +3,14 @@ height maps projected from the model-sheet views.
 
   blender -b --python tools/blender_project_relief.py -- <piece>.project.json <work dir with <view>.npz>
 
-Per part: import the .glb (Blender axes = Sculta axes), weld split vertices, refine every edge longer than `cell`,
+Per part: import the .glb (Blender axes = Sculta axes), weld split vertices, refine every edge longer than `cell`
+(spec "fine": [[lo, hi, cell], ...] boxes refined further, for carved patterns),
 then for each vertex and each view: weight = how much the surface faces that camera, zero when another part is in
 the way (ray cast against all parts and the context meshes); the height is sampled where the vertex lands on that
 view's image (spec "color": true also blends the views' colour into a vertex colour attribute, COLOR_0 of the .glb,
 for fine detail geometry cannot carry) (near-orthographic camera with the sheet's pitch, model turned by the view's `turn`). The blended height
-times `depth` moves the vertex along its normal. Edges sharper than `sharp_angle` stay sharp. Decimated to `max_tris`.
+times `depth` moves the vertex along its normal (spec "despike" (m): a vertex whose move differs from its neighbours'
+mean by more than this takes the mean, so bad normals on thin rims do not turn grooves into spikes). Edges sharper than `sharp_angle` stay sharp. Decimated to `max_tris`.
 Prints one RELIEF line per part and view (vertices seen, share landing inside the reference figure) and "RELIEF done".
 """
 import json
@@ -58,18 +60,37 @@ def import_glb(path):
     return obj
 
 
-def refine(obj, cell, face_cap):
-    """Weld split vertices and cut every edge longer than cell (a few passes), keeping triangles."""
+def refine(obj, cell, face_cap, fine=()):
+    """Weld split vertices and cut every edge longer than cell (a few passes), keeping triangles. fine: [[lo, hi,
+    cell], ...] boxes with a smaller cell (carved patterns need a few vertices across each groove). A triangle with a
+    long edge has all three edges cut (four fat triangles, not slivers that fold once displaced)."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.triangulate(bm, faces=bm.faces)
-    for _ in range(7):
-        long_edges = [e for e in bm.edges if e.calc_length() > cell]
-        if not long_edges or len(bm.faces) > face_cap:
+    fine = [(Vector(lo), Vector(hi), c) for lo, hi, c in fine]
+
+    def limit(p):
+        c = cell
+        for lo, hi, fc in fine:
+            if lo.x <= p.x <= hi.x and lo.y <= p.y <= hi.y and lo.z <= p.z <= hi.z:
+                c = min(c, fc)
+        return c
+
+    for _ in range(9):
+        cut = set()
+        for f in bm.faces:
+            lim = limit(f.calc_center_median())
+            if max(e.calc_length() for e in f.edges) > lim:
+                cut.update(f.edges)
+        if not cut or len(bm.faces) > face_cap:
             break
-        bmesh.ops.subdivide_edges(bm, edges=long_edges, cuts=1)
+        bmesh.ops.subdivide_edges(bm, edges=list(cut), cuts=1)
         bmesh.ops.triangulate(bm, faces=bm.faces)
+    # T-junctions at the rim of a refined patch still leave a few slivers: flip edges toward fat triangles, only
+    # across nearly flat edges so the model's creases stay where they are
+    flat = [e for e in bm.edges if e.is_manifold and e.calc_face_angle(1.0) < math.radians(10)]
+    bmesh.ops.beautify_fill(bm, faces=bm.faces, edges=flat)
     bm.normal_update()
     bm.to_mesh(obj.data)
     bm.free()
@@ -139,6 +160,141 @@ def delight(rgb, mask, radius_px, amount):
     return rgb * np.clip(gain, 0.4, 2.5)[:, :, None]
 
 
+def in_boxes(co, boxes):
+    m = np.zeros(len(co), bool)
+    for lo, hi in boxes:
+        m |= np.all((co >= np.array(lo)) & (co <= np.array(hi)), axis=1)
+    return m
+
+
+def despike(me, disp, limit, tag, passes=3):
+    """Replace a vertex's displacement by its neighbours' mean where they differ by more than limit (m): a vertex
+    with a bad normal (thin rim, crease, flipped face) otherwise turns a carved groove into a spike."""
+    ed = np.empty(len(me.edges) * 2, int)
+    me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    n, fixed = len(disp), 0
+    for _ in range(passes):
+        acc, cnt = np.zeros((n, 3)), np.zeros(n)
+        for a_, b_ in ((0, 1), (1, 0)):
+            np.add.at(acc, ed[:, b_], disp[ed[:, a_]])
+            np.add.at(cnt, ed[:, b_], 1)
+        mean = acc / np.maximum(cnt, 1)[:, None]
+        bad = (cnt > 0) & (np.linalg.norm(disp - mean, axis=1) > limit)
+        if not bad.any():
+            break
+        disp[bad] = mean[bad]
+        fixed += int(bad.sum())
+    # faces the displacement turned over (normal against the original): their vertices take the neighbours' mean
+    co = np.empty(n * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    tri = np.empty(len(me.polygons) * 3, int)
+    if all(len(p_.vertices) == 3 for p_ in me.polygons):
+        me.polygons.foreach_get("vertices", tri)
+        tri = tri.reshape(-1, 3)
+        for _ in range(passes):
+            def fn(x):
+                return np.cross(x[tri[:, 1]] - x[tri[:, 0]], x[tri[:, 2]] - x[tri[:, 0]])
+            flip = np.einsum("ij,ij->i", fn(co), fn(co + disp)) < 0
+            if not flip.any():
+                break
+            vs = np.unique(tri[flip])
+            acc, cnt = np.zeros((n, 3)), np.zeros(n)
+            for a_, b_ in ((0, 1), (1, 0)):
+                np.add.at(acc, ed[:, b_], disp[ed[:, a_]])
+                np.add.at(cnt, ed[:, b_], 1)
+            disp[vs] = acc[vs] / np.maximum(cnt[vs], 1)[:, None]
+            fixed += len(vs)
+    print(f"RELIEF {tag}: despike fixed {fixed} vertex displacements (limit {limit} m)")
+    return disp
+
+
+def pattern(pat, co, d, tag):
+    """Directed carving: clean grooves in families of parallel lines, laid out on the surface unrolled round a
+    vertical axis (u = radius * angle from the front, v = z), instead of the photo heights inside the boxes.
+    pat: boxes [[lo, hi], ...] where it applies, exclude (boxes left alone), zero_photo (default true: drop the
+    projected photo relief there, it reads as noise next to clean grooves), axis [cx, cy], radius (m, unroll scale),
+    fade (m: the effect ramps in from the box faces), families [{angle (deg from horizontal, for u > 0),
+    mirror (default true: u < 0 uses -angle, chevrons symmetric about the front), spacing (m, between lines, measured
+    perpendicular to them), offset (m), width (gaussian half width, m), depth (m, carved in), z [z0, z1], u [u0, u1]
+    (limits on |u| when mirrored); type "rays": a fan from center [u, v] instead, spacing in degrees, a [a0, a1]
+    the angle range (0 = straight down, + outward), r [r0, r1] the distance range from the centre;
+    type "curves": feathers u = (k + 1/2) * spacing * g(v), g a [[v, g], ...] table (1 = spacing at the top row,
+    < 1 = the lines converge toward the front); type "hem": one chevron groove v = apex - slope * |u|, "step" (m) sets
+    the part under it in like an overlapped flap; any family takes clip {apex, slope, side above|below} to stay on one
+    side of such a hem}]."""
+    inside = in_boxes(co, pat["boxes"]) & ~in_boxes(co, pat.get("exclude", []))
+    if not inside.any():
+        print(f"RELIEF {tag} pattern {pat.get('name', '?')}: no vertices")
+        return d
+    fade = pat.get("fade", 0.0)
+    w_in = np.ones(len(co))
+    if fade > 0:  # distance to the nearest face of the containing box, clipped
+        w_in[:] = 0.0
+        for lo, hi in pat["boxes"]:
+            lo, hi = np.array(lo), np.array(hi)
+            dist = np.min(np.minimum(co - lo, hi - co), axis=1)
+            w_in = np.maximum(w_in, np.clip(dist / fade, 0, 1))
+    w_in *= inside
+    if fade > 0:  # also fade out toward the exclude boxes, so a hem step does not tear at their edge
+        for lo, hi in pat.get("exclude", []):
+            out = np.max(np.maximum(np.array(lo) - co, co - np.array(hi)), axis=1)  # > 0 outside the box
+            w_in *= np.clip(out / fade, 0, 1)
+    cx, cy = pat.get("axis", [0.0, 0.0])
+    u = pat.get("radius", 1.0) * np.arctan2(co[:, 0] - cx, -(co[:, 1] - cy))
+    v = co[:, 2]
+    if pat.get("zero_photo", True):
+        d = d * (1 - w_in)
+    carve = np.zeros(len(co))
+    step = np.zeros(len(co))  # hem steps: the lower flap sits in, adds to the grooves
+    for f in pat["families"]:
+        mirror = f.get("mirror", True)
+        a = np.radians(f.get("angle", 0.0))
+        uu = np.abs(u) if mirror else u
+        if f.get("type") == "rays":  # fan of lines from a centre [u, v]: spacing in degrees, "a" = angle range
+            du, dv = uu - f["center"][0], v - f["center"][1]
+            ang = np.degrees(np.arctan2(du, -dv))  # 0 = straight down from the centre, + outward
+            sp = f["spacing"]
+            dist = np.radians(np.abs((ang - f.get("offset", 0.0) + sp / 2) % sp - sp / 2)) * np.hypot(du, dv)
+            a0, a1 = f.get("a", [-180, 180])
+            dist[(ang < a0) | (ang > a1)] = 1e9
+            r0, r1 = f.get("r", [0.0, 1e9])  # distance range from the centre (rays merge near it)
+            rr = np.hypot(du, dv)
+            dist[(rr < r0) | (rr > r1)] = 1e9
+        elif f.get("type") == "curves":  # feathers: lines u = (k + 1/2) * spacing * g(v), g from a [v, g] table
+            gv_tab = np.array(sorted(f["g"]), float)
+            gv = np.maximum(np.interp(v, gv_tab[:, 0], gv_tab[:, 1]), 0.05)
+            dg = np.gradient(gv_tab[:, 1], gv_tab[:, 0]) if len(gv_tab) > 1 else np.zeros(1)
+            dgv = np.interp(v, gv_tab[:, 0], dg)
+            sp = f["spacing"]
+            q = uu / gv  # coordinate straightened back to the top row of lines
+            dist = np.abs((q - f.get("offset", 0.0)) % sp - sp / 2) * gv / np.sqrt(1 + (q * dgv) ** 2)
+        elif f.get("type") == "hem":  # one chevron groove v = apex - slope * |u|, with the part below stepped in
+            sl = f.get("slope", 1.0)
+            below = (f["apex"] - sl * uu) - v  # > 0 under the hem
+            dist = np.abs(below) / np.sqrt(1 + sl * sl)
+            if f.get("step"):
+                step -= f["step"] * 0.5 * (1 + np.tanh(below / max(f.get("width", 0.03), 1e-3)))
+        else:
+            s = -uu * np.sin(a) + v * np.cos(a)  # coordinate across the lines
+            sp = f["spacing"]
+            dist = np.abs((s - f.get("offset", 0.0) + sp / 2) % sp - sp / 2)
+        g = np.exp(-(dist / f.get("width", 0.03)) ** 2)
+        lim = np.ones(len(co), bool)
+        if "z" in f:
+            lim &= (v >= f["z"][0]) & (v <= f["z"][1])
+        if "u" in f:
+            lim &= (uu >= f["u"][0]) & (uu <= f["u"][1])
+        if "clip" in f:  # keep the family on one side of a chevron hem: {"apex", "slope", "side": above|below}
+            c = f["clip"]
+            hem = c["apex"] - c.get("slope", 1.0) * uu
+            lim &= (v >= hem) if c.get("side", "above") == "above" else (v < hem)
+        carve = np.minimum(carve, -f["depth"] * g * lim)  # crossing grooves do not add up
+    d = d + (carve + step) * w_in
+    print(f"RELIEF {tag} pattern {pat.get('name', '?')}: {int((w_in > 0).sum())} vertices, "
+          f"{len(pat['families'])} families")
+    return d
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     spec = json.load(open(argv[0], encoding="utf-8"))
@@ -152,7 +308,7 @@ def main():
 
     parts = [(p, import_glb(p["in"])) for p in spec["parts"]]
     for _p, obj in parts:
-        refine(obj, cell, 3 * max_tris)
+        refine(obj, cell, 3 * max_tris, spec.get("fine", []))
     context = [import_glb(c) for c in spec.get("context", [])]
     # one occluder tree over everything (parts refined, before displacement)
     verts, polys = [], []
@@ -211,7 +367,13 @@ def main():
         if spec.get("z_range"):
             z0, z1 = spec["z_range"]
             d *= (co[:, 2] >= z0) & (co[:, 2] <= z1)
-        me.vertices.foreach_set("co", (co + no * d[:, None]).ravel())
+        for pat in spec.get("patterns", []):
+            if pat.get("part", "") in os.path.basename(p["out"]):
+                d = pattern(pat, co, d, os.path.basename(p["out"]))
+        disp = no * d[:, None]
+        if spec.get("despike", 0) > 0:
+            disp = despike(me, disp, spec["despike"], os.path.basename(p["out"]))
+        me.vertices.foreach_set("co", (co + disp).ravel())
         me.update()
         if paint:
             got = cacc_w > 1e-4

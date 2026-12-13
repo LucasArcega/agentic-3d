@@ -59,6 +59,8 @@ Referências das três figuras e estátua isolada do Hórus:
 ```
 for f in horus osiris isis; do python tools/views_to_refs.py projetos/divine_triad/modelos/${f}_statue.views.json; done
 "$B" -b --python tools/blender_figure.py -- projetos/divine_triad/modelos/horus_statue_body.body.json
+# brush strokes on the body (Blender 5.3 WITH a window, opens and closes by itself; skips a glb that already has them)
+"C:/Users/lucas/Apps/blender-5.3.1-windows-x64/blender.exe" --factory-startup --python tools/blender_brush.py -- projetos/divine_triad/modelos/horus_statue_body.brush.json
 "$B" -b --python tools/blender_sculpt.py -- projetos/divine_triad/modelos/horus_statue_head.sculpt.json
 cd projetos/divine_triad/modelos
 python horus_statue_gen.py; python horus_statue_pedestal_gen.py
@@ -75,7 +77,13 @@ python tools/project_relief.py projetos/divine_triad/modelos/horus_statue.projec
 Arrastar gira, rodinha aproxima. Prints: `-- --cam=yaw,pitch,dist,fx,fy,fz --fov=35.09` (ver `validate.json`).
 
 ## Estado
+- Hórus isolado, closes a 160 px/m (2026-12-13, `fix_r6`): entalhe em malha fina só nas caixas (`fine`), coroa,
+  colar e avental sem relevo de foto, bico mais estreito; relevo com 1,2 M tris (FPS ainda não medido).
 
+- **Hórus isolado, entalhe (2026-12-13, `fix_r3`):** corpo MPFB e cabeça fora do relevo projetado (só a peça
+  `horus_statue.glb` recebe foto + `patterns`); abdômen por `reliefs` (sulcos + gomos positivos); cabeça com bico em
+  gancho e olhos visíveis; saiote com penas `curves` e barra `hem` em Λ. IoU 0,90/0,84/0,89/0,85. Nota
+  `sessoes/2026-12-12-horus-plano-4k.md`.
 Em 2026-12-11, modo `match` (igual à referência, aceite por número; nota `sessoes/2026-12-11-modo-match.md`):
 - **Silhueta (IoU):** Hórus 0,80, Osíris 0,83, Ísis 0,81 (meta ≥ 0,8).
 - **Cor (ΔE):** céu 6,6, pedra 1,6, pedestal 3,4, areia 8,1, pavimento 9,9, rochas 11,2 (meta ≤ 10).
@@ -104,6 +112,18 @@ Em 2026-12-11, modo `match` (igual à referência, aceite por número; nota `ses
   pela skill `item-match`. Métricas e metas: IoU ≥ 0,85 (figuras), "best move" ≤ 3 px, F1 de linhas ≥ 0,5, cobertura
   ≥ 0,6, ΔE ≤ 10; o SSIM do quadro deixou de ser meta (só relatório). Nota `sessoes/2026-12-11-fluxo-por-etapas.md`.
 - Estado "photo" anterior (7/10 no portão de revisores) congelado em `shared/presets/divine_triad_photo/`.
+
+- **Hórus isolado contra as vistas 4K, só offline (2026-12-11, `v4k_r4`):** IoU 0,88/0,86/0,88/0,84 (era
+  0,83/0,72/0,84/0,73): pilar dorsal novo, pedestal no tamanho medido, braço erguido na posição medida, nuca da peruca.
+  Caixas por vista (`items_by_shot`) no `horus_statue.match.json`. Nota `sessoes/2026-12-11-horus-vistas-4k-offline.md`.
+  `v4k_r10`: 0,88/0,87/0,88/0,83. Peruca em sino atrás da orelha, orelhas, bico na altura medida e barba postiça
+  (cabeça 0,92/0,87/0,93/0,85); ombros e pescoço mais altos no `.body.json` (ombro 11,45); braço erguido limitado pela
+  dobra do cotovelo do MPFB (0,61/0,55/0,67/0,44).
+  `v4k_r11`: 0,89/0,87/0,89/0,83. Antebraço erguido corrigido a pincel (Grab mascarado na vista frontal,
+  `horus_statue_body.brush.json` → `tools/blender_brush.py`, Blender 5.3 com janela): braço 0,68/0,55/0,76/0,44.
+  `v4k_r14`: 0,89/0,87/0,88/0,84. Corpo refeito no gerador: proporção do MPFB ajustada aos alvos (`fit`) e juntas
+  que preservam volume (`deform`); tronco 0,94/0,90/0,92/0,87. Traços de pincel aposentados (eram do corpo antigo).
+  `v4k_r15`: mesmos números; corpo atlético (músculo 1,0, peso 0,4, alvos de músculo no peito, abdômen e pernas).
 
 ## Estado das referências (2026-12-11)
 

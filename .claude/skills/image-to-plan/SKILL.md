@@ -99,7 +99,7 @@ python tools/plan_check.py <json> --write --model-plans
   levado até o fim (`.claude/rules/staged-match.md`, regra 2). Liste também os **painéis de relevo** (superfícies com
   glifos, frisos, relevos): cada um com os 4 cantos em px da referência, para `tools/relief_panel.py`.
 - Próximo passo: skill `plan-to-model` (orquestra a modelagem inteira a partir do plano).
-- Gera `modelos/<model>.plano.md` por modelo (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
+- Gera `modelos/<model>.plano.md` por modelo (`<model>.model.plano.md` quando o modelo tem o nome da peça, para não sobrescrever o plano geral) (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
   especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez (Sonnet; `model: "opus"` para modelo
   orgânico: estátua, rosto, mãos, animal).
 - Copie o shot `reference` que o `plan_check` imprime para o `validate.json` do projeto quando a cena existir:

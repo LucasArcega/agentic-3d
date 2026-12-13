@@ -34,35 +34,100 @@
    125
   ],
   "head_wig": [
-   85,
+   78,
    117,
-   215,
+   222,
    228
   ],
   "torso": [
    70,
-   205,
+   200,
    230,
-   295
+   280
   ],
   "kilt": [
-   90,
-   290,
-   210,
+   86,
+   278,
+   214,
    450
   ],
   "legs": [
-   90,
-   425,
-   210,
-   575
+   86,
+   421,
+   214,
+   560
   ],
   "pedestal": [
-   40,
-   572,
-   260,
+   44,
+   556,
+   256,
    650
   ]
  },
- "lines": "inner"
+ "lines": "inner",
+ "items_by_shot": {
+  "front": {
+   "arm_l": [
+    224,
+    130,
+    290,
+    278
+   ],
+   "arm_r": [
+    58,
+    238,
+    102,
+    417
+   ]
+  },
+  "back": {
+   "arm_l": [
+    10,
+    130,
+    76,
+    278
+   ],
+   "arm_r": [
+    198,
+    238,
+    242,
+    417
+   ],
+   "pillar": [
+    118,
+    365,
+    182,
+    561
+   ]
+  },
+  "left": {
+   "arm_l": [
+    180,
+    141,
+    238,
+    274
+   ],
+   "pillar": [
+    72,
+    225,
+    132,
+    561
+   ]
+  },
+  "right": {
+   "arm_l": [
+    34,
+    130,
+    126,
+    274
+   ],
+   "pillar": [
+    168,
+    225,
+    228,
+    561
+   ]
+  }
+ },
+ "_doc": "Boxes in reference pixels (40 px/m, x = 150 + 40*x_m, y = 645.5 - 40*z_m). items: same box in every view; items_by_shot: boxes that move between views (raised left arm, hanging right arm, back pillar). Checked against the 4K views on 2026-12-11 (sessoes/2026-12-11-horus-vistas-4k-offline.md)."
 }

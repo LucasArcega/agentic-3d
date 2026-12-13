@@ -4,28 +4,32 @@
  "macros": {
   "gender": 1.0,
   "age": 0.5,
-  "muscle": 0.8,
-  "weight": 0.6,
+  "muscle": 1.0,
+  "weight": 0.4,
   "proportions": 1.0,
   "height": 0.5
  },
  "targets": {
-  "arms/l-upperarm-muscle-incr": 0.6,
+  "arms/l-upperarm-muscle-incr": 0.9,
   "arms/l-upperarm-shoulder-muscle-incr": 0.5,
-  "arms/l-lowerarm-muscle-incr": 0.5,
-  "arms/l-upperarm-scale-horiz-incr": 0.3,
-  "arms/l-lowerarm-scale-horiz-incr": 0.5,
-  "arms/l-lowerarm-scale-depth-incr": 0.3,
+  "arms/l-lowerarm-muscle-incr": 1.0,
+  "arms/l-upperarm-scale-horiz-incr": 0.6,
+  "arms/l-lowerarm-scale-horiz-incr": 1.0,
+  "arms/l-lowerarm-scale-depth-incr": 1.0,
   "arms/r-upperarm-muscle-incr": 0.42,
   "arms/r-upperarm-shoulder-muscle-incr": 0.35,
   "arms/r-lowerarm-muscle-incr": 0.6,
   "arms/r-upperarm-scale-horiz-incr": 0.3,
-  "arms/r-lowerarm-scale-horiz-incr": 0.9,
+  "arms/r-lowerarm-scale-horiz-incr": 1.0,
   "arms/r-lowerarm-scale-depth-incr": 0.6,
-  "torso/torso-muscle-pectoral-incr": 0.4,
-  "torso/torso-muscle-dorsi-incr": 0.5,
+  "torso/torso-muscle-pectoral-incr": 0.8,
+  "torso/torso-muscle-dorsi-incr": 0.7,
   "torso/torso-scale-horiz-incr": 0.25,
-  "stomach/stomach-tone-incr": 0.6,
+  "stomach/stomach-tone-incr": 1.0,
+  "legs/l-upperleg-muscle-incr": 0.5,
+  "legs/r-upperleg-muscle-incr": 0.5,
+  "legs/l-lowerleg-muscle-incr": 0.5,
+  "legs/r-lowerleg-muscle-incr": 0.5,
   "neck/neck-scale-horiz-incr": 0.4,
   "neck/neck-scale-depth-incr": 0.3,
   "torso/torso-scale-depth-incr": 0.8
@@ -36,11 +40,48 @@
   0.35,
   7.75
  ],
+ "fit": {
+  "symmetric": true,
+  "max_weight": 1.0
+ },
+ "deform": {
+  "preserve_volume": true,
+  "smooth": {
+   "joints": [
+    [
+     "clavicle_l",
+     "upperarm_l"
+    ],
+    [
+     "upperarm_l",
+     "lowerarm_l"
+    ],
+    [
+     "lowerarm_l",
+     "hand_l"
+    ],
+    [
+     "clavicle_r",
+     "upperarm_r"
+    ],
+    [
+     "upperarm_r",
+     "lowerarm_r"
+    ],
+    [
+     "lowerarm_r",
+     "hand_r"
+    ]
+   ],
+   "factor": 0.8,
+   "iterations": 10
+  }
+ },
  "joints": {
   "shoulder_r": [
    -1.38,
    0.30000000000000004,
-   11.0
+   11.45
   ],
   "elbow_r": [
    -1.75,
@@ -55,22 +96,22 @@
   "shoulder_l": [
    1.38,
    0.30000000000000004,
-   11.0
+   11.45
   ],
   "elbow_l": [
-   2.0,
-   0.15,
-   9.45
+   1.9,
+   -0.9,
+   9.95
   ],
   "wrist_l": [
-   2.8,
-   -0.4,
-   11.2
+   2.55,
+   -1.6,
+   11.5
   ],
   "neck": [
    0.0,
    0.30000000000000004,
-   11.35
+   11.7
   ],
   "head": [
    0.0,
@@ -105,9 +146,9 @@
    0
   ],
   "hand_l": [
-   -15,
-   0,
-   0
+   20.0,
+   150.0,
+   10.0
   ],
   "index_01_r": [
    55,
@@ -185,7 +226,8 @@
   "upperarm_r": 1.08,
   "foot_l": 1.3,
   "foot_r": 1.3,
-  "hand_r": 1.15
+  "hand_r": 1.15,
+  "hand_l": 1.2
  },
  "drop_bones": [
   "head"
@@ -209,14 +251,14 @@
    "t0": 0.34,
    "t1": 0.44,
    "pad": 0.035,
-   "rmax": 0.55
+   "rmax": 0.8
   },
   {
    "bone": "upperarm_r",
    "t0": 0.34,
    "t1": 0.44,
    "pad": 0.035,
-   "rmax": 0.55
+   "rmax": 0.8
   },
   {
    "bone": "lowerarm_l",
@@ -224,7 +266,7 @@
    "t1": 0.96,
    "rings": 2,
    "pad": 0.03,
-   "rmax": 0.45
+   "rmax": 0.8
   },
   {
    "bone": "lowerarm_r",
@@ -232,7 +274,7 @@
    "t1": 0.96,
    "rings": 2,
    "pad": 0.03,
-   "rmax": 0.45
+   "rmax": 0.8
   }
  ],
  "sections": {
@@ -267,5 +309,425 @@
   ],
   "band": 0.1
  },
- "material": "sandstone_fine"
+ "material": "sandstone_fine",
+ "thicken": [
+  {
+   "_why": "front: forearm 0.45-0.85 m wide vs reference 0.72-1.1; profile: bracelet 0.35 m deep vs 0.85",
+   "bone": "lowerarm_r",
+   "scale": [
+    1.5,
+    2.1,
+    1.0
+   ],
+   "t": [
+    -0.05,
+    0.12,
+    0.9,
+    1.05
+   ],
+   "w": [
+    0.4,
+    1,
+    1,
+    0.4
+   ],
+   "rmax": 0.9
+  },
+  {
+   "bone": "upperarm_r",
+   "scale": [
+    1.0,
+    1.25,
+    1.0
+   ],
+   "t": [
+    0.1,
+    0.4,
+    1.0,
+    1.1
+   ],
+   "w": [
+    0,
+    1,
+    0.6,
+    0.3
+   ],
+   "rmax": 0.9
+  },
+  {
+   "_why": "front: raised forearm 0.5 m wide vs reference 0.8",
+   "bone": "lowerarm_l",
+   "scale": [
+    1.2,
+    1.6,
+    1.2
+   ],
+   "t": [
+    -0.05,
+    0.12,
+    0.9,
+    1.05
+   ],
+   "w": [
+    0.4,
+    1,
+    1,
+    0.4
+   ],
+   "rmax": 0.9
+  },
+  {
+   "bone": "upperarm_l",
+   "scale": [
+    1.35,
+    1.3,
+    1.35
+   ],
+   "t": [
+    0.1,
+    0.4,
+    1.0,
+    1.1
+   ],
+   "w": [
+    0,
+    1,
+    0.6,
+    0.3
+   ],
+   "rmax": 0.9
+  }
+ ],
+ "reliefs": [
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "_why": "carving, front sheet at 160 px/m: navel 9.39, tendinous rows 9.65/9.90/10.15, lateral abs edge x +-0.45, pectoral lower edge 10.55 (x 0.3) to 10.8 (x 0.9); spine_03 t: world z ~ 9.15 + 1.32 t (measured on the render); the axis sits 1.3 m behind the belly, so deg -> x is measured (x ~ 0.025 m/deg: 6 deg = 0.2, 17 = 0.45, 25 = 0.62, 38 = 0.9), not r*sin",
+   "path": [
+    [
+     0.19,
+     0
+    ],
+    [
+     0.84,
+     0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.37,
+     -20.0
+    ],
+    [
+     0.37,
+     20.0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.56,
+     -20.0
+    ],
+    [
+     0.56,
+     20.0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.75,
+     -20.0
+    ],
+    [
+     0.75,
+     20.0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.22,
+     18
+    ],
+    [
+     0.82,
+     20.0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.22,
+     -18
+    ],
+    [
+     0.82,
+     -20.0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     1.05,
+     3
+    ],
+    [
+     1.07,
+     12
+    ],
+    [
+     1.12,
+     24
+    ],
+    [
+     1.22,
+     36
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.08,
+   "w": 0.08,
+   "rmax": 1.6,
+   "path": [
+    [
+     1.05,
+     -3
+    ],
+    [
+     1.07,
+     -12
+    ],
+    [
+     1.12,
+     -24
+    ],
+    [
+     1.22,
+     -36
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "h": -0.12,
+   "w": 0.07,
+   "rmax": 1.6,
+   "path": [
+    [
+     0.16,
+     0
+    ],
+    [
+     0.21,
+     0
+    ]
+   ]
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.28,
+     2
+    ],
+    [
+     0.28,
+     17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.28,
+     -2
+    ],
+    [
+     0.28,
+     -17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.47,
+     2
+    ],
+    [
+     0.47,
+     17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.47,
+     -2
+    ],
+    [
+     0.47,
+     -17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.65,
+     2
+    ],
+    [
+     0.65,
+     17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.65,
+     -2
+    ],
+    [
+     0.65,
+     -17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.87,
+     2
+    ],
+    [
+     0.87,
+     17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     0.87,
+     -2
+    ],
+    [
+     0.87,
+     -17
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.13,
+   "rmax": 1.6
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     1.27,
+     8
+    ],
+    [
+     1.3,
+     20
+    ],
+    [
+     1.36,
+     32
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.17,
+   "rmax": 1.6,
+   "_why": "pectoral mass above the lower edge (reviewer: flat chest plate)"
+  },
+  {
+   "bone": "spine_03",
+   "path": [
+    [
+     1.27,
+     -8
+    ],
+    [
+     1.3,
+     -20
+    ],
+    [
+     1.36,
+     -32
+    ]
+   ],
+   "h": 0.07,
+   "w": 0.17,
+   "rmax": 1.6
+  }
+ ]
 }

@@ -96,8 +96,17 @@ mapas) e cada troca rendeu ferramenta, não modelo.
   geometria (trocar de gerador), não mais uma rodada de cor.
   **IoU de silhueta alto não autoriza projetar cor:** membro que se sobrepõe ao tronco numa vista não aparece na
   silhueta (Hórus 4K: IoU 0,92 no perfil com o braço ~1 m à frente do da imagem → braço duplicado, "gêmeo siamês").
-  Antes de pintar, conferir em clay no blend 50% de cada vista que braços, mãos e cabeça coincidem; onde não
-  coincide, não projetar. Membro ou feição duplicada em 3/4 = registro errado, não defeito de textura.
+  Antes de pintar, conferir em clay, vista por vista, que braços, mãos e cabeça coincidem, no
+  `<shot>_desktop_dual.png` (ciano = só referência, vermelho = só render; o blend 50% não se lê em clay claro sobre
+  fundo claro); onde não coincide, não projetar. Membro ou feição duplicada em 3/4 = registro errado, não defeito de
+  textura.
+- **Referência nova = caixas conferidas desenhadas sobre todas as vistas.** Peça fora de todas as caixas não entra
+  na tabela Items (Hórus 4K: o braço erguido, pior item com 0,22–0,37, estava invisível). Peça que muda de lugar entre
+  as vistas de uma prancha giratória (braço erguido, pilar dorsal) vai em `items_by_shot`. Antes de modelar, meça a
+  referência por faixa de altura (extremos da máscara a cada 0,1–0,5 m nas vistas em alta): cada junta e cada massa
+  sai em metros, e uma massa ausente (pilar dorsal) aparece como faixa inteira fora (+0,09 de IoU no perfil numa
+  rodada). Vistas que discordam entre si (perfis ±0,2 m em sentidos opostos) limitam o IoU daquelas vistas: use a
+  média e registre o teto.
 - **Ler a forma nas vistas antes de modelar.** Antes de mexer no gerador, descreva a peça a partir dos
   `<item>_pair.png` de todas as vistas (quantas massas, para onde inclina, o que fica na frente de quê) e só então
   escreva geometria. A coroa do Hórus foi refeita a partir da leitura da vista frontal (bulbo + lâmina fina) e não
@@ -106,8 +115,15 @@ mapas) e cada troca rendeu ferramenta, não modelo.
 ## 5. Platô
 Duas rodadas seguidas sem subir a métrica **da etapa** no item = trocar de alavanca, não tentar a terceira variação
 do mesmo parâmetro. Terceira rodada sem ganho = parar e perguntar. Antes de contar uma rodada como "sem ganho", confira
-se o instrumento enxerga a mudança (regra 4, limite do F1 em clay). Alavancas por etapa:
-- forma primária: caixas do plano e juntas (`*.body.json`), não escala global na cena;
+se o instrumento enxerga a mudança (regra 4, limite do F1 em clay) e **de quem é o vão**: peça corrigida para a forma
+da referência pode baixar o item porque escondia o erro da vizinha (peruca reta do Hórus fazia papel de ombro alto:
+head_wig 0,89 → 0,86 de frente, vão nos ombros em z 11,5–11,9). Compare as corridas da máscara por faixa de altura
+(referência × antes × depois); a grade métrica sobre a vista serve para ler o que é cada massa, não para medir
+contorno (~0,1 m de erro a olho). Alavancas por etapa:
+- forma primária: caixas do plano e juntas (`*.body.json`), não escala global na cena; onde a junta não move a pele
+  (cotovelo dobrado, deltoide), traço de pincel gravado (`<peca>.brush.json` → `tools/blender_brush.py`, Blender 5.3
+  com janela): Grab mascarado ao membro na vista ortográfica, delta medido nas corridas da máscara (Hórus: braço
+  0,61 → 0,68 de frente numa rodada, depois de duas rodadas de junta sem ganho);
 - forma secundária: geometria no gerador (`*_gen.py`) ou escultura (`blender_sculpt.py`);
 - entalhe: `relief_panel.py` a partir do recorte da referência, antes de modelar glifo por glifo em CSG;
 - cor: de onde vem a cor (teste de tint preto/verde) antes de mexer no tint.
@@ -127,13 +143,53 @@ biblioteca, instanciada sem `ArchDetail`.
   saiote em bloco, coroa em laje). Confira a parcela "inside the reference figure" por vista (≥ 0,85) e a resolução
   da referência: a 40 px/m um sulco tem 1–2 px, o mapa sai fragmentado; prancha com menos de ~100 px/m só dá relevo
   grosso.
-- Figura: `reliefs` do `blender_figure.py` (caminhos na pele) e `blender_sculpt.py` (cabeça, mechas).
+- Figura: `reliefs` do `blender_figure.py` (caminhos na pele; `w` ≥ 0,07 m no colosso, mais fino serrilha) e
+  `blender_sculpt.py` (cabeça, mechas). Corpo de MPFB fica **fora** do relevo projetado da foto (vira ruído grumoso
+  em tronco, braços e pernas); músculo é sulco (`h` < 0) **mais** gomo em relevo positivo entre os sulcos (`h` +0,07,
+  `w` 0,13): só sulco lê como painel afundado. O ângulo do caminho é em volta do osso, e a coluna fica atrás do
+  ventre (Hórus: eixo do `spine_03` 1,3 m atrás da barriga), então meça grau → x na malha (`x ≈ 0,025 m/°` ali),
+  nunca `r·sin`; e confira a altura no render (o t dos `BONE` saiu 0,1 m baixo).
+- A cobertura de linhas premia **ruído** de relevo projetado: no Hórus, `depth` 0,06 → 0,09 levou coroa 0,58 → 0,69 e
+  saiote 0,49 → 0,61, mas o revisor em regressão viu só degraus e serrilha, sem sulco novo. Rodada de entalhe só é
+  aceita com o número subindo **e** o `visual-reviewer` (regressão antes × depois) concordando.
+- Padrão regular (pregas, listras, anéis, penas): entalhe **dirigido** por `patterns` no `<peca>.project.json`
+  (sulcos limpos em caixas, no lugar da foto), copiando o que a referência mostra na escala da validação, não no 4K
+  (Hórus: penas do saiote = faixas em "^" a −40° + leque de raios, cobertura 0,39 → 0,66 no perfil). Rosto fica fora
+  do relevo projetado. A cobertura oscila ~0,05 sem mudança: ganho menor que isso não conta. Penas que descem e
+  convergem: família `curves` (tabela `g(v)`) + `hem` (Λ com degrau da aba de baixo) e `clip` para separar as abas;
+  a cobertura caiu (0,52 → 0,42) e o revisor aceitou: entre padrões **diferentes** quem decide é o revisor. Barba
+  fina rasa (≤ 0,025 m) perto da silhueta, senão o contorno vira espinho.
+- **Entalhe se julga na escala da referência**: os shots de 53 px/m escondem cacos e mostram serrilha que não existe.
+  Tenha closes a ~160 px/m no `validate.<peca>.json` (Hórus: `kilt_close`, `head_close`, `head_side_close`,
+  `--tele=5.5` em 880 px) e monte referência | antes | depois para o revisor. Ali apareceu o que os prints escondiam:
+  **célula maior que o sulco** (sulco de 0,035 m sobre `cell` 0,04) vira caco dobrado. Regra: célula ≤ largura do
+  sulco ÷ 1,5, só nas caixas de entalhe (`fine` no `project.json`; o `refine` corta o triângulo inteiro, sem lascas) e
+  `despike` para normal ruim em aresta fina. Recorte (`exclude`) com degrau de barra precisa de `fade`, senão rasga.
+  A cobertura caiu (saiote 0,38 → 0,31) porque o serrilhado casava com o detector: limpar ruído não é regressão.
+- Relevo da foto só fica onde ajuda: no Hórus virou ruído também na coroa, no colar e no avental (zonas de `patterns`
+  com `families: []` zeram a foto; a do colar vem **primeiro**, para os padrões seguintes entalharem por cima).
 
 ## 7. Figura: proporção medida, não humana
 Antes de modelar uma figura, `python tools/figure_rows.py <ref> --box ...` dá cabeça+coroa, pescoço e ombros como
-fração da altura; esses números entram no sub-plano e nas `joints`/`pose_scale` do `<figura>.body.json`. Depois de
+fração da altura; esses números entram no sub-plano e nas `joints`/`pose_scale` do `<figura>.body.json`
+(membro de colosso mais grosso que o alvo máximo do MPFB: `thicken`, escala radial por eixo do mundo; engrossar abaixa
+a ponta do cotovelo, corrija o `joint` depois). Mão e
+pé do MPFB se orientam pela caixa: rode o `blender_figure.py` com `subdiv` 0 (~15 s) variando `pose.hand_<l|r>` e
+leia a caixa do corpo contra a ponta dos dedos medida (Hórus 4K: 12 variações em 3 min). Depois de
 cada rodada, a mesma ferramenta com o render: corrigir de cima para baixo (altura → grupo da cabeça → ombros →
 cintura/quadril). Macro de músculo e escala global não mudam proporção (4 tentativas, 45–60%).
+Junta não é pele: subir `shoulder_<l|r>` 0,45 m subiu o topo do ombro ~0,15 m sem alargar o deltoide, e com o
+cotovelo dobrado acima de ~120° a pele se fecha (junta 9,45 → vértice mais baixo 9,67). Leia a malha (vértice mais
+baixo e extremos por faixa do membro, Blender sem janela lendo o `.glb`, `subdiv` 0) antes de gastar uma rodada.
+Corpo MPFB: antes de posar, compare osso em repouso com a distância entre alvos (`fit` no `*.body.json` iguala
+os comprimentos pelos alvos de medida do próprio MPFB; `deform` preserva volume nas juntas). Osso esticado
+estica a pele presa a ele (Hórus: peito 2,9× e ombro encolhido); um alvo que puxa a ponta de um osso que não é a
+junta (o `spine_03` termina no meio do peito) deforma sem aviso.
+Definição muscular do MPFB: macro músculo 1,0 + peso ~0,4 e alvos `*-muscle-incr`/`stomach-tone-incr` marcam peito,
+abdômen e pernas sem mudar a silhueta (Hórus r15, ±0,02); gomos e sulcos finos ele faz por mapa de relevo, que
+não vai para o `.glb`: isso é entalhe.
+Glb reexportado pelo Blender: confira o nome do material (`sandstone_fine.001` não casa com a `MaterialLibrary`,
+o corpo sai branco e o IoU de todos os itens cai ~0,3 sem a forma ter mudado).
 No plano, figura é **uma caixa por massa** (coroa, cabeça, tronco, cada braço, saia/pernas), nunca uma caixa só: o
 blockout avisa quando mais de 30% da caixa é céu.
 

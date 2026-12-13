@@ -11,7 +11,8 @@ Usage:
                   (stored in the JSON with --write)
   --write         save the fitted camera (if any) and regenerate the parts tables of <piece>.plano.md between
                   <!-- parts:begin --> and <!-- parts:end -->
-  --model-plans   write one sub-plan per model: modelos/<model>.plano.md (its parts, materials and imperfection
+  --model-plans   write one sub-plan per model: modelos/<model>.plano.md, or <model>.model.plano.md when the model
+                  has the piece's own name (its parts, materials and imperfection
                   lines), the specification handed to sculta-modeler
 
 Checks:
@@ -336,6 +337,8 @@ def model_plans(json_path, plan):
         if wear:
             body += ["## Imperfeições (do plano geral)", "", "| ID alvo | Tipo | Onde | Tamanho |", "|---|---|---|---|", *wear, ""]
         path = out_dir / f"{m}.plano.md"
+        if path.resolve() == md.resolve():  # model named like the piece: never overwrite the general plan
+            path = out_dir / f"{m}.model.plano.md"
         path.write_text("\n".join(body), encoding="utf-8")
         written.append(path.name)
     return written

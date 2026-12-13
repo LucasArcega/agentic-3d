@@ -6,3 +6,8 @@ override.cfg
 __pycache__/
 # regenerable high-resolution crops (tools/views_to_refs.py)
 *.hi.png
+
+# Free downloads whose license forbids redistribution (public repo): keep only ORIGEM.md
+assets/external/**
+!assets/external/**/
+!assets/external/**/ORIGEM.md

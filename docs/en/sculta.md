@@ -41,6 +41,8 @@
 | `mcp__sculta__eval` with `out=` ruins the `.glb` | Writes only the last part | `out` only in the CLI, or a test path |
 | Slab/block with bevel, chips or a crack without booleans | — | Polygon `loft` (concave is fine) with 3 sections, the last one shrunk; `loft \| cut \| rot \| move` inside `add()` for per-piece variation |
 | Rock top looks "flat" | Last stratum is flat | 2–3 final sections off-center and smaller (faceted cap) |
+| Trapezoid `loft` comes out asymmetric (x −1.52…+1.44 for half-width 1.52) | Perimeter resampling misses the corners | Accept (~0.08 m) or `extrude2d` per segment; `mirror(x)` on a part crossing x = 0 self-intersects |
+| Tilted band leaves a gap under the part above | Plan box (z0, height) plus a tilt is ambiguous | Level bottom, top cut by a tilted plane (`cut`); sink the part above into that plane and report its visible z0 |
 
 Large coordinate lists (windows, sills, quoins, studs): generate them with a Python script and paste into the `.sculta`
 (the `.sculta` itself notes that it was generated).

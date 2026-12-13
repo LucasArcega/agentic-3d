@@ -1,12 +1,12 @@
 ---
 name: polyhaven-asset
-description: Use when the scene needs an external texture, HDRI or model - searches Poly Haven (CC0, the only allowed source), downloads with tools/fetch_polyhaven.py, registers it in assets/polyhaven.json, and generates a simplified LOD when the model will be instanced many times.
+description: Use when the scene needs an external texture, HDRI or model - searches Poly Haven (CC0, the preferred source), downloads with tools/fetch_polyhaven.py, registers it in assets/polyhaven.json, and generates a simplified LOD when the model will be instanced many times.
 ---
 
 # Asset do Poly Haven
 
-Restrição 4 do `CLAUDE.md`: CC0 do Poly Haven, ou gerado por script em `tools/`; desde 2026-12-11 também malha
-gerada por IA ou malha pronta **sem custo**, com `ORIGEM.md` (fora desta skill, que cobre só o Poly Haven). **Nada de vegetação do Poly Haven**
+Restrição 4 do `CLAUDE.md`: evite serviço em nuvem e pago; script em `tools/`, CC0 do Poly Haven ou outro download
+gratuito (licença não comercial vale; sem redistribuição → `assets/external/`, fora do git) com `ORIGEM.md` (fora desta skill, que cobre só o Poly Haven). **Nada de vegetação do Poly Haven**
 (milhões de polígonos): árvores e plantas saem de `PineBuilder`/`GroundCover` e texturas de `tools/gen_*`.
 
 ## Passos

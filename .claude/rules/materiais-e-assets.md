@@ -10,7 +10,9 @@ paths:
 
 - Texturas, HDRIs e modelos de cenário: Poly Haven (CC0) via `python tools/fetch_polyhaven.py <id> --res 1k` (2k só
   para superfícies grandes e próximas; HDRI 2k). Nada de vegetação do Poly Haven.
-- Malha gerada por IA ou malha pronta: só **sem custo** (restrição 4 do `CLAUDE.md`). IA: `python tools/ai_mesh.py`
+- Evite serviço em nuvem e pago; download gratuito é permitido e deve ser sugerido quando resolve, mesmo com licença
+  não comercial (restrição 4 do `CLAUDE.md`); o que não pode ser redistribuído fica em `assets/external/` (no
+  `.gitignore`), só o `ORIGEM.md` versionado. Malha base por IA: `python tools/ai_mesh.py`
   (Hunyuan3D multivista no Hugging Face, só forma) → `tools/blender_fit_mesh.py` (escala, posição, corte de
   triângulos, um material com nome da biblioteca). Sempre com `ORIGEM.md` na pasta (serviço, licença, entrada,
   parâmetros, comando). Enviar imagem a serviço de terceiros pede OK do usuário.

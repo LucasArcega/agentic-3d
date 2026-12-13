@@ -66,6 +66,39 @@
     "--relief"
    ],
    "resolution": "800x880"
+  },
+  {
+   "name": "kilt_close",
+   "args": [
+    "--tele=5.5",
+    "--cam=0,0.06,60,0,7.4,0",
+    "--turn=0",
+    "--clay",
+    "--relief"
+   ],
+   "resolution": "640x880"
+  },
+  {
+   "name": "head_close",
+   "args": [
+    "--tele=5.5",
+    "--cam=0,0.06,60,0,13.3,0",
+    "--turn=0",
+    "--clay",
+    "--relief"
+   ],
+   "resolution": "640x880"
+  },
+  {
+   "name": "head_side_close",
+   "args": [
+    "--tele=5.5",
+    "--cam=0,0.06,60,0,13.3,0",
+    "--turn=270",
+    "--clay",
+    "--relief"
+   ],
+   "resolution": "640x880"
   }
  ],
  "bench": {

@@ -193,7 +193,7 @@ A pipeline se mantém honesta porque algumas regras não se negociam (lista comp
 
 - Toda mudança visual é validada por print no desktop **e** no renderizador web.
 - Luz e céu só por presets compartilhados; superfícies só pela biblioteca de materiais.
-- Assets sem custo: CC0 do Poly Haven, gerados por scripts em `tools/`, ou malha gerada por IA ou malha pronta
-  gratuita usada como base, com fonte e licença registradas ao lado (`ORIGEM.md`).
+- Assets: evite serviço em nuvem e pago. Gerado por script em `tools/`, CC0 do Poly Haven ou qualquer download
+  gratuito (malha, textura, pacote de assets; licença não comercial vale, fora do git em `assets/external/`), com fonte e licença registradas ao lado (`ORIGEM.md`).
 - Tudo se regenera por um comando documentado.
 - Código, identificadores e comentários em **inglês**; docs em pt-BR em `docs/` e em inglês em `docs/en/`.

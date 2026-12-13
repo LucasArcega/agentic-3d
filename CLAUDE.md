@@ -2,7 +2,8 @@
 
 Pipeline 3D guiado por agente: **Sculta** (modelagem por código, `npx -y sculta-3d`) → **Godot 4.7.2** (cena,
 materiais, luz, física) → **desktop (Forward+) e web (Compatibility)**. O objetivo é evoluir *esta* pipeline com peças
-reutilizáveis em `shared/` e `tools/`, sem nada que tenha custo (serviço pago, crédito, assinatura). Malha gerada por IA e malha pronta entram como base quando forem gratuitas (restrição 4).
+reutilizáveis em `shared/` e `tools/`. Evite serviço em nuvem e pago; baixar o que for gratuito e resolver o problema é
+permitido e deve ser sugerido, mesmo sem licença livre (uso não comercial; restrição 4).
 
 Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rules/` (carregadas ao tocar nesses arquivos).
 
@@ -36,16 +37,19 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
    instanciam `shared/studio.tscn` (objetos) ou `shared/outdoor_<clima>.tscn` (externas). Clima novo = preset novo.
 3. **Superfície pela biblioteca.** No Sculta o material é nomeado pelo tipo de superfície (`mat("pedra")`); no Godot
    `ArchDetail.process(no)` e depois `MaterialLibrary.apply(no)`. Nada de material texturizado avulso dentro da cena.
-4. **Assets só CC0 do Poly Haven** via `tools/fetch_polyhaven.py` (registrados em `assets/polyhaven.json`), ou gerados
-   por script em `tools/` → `assets/generated/`. Nada de vegetação do Poly Haven (milhões de polígonos).
-   **Exceção autorizada (2026-12-10):** corpo humano base do **MakeHuman/MPFB** (malha exportada é CC0; o código do
-   plugin é AGPL e não entra no repositório), gerado por script no Blender sem janela, para figuras orgânicas.
-   **Permitido desde 2026-12-11, só sem custo** (nada de serviço pago, crédito comprado ou assinatura; plano gratuito
-   vale): **malha gerada por IA** a partir de imagem/texto e **malha pronta** de acervo livre (licença que permita o
-   uso: CC0, CC-BY com crédito, domínio público). A malha entra como base em `projetos/<p>/modelos/` ou `gerado/` com
-   um `ORIGEM.md` ao lado (fonte ou serviço, link, licença, prompt/imagem usada, data) e passa pela pipeline como
-   qualquer peça (`MaterialLibrary`, orçamento de triângulos, validação). É a exceção à restrição 6: o arquivo baixado
-   é a fonte, o `ORIGEM.md` diz como refazer.
+4. **Assets: evite serviço em nuvem e pago; baixar é permitido quando resolve.** Evitar não é proibir: se baixar algo
+   resolve (pacote de assets, textura, malha pronta, addon ou ferramenta que roda local), baixe ou sugira. Ordem de
+   preferência: gerado por script em `tools/` → CC0 do Poly Haven via `tools/fetch_polyhaven.py` (registrado em
+   `assets/polyhaven.json`) → outro download gratuito, de licença livre (CC0, CC-BY com crédito, domínio público) ou não (uso não
+   comercial, uso pessoal, download grátis do Sketchfab/acervos): o projeto não é comercial. O repositório é
+   **público**: arquivo cuja licença não deixa redistribuir fica em `assets/external/` (fora do git) e só o
+   `ORIGEM.md` dele é versionado, com o link para baixar de novo. Serviço em nuvem (IA online, enviar imagem para fora) e pago (crédito, assinatura) ficam por último: só
+   quando forem claramente a melhor saída, sugeridos ao usuário, que decide. Nada de vegetação do Poly Haven
+   (milhões de polígonos). Corpo humano base do **MakeHuman/MPFB** (malha exportada é CC0; o código do plugin é AGPL e
+   não entra no repositório) é gerado por script no Blender. Coisa baixada ou gerada por serviço entra em
+   `projetos/<p>/modelos/`, `gerado/` ou `assets/` com um `ORIGEM.md` ao lado (fonte ou serviço, link, licença,
+   entrada usada, data) e passa pela pipeline como qualquer peça (`MaterialLibrary`, orçamento de triângulos,
+   validação). É a exceção à restrição 6: o arquivo baixado é a fonte, o `ORIGEM.md` diz como refazer.
 5. **Coordenadas:** Sculta é Z-up; no Godot, Sculta `(x, y, z)` = Godot `(x, z, -y)`. Frente da construção = Sculta `-y`.
 6. **Tudo regenerável por comando.** Texturas geradas, relevo e cache de GI saem de scripts/flags documentados;
    ao mudar modelo ou relevo, recalcule o GI (`-- --bake-gi`) e reexporte a web.

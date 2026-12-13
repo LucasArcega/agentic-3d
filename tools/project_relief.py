@@ -34,6 +34,9 @@ Spec (Sculta coordinates, metres, Z-up, front = -y; the same camera as the sheet
     "color_margin": 3,            pixels from the outline left unpainted (backdrop bleeding in), filled from neighbours
     "color_bg_dist": 0.22,        linear-RGB distance to the backdrop colour below which a pixel is not stone
     "delight": 0.7, "delight_radius": 0.6    remove the sheet's painted light: 0..1 and the low-pass radius in metres
+    "patterns": [{"name", "part", "boxes", "exclude", "axis", "radius", "fade", "families": [...]}]   directed carving:
+                                  clean groove families (lines or rays) instead of the photo inside the boxes
+                                  (kilt pleats, nemes stripes, beard rings); see pattern() in blender_project_relief.py
     "texture": 4096,              colour only, baked into an N x N albedo texture instead of vertex colour (no
                                   displacement; tools/blender_project_texture.py): for views sharper than the mesh
     "texture_tris": 200000, "color_power": 8, "occlusion_cell": 0.02     triangle budget, view blend sharpness, depth cell

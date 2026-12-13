@@ -96,6 +96,9 @@ vez sobre a referência (pixels dela; uma grade ajuda a ler as coordenadas):
 | (automático) | Estrutura: SSIM do L* em 256 px de largura. **Só relatório**; vira meta apenas se `targets` trouxer `ssim_min` (prancha de modelo em clay). No quadro inteiro não é alvo: textura aleatória e referência pintada têm teto baixo |
 | (automático) | Linhas: F1 do mapa Canny render × referência, imagem inteira (`tools/canny_lines.py`; meta opcional `lines_f1_min`) |
 | `items: {"nome": [x0, y0, x1, y1]}` | Uma caixa por peça, para trabalhar **um item por vez**: F1 de linhas, cobertura, precisão, melhor deslocamento, SSIM e razão de detalhe (só relatório) |
+| `items_by_shot: {"<shot>": {"nome": [x0, y0, x1, y1]}}` | Caixas que mudam de lugar entre as vistas de uma prancha giratória (braço erguido, pilar dorsal): somam-se a `items` (ou trocam a de mesmo nome) só naquele shot |
+
+Com `"ref"` no shot, além do `<shot>_<r>_vs_ref.png` (referência | render | blend 50%), sai `<shot>_<r>_dual.png`: cinza da referência no vermelho e do render no verde+azul, cada um em contraste total; **ciano = só na referência, vermelho = só no render**. É nele que se confere membro por membro em `--clay` (no blend o render claro some no fundo claro). Quando um item cai depois de uma peça ficar mais parecida, compare as corridas da máscara por faixa de altura (referência × render antes × depois): a queda pode ser o erro de uma peça vizinha que a peça antiga escondia (Hórus: a peruca reta fazia papel de ombro alto).
 
 **Ordem de trabalho** (`.claude/rules/staged-match.md`, skill `item-match`): blockout (`tools/plan_blockout.py`, antes
 de modelar) → forma primária e secundária em clay (`--args="--clay" --tag=clay`: `MaterialLibrary.clay` zera o detalhe

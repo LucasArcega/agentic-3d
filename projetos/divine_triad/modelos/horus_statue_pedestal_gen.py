@@ -9,8 +9,10 @@ def ell(xc, zc, rx, rz, n=14): return [(xc+rx*math.cos(2*math.pi*i/n), zc+rz*mat
 def rect(x0, x1, z0, z1): return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
 
 # ---- faces: name, half depth H (distance from axis to block face), rot about z, panel half width
-FACES = [("front", 1.90, 0, 1.95), ("right", 2.19, 90, 1.70), ("back", 1.90, 180, 1.95), ("left", 2.19, 270, 1.70)]
-RZ0, RZ1 = 0.45, 1.40       # panel z range
+# sizes measured on the 4K views (sessoes/2026-12-11-horus-vistas-4k-offline.md): plinth z 0-0.45 (2.53 x 2.50 half),
+# block (2.38 x 2.30), cornice/top slab to z 2.05; nearly square
+FACES = [("front", 2.30, 0, 2.05), ("right", 2.38, 90, 2.00), ("back", 2.30, 180, 2.05), ("left", 2.38, 270, 2.00)]
+RZ0, RZ1 = 0.62, 1.48       # panel z range
 DEPTH = 0.10                # recess depth (sheet: panels read as deep shadowed frames)
 RELIEF = 1.6                # relief height multiplier (the sheet's carving reads at 40 px/m)
 
@@ -52,7 +54,7 @@ def glyph_rows(H, u0, u1, z0, z1, pitch_u, pitch_z, d, skip=None):
 
 def falcon(H):
     it = []
-    zc = 0.85
+    zc = 1.0  # panel centre (RZ0..RZ1)
     # body, tail, head, beak, eye (deeper than wings so outlines read)
     it.append(rel([(-.17,zc-.18),(.17,zc-.18),(.2,zc+.15),(.12,zc+.3),(-.12,zc+.3),(-.2,zc+.15)], H, 0.06))
     it.append(rel([(-.14,zc-.17),(.14,zc-.17),(.2,zc-.33),(.06,zc-.30),(0,zc-.34),(-.06,zc-.30),(-.2,zc-.33)], H, 0.05))
@@ -94,15 +96,15 @@ def loft_box(z0, z1, hx, hy, ch):
     return "loft([" + ",".join(f"({z:.3f},{P(p)})" for z, p in secs) + "])"
 
 # plinth: top edge chamfer 0.04, shallow joint grooves, corner chips
-pl = loft_box(0.0, 0.32, 2.30, 2.00, 0.04)
-cuts = ["box(4.7,0.03,0.012, at=(0,-2.0,0.16))", "box(4.7,0.03,0.012, at=(0,2.0,0.16))",
-        "box(0.03,4.1,0.012, at=(2.3,0,0.16))", "box(0.03,4.1,0.012, at=(-2.3,0,0.16))",
-        "box(0.22,0.18,0.12, at=(2.30,-2.00,0.33))", "box(0.2,0.2,0.1, at=(-2.30,2.00,0.33))",
-        "box(0.16,0.14,0.1, at=(-2.30,-2.00,0.0))"]
+pl = loft_box(0.0, 0.45, 2.53, 2.50, 0.05)
+cuts = ["box(5.2,0.03,0.012, at=(0,-2.5,0.22))", "box(5.2,0.03,0.012, at=(0,2.5,0.22))",
+        "box(0.03,5.1,0.012, at=(2.53,0,0.22))", "box(0.03,5.1,0.012, at=(-2.53,0,0.22))",
+        "box(0.22,0.18,0.12, at=(2.53,-2.50,0.46))", "box(0.2,0.2,0.1, at=(-2.53,2.50,0.46))",
+        "box(0.16,0.14,0.1, at=(-2.53,-2.50,0.0))"]
 blocks.append("plinth = " + pl + "\n" + "".join(f"  | cut({c})\n" for c in cuts) + f"  | {MAT}\n")
 
 # main block: slightly longer at both ends to bury it in plinth and slab
-blk = "box(4.38,3.80,1.24, at=(0,0,0.93))"
+blk = "box(4.76,4.60,1.30, at=(0,0,1.05))"
 bc = []
 for name, H, rz, W in FACES:
     ymax = -(H - DEPTH)
@@ -112,19 +114,31 @@ for name, H, rz, W in FACES:
 blocks.append("main_block = " + blk + "\n  | bevel(vertical, 0.03)\n" + "".join(f"  | cut({c})\n" for c in bc) + f"  | {MAT}\n")
 
 # top slab
-sl = loft_box(1.53, 1.85, 2.00, 1.73, 0.04)
-sc = ["box(4.1,0.03,0.012, at=(0,-1.73,1.69))", "box(4.1,0.03,0.012, at=(0,1.73,1.69))",
-      "box(0.03,3.5,0.012, at=(2.0,0,1.69))", "box(0.03,3.5,0.012, at=(-2.0,0,1.69))",
-      "box(0.2,0.16,0.1, at=(-2.0,-1.73,1.86))", "box(0.16,0.2,0.1, at=(2.0,1.73,1.86))",
-      "box(0.12,0.12,0.09, at=(2.0,-1.73,1.86))"]
+sl = loft_box(1.62, 2.05, 2.37, 2.28, 0.12)
+sc = ["box(4.8,0.03,0.012, at=(0,-2.28,1.80))", "box(4.8,0.03,0.012, at=(0,2.28,1.80))",
+      "box(0.03,4.6,0.012, at=(2.37,0,1.80))", "box(0.03,4.6,0.012, at=(-2.37,0,1.80))",
+      "box(0.2,0.16,0.1, at=(-2.3,-2.2,2.0))", "box(0.16,0.2,0.1, at=(2.3,2.2,2.0))",
+      "box(0.12,0.12,0.09, at=(2.3,-2.2,2.0))"]
 blocks.append("top_slab = " + sl + "\n" + "".join(f"  | cut({c})\n" for c in sc) + f"  | {MAT}\n")
 
+# dorsal pillar (4K views): slab behind the figure from the top slab up to the wig (z ~10.5). Trapezoid section:
+# wide against the figure (seen outside the legs from the front), narrow at the back (between the calves from
+# behind); back face y +1.69 at the bottom -> +1.45 at the top (mean of the two profile views, which drift 0.2 m).
+# (z, front half width, back half width, back y); front face at y +0.35, buried in thighs and back.
+# plan P2 (3.04 x 1.39 x 8.77 at (0, 0.99), z0 2.05): y 0.295..1.685, top z 10.82; base buried 5 cm in the slab.
+# back half width 0.74 (z 2.2) -> 0.52 (z 6), then ~0.5 to the top; back face y +1.685 -> +1.45 at z 9-10.
+PILLAR = [(2.00, 1.52, 0.74, 1.685), (6.0, 1.40, 0.52, 1.58), (9.0, 1.00, 0.50, 1.45), (10.82, 0.85, 0.48, 1.45)]
+PY0 = 0.30
+def trap(fh, bh, yb): return [(-fh, PY0), (fh, PY0), (bh, yb), (-bh, yb)]  # note: loft resampling clips one front corner (x max ~1.44 vs 1.52), within tolerance
+blocks.append("dorsal_pillar = loft([" + ",".join(f"({z:.3f},{P(trap(fh, bh, yb))})" for z, fh, bh, yb in PILLAR)
+              + "])\n" + f"  | {MAT}\n")
+
 # front: falcon + glyph columns each side
-H = 1.90
+H = FACES[0][1]
 part("relief_falcon", falcon(H))
 cols = []
 for sx in (-1, 1):
-    a, b = sorted((sx*1.30, sx*1.92))
+    a, b = sorted((sx*1.45, sx*2.00))
     cols += glyph_rows(H, a, b, RZ0+0.07, RZ1-0.07, 0.205, 0.19, 0.03)
 part("relief_front_glyphs", cols)
 

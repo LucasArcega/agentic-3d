@@ -15,9 +15,24 @@ The spec (JSON) gives, in global Sculta coordinates (m, Z-up, front = -y; Blende
                  stretched (Stretch To, thickness kept) so each joint lands on its target. _l = the figure's left (+x).
   pose           {"bone": [rx, ry, rz]} local rotations in degrees (hand twist, finger curl), applied before stretching
   pose_scale     {"bone": s} uniform bone scale (head size, hand size)
+  fit            {"symmetric": true, "max_weight": 1.0, "max_weights": {stem: w}} fit the human's own proportions before posing, so the rest
+                 skeleton already has the lengths the joints ask for and the pose mostly rotates (Stretch To on
+                 a short bone stretches the skin weighted to it: a 1.8 m bone pulled to 2.8 m, a chest pulled 2.9x).
+                 Segments and the MPFB targets that set them: torso (pelvis -> shoulder height, torso-scale-vert),
+                 shoulders (shoulder distance), upperarm, lowerarm, thigh, calf (scale-vert per side); symmetric
+                 averages left and right (a statue is symmetric, the sheet views are not). MPFB stops a target at
+                 weight 1 (1.5 or 2 give the same mesh): what is left over is stretched by the pose. With fit, the "neck"
+                 joint no longer stretches spine_03 (its tail is mid-chest): the torso fit places the neck.
+  deform         how the skin follows the bones (default: plain linear blend, which pinches a bent elbow):
+                 {"preserve_volume": true,  dual quaternion skinning: elbows and shoulders keep their volume
+                  "smooth": {"joints": [["upperarm_l", "lowerarm_l"], ...], "factor": 0.8, "iterations": 10,
+                             "reach": 2.0}}  corrective smooth, bound in the rest pose, on the skin two bones share
+                 (weight clip(4 * wa * wb * reach)): relaxes the creases a deep bend leaves
   cut_below      drop every vertex below this z (hidden inside kilt or dress)
   drop_bones     drop vertices weighted > 0.5 to these bones (e.g. the human head under a falcon head)
   keep_eyes      keep the MPFB eye helper spheres as stone eyeballs
+  thicken        [{"bone", "scale": [sx, sy, sz], "t": [...], "w": [...], "rmax", "groups"}] colossal limbs past the
+                 MPFB targets' limit (weight 1): the segment's skin scaled away from the bone axis per world axis
   bands          [{"bone", "t0", "t1", "pad", "rings", "rmax"}] armbands/bracelets made from the limb's own skin
   reliefs        [{"bone", "path": [[t, deg]...], "h", "w", "rmax"}] tendons and veins raised on the skin: see relief()
   drapes         ribbons laid on the skin by ray casting (broad collar, wig lappets): see drape()
@@ -99,13 +114,132 @@ def build_human(spec):
     return body, rig
 
 
-def pose(spec, body, rig):
+def place(spec, rig):
     s = float(spec["scale"])
     rig.scale = (s, s, s)
     bpy.context.view_layer.update()
     pel = rig.matrix_world @ rig.data.bones["pelvis"].head_local
     rig.location += Vector(spec["pelvis"]) - pel
     bpy.context.view_layer.update()
+
+
+def segments(spec, rig):
+    """{segment: (rest length, length the joints ask for, MPFB target stem)} in world metres."""
+    W, B, J = rig.matrix_world, rig.data.bones, spec["joints"]
+
+    def P(bn, end):
+        return W @ (B[bn].head_local if end == "head" else B[bn].tail_local)
+    out = {}
+    if "shoulder_l" in J and "shoulder_r" in J:
+        zs = (J["shoulder_l"][2] + J["shoulder_r"][2]) / 2
+        out["torso"] = ((P("clavicle_l", "tail").z + P("clavicle_r", "tail").z) / 2 - P("pelvis", "head").z,
+                        zs - spec["pelvis"][2], "torso/torso-scale-vert")
+        out["shoulders"] = ((P("clavicle_l", "tail") - P("clavicle_r", "tail")).length,
+                            (Vector(J["shoulder_l"]) - Vector(J["shoulder_r"])).length, "torso/measure-shoulder-dist")
+    for sd in "lr":
+        for seg, a, b, tgt in (("upperarm", "shoulder", "elbow", "arms/measure-upperarm-length"),
+                               ("lowerarm", "elbow", "wrist", "arms/measure-lowerarm-length"),
+                               ("thigh", None, "knee", "legs/%s-upperleg-scale-vert"),
+                               ("calf", "knee", "ankle", "legs/%s-lowerleg-scale-vert")):
+            bn = "%s_%s" % (seg, sd)
+            if "%s_%s" % (b, sd) not in J or (a and "%s_%s" % (a, sd) not in J):
+                continue
+            start = Vector(J["%s_%s" % (a, sd)]) if a else P(bn, "head")
+            out[bn] = ((P(bn, "tail") - P(bn, "head")).length, (Vector(J["%s_%s" % (b, sd)]) - start).length,
+                       tgt.replace("%s", sd))
+    if spec.get("fit", {}).get("symmetric", True):
+        for seg in ("upperarm", "lowerarm", "thigh", "calf"):
+            l, r = out.get(seg + "_l"), out.get(seg + "_r")
+            if l and r:
+                m = (l[1] + r[1]) / 2
+                out[seg + "_l"], out[seg + "_r"] = (l[0], m, l[2]), (r[0], m, r[2])
+    return out
+
+
+def fit(spec):
+    """Target weights that give the rest skeleton the joint distances (linear: probe each target, then correct)."""
+    f = spec.get("fit")
+    if not f:
+        return build_human(spec)
+    cap = float(f.get("max_weight", 1.0))
+    base = dict(spec.get("targets", {}))
+
+    def measure(extra):
+        tg = dict(base)
+        for stem, w in extra.items():
+            if abs(w) > 1e-4:
+                k = stem + ("-incr" if w > 0 else "-decr")
+                tg[k] = tg.get(k, 0.0) + abs(w)
+        clear()
+        body, rig = build_human(dict(spec, targets=tg))
+        place(spec, rig)
+        return segments(spec, rig), body, rig, tg
+    m0 = measure({})[0]
+    w = {v[2]: 0.0 for v in m0.values()}
+    resp = {}
+    for stem in w:  # each target alone at +1: length change per unit weight, per segment
+        m1 = measure({stem: 1.0})[0]
+        for seg, v in m1.items():
+            if v[2] == stem:
+                resp[seg] = v[0] - m0[seg][0]
+    cur = m0
+    for it in range(3):  # a target shared by both sides (arm length) moves by the mean of its segments
+        step = {}
+        for seg, (L, T, stem) in cur.items():
+            if abs(resp.get(seg, 0)) > 1e-3:
+                step.setdefault(stem, []).append((T - L) / resp[seg])
+        for stem, d in step.items():
+            c = float(f.get("max_weights", {}).get(stem, cap))
+            w[stem] = max(-c, min(c, w[stem] + sum(d) / len(d)))
+        cur, body, rig, tg = measure(w)
+    for seg, (L, T, stem) in cur.items():
+        print("FIT %-10s rest %.2f -> %.2f, asked %.2f (%s %+.2f)" % (seg, m0[seg][0], L, T, stem, w[stem]))
+    rig.location = (0, 0, 0)
+    rig.scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+    return body, rig
+
+
+def deform(spec, body, rig):
+    """Skinning options, set in the rest pose (the corrective smooth binds to it)."""
+    d = spec.get("deform")
+    if not d:
+        return
+    arm = next(m for m in body.modifiers if m.type == "ARMATURE")
+    arm.use_deform_preserve_volume = bool(d.get("preserve_volume", True))
+    sm = d.get("smooth")
+    if not sm:
+        return
+    vg = body.vertex_groups
+    gid = {g.name: g.index for g in vg}
+    joint = vg.new(name="joint_smooth")
+    reach = float(sm.get("reach", 2.0))
+    for a, b in sm["joints"]:
+        ia = {i for n, i in gid.items() if n == a or n.startswith(a.rsplit("_", 1)[0] + "_twist") and n.endswith(a[-2:])}
+        ib = {i for n, i in gid.items() if n == b or n.startswith(b.rsplit("_", 1)[0] + "_twist") and n.endswith(b[-2:])}
+        for v in body.data.vertices:
+            wa = sum(g.weight for g in v.groups if g.group in ia)
+            wb = sum(g.weight for g in v.groups if g.group in ib)
+            w = min(1.0, 4.0 * wa * wb * reach)
+            if w > 0.01:
+                joint.add([v.index], w, "ADD")
+    m = body.modifiers.new("joint_smooth", "CORRECTIVE_SMOOTH")
+    m.vertex_group = joint.name
+    m.factor = float(sm.get("factor", 0.8))
+    m.iterations = int(sm.get("iterations", 10))
+    m.smooth_type = "LENGTH_WEIGHTED"
+    m.rest_source = "BIND"
+    mods = list(body.modifiers)
+    body.modifiers.move(mods.index(m), mods.index(arm) + 1)  # right after the armature, before the helper mask
+    bpy.context.view_layer.update()
+    with bpy.context.temp_override(object=body, active_object=body):
+        bpy.ops.object.correctivesmooth_bind(modifier=m.name)
+    print("DEFORM preserve_volume=%s smooth on %d joints, modifiers %s" % (
+        arm.use_deform_preserve_volume, len(sm["joints"]), [x.name for x in body.modifiers]))
+
+
+def pose(spec, body, rig):
+    place(spec, rig)
     pb = rig.pose.bones
     for name, rot in spec.get("pose", {}).items():
         b = pb[name]
@@ -114,6 +248,8 @@ def pose(spec, body, rig):
     for name, sc in spec.get("pose_scale", {}).items():
         pb[name].scale = (sc, sc, sc)
     for joint, target in spec["joints"].items():
+        if joint == "neck" and spec.get("fit"):
+            continue
         e = bpy.data.objects.new("T_" + joint, None)
         bpy.context.scene.collection.objects.link(e)
         e.location = target
@@ -171,8 +307,18 @@ def bake(spec, body, rig):
         m = out.modifiers.new("subd", "SUBSURF")
         m.levels = m.render_levels = int(spec["subdiv"])
         bpy.ops.object.modifier_apply(modifier=m.name)
+    for f in spec.get("thicken", []):  # colossal limbs, before reliefs and bands so they follow the new skin
+        thicken(out, rig, f)
     feats = spec.get("reliefs", [])
     refine(out, rig, feats)
+    for bn in os.environ.get("FIGURE_BONES", "").split(","):  # debug: posed bone head/tail and 0/90 deg axes
+        if bn in rig.pose.bones:
+            pb = rig.pose.bones[bn]
+            R = (rig.matrix_world @ pb.matrix).to_3x3().normalized()
+            print("BONE %-10s head %s tail %s 0deg %s 90deg %s" % (
+                bn, tuple(round(c, 2) for c in rig.matrix_world @ pb.head),
+                tuple(round(c, 2) for c in rig.matrix_world @ pb.tail),
+                tuple(round(c, 2) for c in R.col[2]), tuple(round(c, 2) for c in R.col[0])))
     if os.environ.get("FIGURE_AXES"):  # debug: where 0 and 90 deg point for each relief bone
         for bn in sorted({f["bone"] for f in spec.get("reliefs", [])}):
             R = (rig.matrix_world @ rig.pose.bones[bn].matrix).to_3x3().normalized()
@@ -209,6 +355,46 @@ def bake(spec, body, rig):
     for n in list(out.vertex_groups):
         out.vertex_groups.remove(n)
     return out
+
+
+def thicken(out, rig, f):
+    """Scale the skin of one limb segment away from its posed bone axis, per world axis (anisotropic).
+    bone: posed bone giving the axis (e.g. "lowerarm_r"); scale: [sx, sy, sz] applied to each vertex's radial
+    offset from the axis, in world axes (a hanging forearm: sx = front width, sy = profile depth);
+    t, w: weight along the bone (0 = head, 1 = tail), interpolated, 0 outside; rmax: only skin this close to the
+    axis; groups: substrings of the vertex groups that must carry the vertex (default the bone stem, e.g.
+    "lowerarm" + side), their summed weight multiplies the effect so the torso and the hand stay put."""
+    import numpy as np
+    pb = rig.pose.bones[f["bone"]]
+    h0 = np.array(rig.matrix_world @ pb.head)
+    h1 = np.array(rig.matrix_world @ pb.tail)
+    L = np.linalg.norm(h1 - h0)
+    Y = (h1 - h0) / L
+    me = out.data
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    d = co - h0
+    along = d @ Y
+    t = along / L
+    rad = d - np.outer(along, Y)
+    w = np.interp(t, f["t"], f["w"], left=0.0, right=0.0)
+    w[np.linalg.norm(rad, axis=1) > f.get("rmax", 1.0)] = 0.0
+    side = f["bone"][-2:]
+    stems = f.get("groups", [f["bone"][:-2].split("_")[0]])
+    gids = {g.index for g in out.vertex_groups
+            if g.name.endswith(side) and any(s in g.name for s in stems)}
+    gw = np.zeros(len(co))
+    for v in me.vertices:
+        if w[v.index] > 0:
+            gw[v.index] = min(1.0, sum(g.weight for g in v.groups if g.group in gids))
+    w *= gw
+    S = np.array(f["scale"], dtype=float)
+    new = h0 + np.outer(along, Y) + rad * S
+    co += (new - co) * w[:, None]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    print("THICKEN %s: %d verts, scale %s" % (f["bone"], int((w > 0.01).sum()), f["scale"]))
 
 
 def _field(out, rig, f):
@@ -517,7 +703,8 @@ def main():
     opt = args()
     spec = json.load(open(repo(opt["spec"]), encoding="utf-8"))
     clear()
-    body, rig = build_human(spec)
+    body, rig = fit(spec)
+    deform(spec, body, rig)
     pose(spec, body, rig)
     obj = bake(spec, body, rig)
     bpy.data.objects.remove(body)

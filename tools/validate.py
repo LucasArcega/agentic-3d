@@ -28,7 +28,8 @@ validate.json:
     "shot_delay": {"desktop": 6, "web": 5},
     "shots": [{"name": "overview", "args": ["--cam=yaw,pitch,dist,fx,fy,fz"]}, ...],
                optional per shot: "resolution": "1448x1086" (window size), "ref": "projetos/<p>/modelos/x.ref.png"
-               (writes <shot>_<renderer>_vs_ref.png: reference | render | 50% blend, for the visual-reviewer
+               (writes <shot>_<renderer>_vs_ref.png: reference | render | 50% blend, for the visual-reviewer,
+               and <shot>_<renderer>_dual.png: cyan = only in the reference, red = only in the render;
                "reference" mode; tools/plan_check.py prints this shot from the plan camera)
     "bench": {"args": [["--cine-t=22"], ...], "seconds": 6, "resolution": "1920x1080"},
     "budget": {"fps_min": 23.0, "web_tris_max": 700000},
@@ -53,7 +54,8 @@ form (render the scene untextured too: --args="--clay", SceneBase / MaterialLibr
 the lines without the silhouette, threshold per item box (tools/canny_lines.py inner mode: in clay the outline
 against the backdrop otherwise hides every inner line of the render).
 A shot with "match" and "items" also gets <shot>_pairs/<item>_pair.png (tools/item_pairs.py): reference | render |
-lines per item, for the visual-reviewer in compare mode.
+lines per item, for the visual-reviewer in compare mode. "items_by_shot": {"<shot>": {"<item>": box}} adds or
+overrides boxes for one shot (turnaround views: the raised arm and the back pillar move from view to view).
 
 Every desktop shot also gets image metrics in report.md (crushed blacks, clipped whites, color cast and midtone
 chroma, CIELAB); at realism level 4 they are checked against the image budget.
@@ -69,7 +71,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from canny_lines import compare as canny_compare, figure_mask
 from item_pairs import pairs as item_pairs
@@ -194,6 +196,13 @@ def ref_compare(ref: Path, render: Path, out: Path, h: int = 540) -> None:
         sheet.paste(img, (i * w, 28))
         draw.text((i * w + 8, 5), label, fill=(230, 230, 230), font=font)
     sheet.save(out)
+    # two-colour overlay at the reference size: reference grey in red, render grey in green+blue, each stretched to
+    # full contrast. cyan = only in the reference, red = only in the render, grey = both. A pale clay render on a pale
+    # backdrop vanishes in the 50% blend; here each limb, hand and head reads as its own colour (check them per view
+    # before any projected colour or relief: staged-match.md, rule 4)
+    r = ImageOps.autocontrast(Image.open(ref).convert("L"))
+    d = ImageOps.autocontrast(Image.open(render).convert("L").resize(r.size, Image.LANCZOS))
+    Image.merge("RGB", (r, d, d)).save(out.with_name(out.name.replace("_vs_ref", "_dual")))
 
 
 # realism_mode "match" (.claude/rules/realismo-nivel-4.md, "Dois modos"): acceptance by numbers against the
@@ -441,6 +450,8 @@ def main() -> int:
                 if not s.get("ref") or not s.get("match"):
                     continue
                 spec = json.loads((ROOT / s["match"]).read_text(encoding="utf-8"))
+                # per-view item boxes (a raised arm or a back pillar sits elsewhere in each view of a turnaround)
+                spec["items"] = {**spec.get("items", {}), **spec.get("items_by_shot", {}).get(s["name"], {})}
                 tg = {**MATCH_TARGETS, **spec.get("targets", {})}
                 k = renderers.index("desktop") if "desktop" in renderers else 0
                 png = pngs[i * len(renderers) + k]
