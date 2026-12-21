@@ -1,0 +1,370 @@
+{
+ "production": {
+  "sofa_base": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/sofa_base.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "sofa_arms": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/sofa_arms.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "sofa_back": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/sofa_back.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "ottoman": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/ottoman.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "sofa_frame": {
+   "category": "hardware",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/sofa_frame.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "curtain": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/curtain.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "rug": {
+   "category": "soft_goods",
+   "backend": "blender_soft_goods",
+   "source": "modelos/modular_sofa.soft.json",
+   "output": "gerado/rug.glb",
+   "references": [
+    "front"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  }
+ },
+ "image": "modular_sofa.ref.jpg",
+ "image_size": [
+  1946,
+  1946
+ ],
+ "camera": {
+  "position": [
+   0,
+   -3.659,
+   1.163
+  ],
+  "target": [
+   0,
+   0,
+   0.7166
+  ],
+  "fov_v": 39.69
+ },
+ "ruler": [
+  "largura do assento do sofá = 2,00 m (sofá de 2 lugares, suposta) = 1615 px na frente",
+  "altura do assento resultante = 0,40 m"
+ ],
+ "materials": {
+  "corduroy": "veludo cotelê carvão, canelado de 7 mm (novo)",
+  "rug": "lã felpuda em retalhos (novo)",
+  "curtain": "tecido azul liso (novo)",
+  "painted_steel": "aço pintado cinza claro (novo)"
+ },
+ "parts": [
+  {
+   "id": "P1.1",
+   "name": "Colchão inferior",
+   "model": "sofa_base",
+   "size": [
+    2.0,
+    0.76,
+    0.2
+   ],
+   "at": [
+    0,
+    -0.03
+   ],
+   "z0": 0.02,
+   "material": "corduroy",
+   "image_box": [
+    172,
+    1412,
+    1787,
+    1567
+   ],
+   "rests_on": "P7",
+   "bevel": 0.035,
+   "shape": "almofada"
+  },
+  {
+   "id": "P1.2",
+   "name": "Colchão do assento",
+   "model": "sofa_base",
+   "size": [
+    2.0,
+    0.76,
+    0.215
+   ],
+   "at": [
+    0,
+    -0.03
+   ],
+   "z0": 0.215,
+   "material": "corduroy",
+   "image_box": [
+    172,
+    1172,
+    1787,
+    1410
+   ],
+   "rests_on": "P1.1",
+   "bevel": 0.045,
+   "shape": "almofada"
+  },
+  {
+   "id": "P2",
+   "name": "Braço",
+   "model": "sofa_arms",
+   "size": [
+    0.35,
+    0.74,
+    0.305
+   ],
+   "at": [
+    0.86,
+    -0.02
+   ],
+   "z0": 0.425,
+   "material": "corduroy",
+   "image_box": [
+    1445,
+    942,
+    1812,
+    1243
+   ],
+   "rests_on": "P1.2",
+   "mirror_x": true,
+   "qty": 2,
+   "image_box_mirror": [
+    134,
+    942,
+    490,
+    1237
+   ],
+   "contacts": [
+    "P3",
+    "P5"
+   ],
+   "bevel": 0.09,
+   "shape": "almofada com tampa frontal costurada"
+  },
+  {
+   "id": "P3",
+   "name": "Almofada de encosto",
+   "model": "sofa_back",
+   "size": [
+    0.74,
+    0.27,
+    0.295
+   ],
+   "at": [
+    0.373,
+    0.215
+   ],
+   "z0": 0.425,
+   "material": "corduroy",
+   "image_box": [
+    963,
+    945,
+    1480,
+    1173
+   ],
+   "rests_on": "P1.2",
+   "mirror_x": true,
+   "qty": 2,
+   "image_box_mirror": [
+    470,
+    945,
+    957,
+    1173
+   ],
+   "contacts": [
+    "P2"
+   ],
+   "bevel": 0.07,
+   "shape": "almofada"
+  },
+  {
+   "id": "P4.1",
+   "name": "Pufe, colchão inferior",
+   "model": "ottoman",
+   "size": [
+    0.96,
+    0.675,
+    0.2
+   ],
+   "at": [
+    0.431,
+    -0.755
+   ],
+   "z0": 0.02,
+   "material": "corduroy",
+   "image_box": [
+    928,
+    1603,
+    1895,
+    1800
+   ],
+   "rests_on": "P7",
+   "bevel": 0.035,
+   "shape": "almofada",
+   "contacts": [
+    "P1.1"
+   ]
+  },
+  {
+   "id": "P4.2",
+   "name": "Pufe, colchão superior",
+   "model": "ottoman",
+   "size": [
+    0.96,
+    0.675,
+    0.215
+   ],
+   "at": [
+    0.431,
+    -0.755
+   ],
+   "z0": 0.215,
+   "material": "corduroy",
+   "image_box": [
+    928,
+    1253,
+    1900,
+    1604
+   ],
+   "rests_on": "P4.1",
+   "bevel": 0.045,
+   "shape": "almofada",
+   "contacts": [
+    "P1.2"
+   ]
+  },
+  {
+   "id": "P7",
+   "name": "Tapete",
+   "model": "rug",
+   "size": [
+    2.85,
+    2.6,
+    0.03
+   ],
+   "at": [
+    0,
+    -1.15
+   ],
+   "z0": 0,
+   "material": "rug",
+   "rests_on": "ground",
+   "shape": "placa com pelo"
+  },
+  {
+   "id": "P6",
+   "name": "Cortina",
+   "model": "curtain",
+   "size": [
+    6.0,
+    0.16,
+    3.0
+   ],
+   "at": [
+    0,
+    0.48
+   ],
+   "z0": 0.0,
+   "material": "curtain",
+   "rests_on": "ground",
+   "shape": "pregas"
+  },
+  {
+   "id": "P5",
+   "name": "Tubo da estrutura",
+   "model": "sofa_frame",
+   "size": [
+    0.22,
+    0.02,
+    0.24
+   ],
+   "at": [
+    0.91,
+    -0.3
+   ],
+   "z0": 0.22,
+   "material": "painted_steel",
+   "rests_on": "P1.1",
+   "mirror_x": true,
+   "qty": 2,
+   "contacts": [
+    "P1.2",
+    "P2"
+   ]
+  }
+ ]
+}

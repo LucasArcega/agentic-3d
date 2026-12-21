@@ -1,0 +1,410 @@
+{
+ "models": {
+  "sofa_base": {
+   "output": "projetos/modular_sofa/gerado/sofa_base.glb",
+   "items": [
+    {
+     "kind": "cushion",
+     "name": "mattress_lower",
+     "size": [
+      1.99,
+      0.76,
+      0.196
+     ],
+     "at": [
+      0,
+      -0.03
+     ],
+     "z0": 0.02,
+     "corner": 0.028,
+     "edge": 0.014,
+     "bulge": [
+      0.008,
+      0.002,
+      0.0,
+      0.01
+     ],
+     "seed": 1,
+     "step": 0.006,
+     "wrinkle": 0.003
+    },
+    {
+     "kind": "cushion",
+     "name": "mattress_seat",
+     "size": [
+      1.99,
+      0.76,
+      0.212
+     ],
+     "at": [
+      0,
+      -0.03
+     ],
+     "z0": 0.213,
+     "corner": 0.042,
+     "edge": 0.022,
+     "bulge": [
+      0.009,
+      0.01,
+      0.0,
+      0.012
+     ],
+     "seed": 2,
+     "step": 0.006,
+     "wrinkle": 0.004
+    },
+    {
+     "kind": "tag",
+     "name": "tag",
+     "material": "woven_tag",
+     "size": [
+      0.06,
+      0.034
+     ],
+     "at": [
+      -0.84,
+      -0.41,
+      0.219
+     ],
+     "texture": "projetos/modular_sofa/modelos/tag.png"
+    }
+   ]
+  },
+  "sofa_arms": {
+   "output": "projetos/modular_sofa/gerado/sofa_arms.glb",
+   "items": [
+    {
+     "kind": "cushion",
+     "name": "arm_left",
+     "size": [
+      0.325,
+      0.74,
+      0.29
+     ],
+     "at": [
+      -0.853,
+      -0.01
+     ],
+     "z0": 0.435,
+     "corner": 0.08,
+     "edge": 0.045,
+     "bulge": [
+      0,
+      0,
+      0,
+      0.016
+     ],
+     "seed": 3,
+     "step": 0.006,
+     "pucker": 0.0022,
+     "wrinkle": 0.005,
+     "squareness": 3.9,
+     "inflate": 0.026
+    },
+    {
+     "kind": "cushion",
+     "name": "arm_right",
+     "size": [
+      0.325,
+      0.74,
+      0.29
+     ],
+     "at": [
+      0.853,
+      -0.01
+     ],
+     "z0": 0.435,
+     "corner": 0.08,
+     "edge": 0.045,
+     "bulge": [
+      0,
+      0,
+      0,
+      0.016
+     ],
+     "seed": 4,
+     "step": 0.006,
+     "pucker": 0.0022,
+     "wrinkle": 0.005,
+     "squareness": 3.9,
+     "inflate": 0.026
+    }
+   ]
+  },
+  "sofa_back": {
+   "output": "projetos/modular_sofa/gerado/sofa_back.glb",
+   "items": [
+    {
+     "kind": "cushion",
+     "name": "back_left",
+     "size": [
+      0.725,
+      0.25,
+      0.285
+     ],
+     "at": [
+      -0.374,
+      0.215
+     ],
+     "z0": 0.43,
+     "corner": 0.06,
+     "edge": 0.04,
+     "bulge": [
+      0,
+      0,
+      0,
+      0.022
+     ],
+     "seed": 5,
+     "step": 0.006,
+     "wrinkle": 0.005,
+     "squareness": 5.5,
+     "inflate": 0.01
+    },
+    {
+     "kind": "cushion",
+     "name": "back_right",
+     "size": [
+      0.725,
+      0.25,
+      0.285
+     ],
+     "at": [
+      0.374,
+      0.215
+     ],
+     "z0": 0.43,
+     "corner": 0.06,
+     "edge": 0.04,
+     "bulge": [
+      0,
+      0,
+      0,
+      0.022
+     ],
+     "seed": 6,
+     "step": 0.006,
+     "wrinkle": 0.005,
+     "squareness": 5.5,
+     "inflate": 0.01
+    }
+   ]
+  },
+  "ottoman": {
+   "output": "projetos/modular_sofa/gerado/ottoman.glb",
+   "items": [
+    {
+     "kind": "cushion",
+     "name": "ottoman_lower",
+     "size": [
+      0.95,
+      0.67,
+      0.196
+     ],
+     "at": [
+      0.431,
+      -0.755
+     ],
+     "z0": 0.02,
+     "corner": 0.028,
+     "edge": 0.014,
+     "bulge": [
+      0.008,
+      0.002,
+      0.0,
+      0.009
+     ],
+     "seed": 7,
+     "step": 0.006,
+     "wrinkle": 0.003
+    },
+    {
+     "kind": "cushion",
+     "name": "ottoman_upper",
+     "size": [
+      0.95,
+      0.67,
+      0.212
+     ],
+     "at": [
+      0.431,
+      -0.755
+     ],
+     "z0": 0.213,
+     "corner": 0.042,
+     "edge": 0.022,
+     "bulge": [
+      0.009,
+      0.01,
+      0.0,
+      0.01
+     ],
+     "seed": 8,
+     "step": 0.006,
+     "wrinkle": 0.004
+    }
+   ]
+  },
+  "sofa_frame": {
+   "output": "projetos/modular_sofa/gerado/sofa_frame.glb",
+   "items": [
+    {
+     "kind": "tube",
+     "name": "leg_lf",
+     "material": "painted_steel",
+     "radius": 0.0065,
+     "bend": 0.03,
+     "points": [
+      [
+       -0.8,
+       -0.31,
+       0.213
+      ],
+      [
+       -1.012,
+       -0.31,
+       0.213
+      ],
+      [
+       -1.02,
+       -0.31,
+       0.5
+      ]
+     ]
+    },
+    {
+     "kind": "tube",
+     "name": "leg_lb",
+     "material": "painted_steel",
+     "radius": 0.0065,
+     "bend": 0.03,
+     "points": [
+      [
+       -0.8,
+       0.22,
+       0.213
+      ],
+      [
+       -1.012,
+       0.22,
+       0.213
+      ],
+      [
+       -1.02,
+       0.22,
+       0.5
+      ]
+     ]
+    },
+    {
+     "kind": "tube",
+     "name": "leg_rf",
+     "material": "painted_steel",
+     "radius": 0.0065,
+     "bend": 0.03,
+     "points": [
+      [
+       0.8,
+       -0.31,
+       0.213
+      ],
+      [
+       1.012,
+       -0.31,
+       0.213
+      ],
+      [
+       1.02,
+       -0.31,
+       0.5
+      ]
+     ]
+    },
+    {
+     "kind": "tube",
+     "name": "leg_rb",
+     "material": "painted_steel",
+     "radius": 0.0065,
+     "bend": 0.03,
+     "points": [
+      [
+       0.8,
+       0.22,
+       0.213
+      ],
+      [
+       1.012,
+       0.22,
+       0.213
+      ],
+      [
+       1.02,
+       0.22,
+       0.5
+      ]
+     ]
+    }
+   ]
+  },
+  "curtain": {
+   "output": "projetos/modular_sofa/gerado/curtain.glb",
+   "items": [
+    {
+     "kind": "curtain",
+     "name": "curtain",
+     "material": "curtain_fabric",
+     "x": [
+      -6.0,
+      6.0
+     ],
+     "y": 0.465,
+     "height": 3.1,
+     "clearance": 0.004,
+     "slope": 1.35,
+     "amplitude": 0.095,
+     "profile": {
+      "image": "projetos/modular_sofa/modelos/modular_sofa.ref.jpg",
+      "camera": {
+       "position": [
+        0,
+        -3.659,
+        1.163
+       ],
+       "target": [
+        0,
+        0,
+        0.7166
+       ],
+       "fov_v": 39.69
+      },
+      "rows": [
+       60,
+       250,
+       450,
+       650,
+       850
+      ]
+     }
+    }
+   ]
+  },
+  "rug": {
+   "output": "projetos/modular_sofa/gerado/rug.glb",
+   "items": [
+    {
+     "kind": "rug_tile",
+     "name": "tuft",
+     "material": "rug_pile",
+     "size": 0.25,
+     "variants": 4,
+     "spacing": 0.0085,
+     "length": 0.036,
+     "radius": 0.0027,
+     "curl": 2.2,
+     "segments": 4,
+     "sides": 3
+    }
+   ]
+  }
+ }
+}

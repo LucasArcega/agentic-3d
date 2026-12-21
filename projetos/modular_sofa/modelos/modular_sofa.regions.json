@@ -1,0 +1,23 @@
+{
+ "_doc": "Boxes over modular_sofa.ref.jpg (1946 px). regions: mean colour; items: line match per piece.",
+ "regions": {
+  "curtain": [[200, 100, 1750, 850]],
+  "sofa_front": [[250, 1300, 900, 1380]],
+  "back": [[560, 1000, 900, 1120]],
+  "seat_top": [[600, 1185, 1300, 1225]],
+  "ottoman_top": [[1030, 1290, 1650, 1380]],
+  "ottoman_front": [[1000, 1450, 1850, 1570]],
+  "rug_dark": [[30, 1720, 400, 1920]],
+  "rug_pale": [[1280, 1850, 1900, 1930]],
+  "rug_light": [[500, 1690, 780, 1800]]
+ },
+ "items": {
+  "arm_left": [120, 925, 520, 1260],
+  "arm_right": [1420, 925, 1825, 1260],
+  "backs": [470, 930, 1480, 1190],
+  "seat": [150, 1160, 940, 1590],
+  "ottoman": [910, 1235, 1920, 1815],
+  "curtain": [0, 0, 1946, 930]
+ },
+ "targets": {"de_max": 10}
+}

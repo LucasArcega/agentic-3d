@@ -24,6 +24,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
   texturas de vegetação, pedras simplificadas) e `docs/` (conhecimento da pipeline).
 - Peça nascida dentro de um projeto que outro projeto precisar: mover para `shared/` em vez de copiar.
 - Cena aberta pela web e por padrão: `run/main_scene` em `project.godot`. Projetos hoje: `draculas_castle` (principal), `divine_triad` (templo egípcio no deserto a partir de imagem, nível 4),
+  `modular_sofa` (sofá em estúdio a partir de foto, nível 4),
   `teste_flange` (física com o estúdio), `print_parts` (peças para impressão 3D, sem cena Godot).
 
 ## Restrições (não negociáveis)

@@ -21,7 +21,8 @@ paths:
 - Texturas procedurais saem de scripts em `tools/` para `assets/generated/` (reprodutíveis com `--seed`).
   Cartões de vegetação: alfa binário, cor sangrada, cobertura ~35%.
 - Material novo = arquivo `shared/materials/<nome>.tres` seguindo os existentes (relevo: copiar `pedra.tres`).
-  Triplanar em mundo; sem depender de UV, exceto `janela` (UV de `ArchDetail`).
+  Triplanar em mundo; sem depender de UV, exceto `janela` (UV de `ArchDetail`) e os tecidos
+  `corduroy`, `curtain_fabric` e `rug_pile` (UV em metros de `tools/blender_soft_goods.py`).
 - Shaders de superfície devem funcionar no Compatibility (sem recursos só do Forward+).
 - Céu animado: `Sky.process_mode = 3` e `radiance_size = 2`.
 - Contra o sol: `fog_sun_scatter` e `volumetric_fog_anisotropy` baixos (senão a cena fica laranja e lavada).

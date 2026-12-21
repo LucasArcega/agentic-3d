@@ -77,6 +77,13 @@ exceto onde indicado.
    envelhecimento. Superfícies lisas (madeira, metal): `relief_depth` ≤ 0,01 e `moss_amount = 0`.
 3. Nomeie igual ao `mat("...")` do Sculta.
 
+## Tecidos (UV em metros)
+
+- `corduroy` e `curtain_fabric` usam `corduroy.gdshader`: canelado desenhado no tamanho real (`wale_width` em metros, 0 = liso),
+  que se dissolve na média antes de virar moiré. Precisa da malha do `tools/blender_soft_goods.py` (UV em metros).
+- `rug_pile`: fios do ladrilho de tapete; a cor vem de um mapa de retalhos no mundo (`patch_map`, 1 px = 1 cm).
+- Cena com canelado fino: `FilmFinish` sem aberração cromática (`aberration` 0), senão surgem franjas coloridas.
+
 ## Texturas geradas
 
 - Cartões de vegetação: alfa **binário** (alpha scissor) e cor "sangrada" para o fundo transparente (sem borda escura

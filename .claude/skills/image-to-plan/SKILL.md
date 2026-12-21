@@ -47,6 +47,9 @@ pelos verificadores) é lida nas réguas, nunca em px do recorte. Detalhe muito 
    medido na régua. Partes simétricas: `mirror_x` + `image_box_mirror`.
 4. `python tools/plan_check.py <json> --fit-camera`: ajusta a câmera às caixas. IoU médio < 0,5 ou várias partes fora:
    escala ou posições erradas; corrija e repita. Com o resultado bom, `--write` grava a câmera e as tabelas.
+   Foto de produto, em que nem câmera nem medidas são conhecidas: fixe só a régua e ajuste câmera **e** tamanhos juntos
+   por mínimos quadrados sobre arestas medidas em px. No `modular_sofa` a base foi de IoU 0,82 (reprovada) para 0,90,
+   com erro de até ~8 px por aresta.
 5. **Figuras** (estátua, pessoa, animal): uma caixa **por massa** (coroa, cabeça, tronco, cada braço, saia/pernas),
    nunca uma caixa só. Meça as proporções na referência e registre na §3 do md (cabeça+coroa, pescoço e ombros como
    fração da altura): `python tools/figure_rows.py <ref> --box x0,y0,x1,y1` (figura contra o céu; `--bg` para fundo

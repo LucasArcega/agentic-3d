@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shared/materials/corduroy.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.29, 0.385, 0.68, 1)
+shader_parameter/wale_width = 0.0
+shader_parameter/thread_size = 0.0016
+shader_parameter/nap_variation = 0.05
+shader_parameter/nap_scale = 3.0
+shader_parameter/roughness_base = 0.78
+shader_parameter/specular_amount = 0.3
+shader_parameter/sheen = 0.2
+shader_parameter/seam_dark = 0.12

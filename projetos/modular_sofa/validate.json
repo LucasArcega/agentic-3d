@@ -1,0 +1,16 @@
+{
+  "scene": "projetos/modular_sofa/sofa.tscn",
+  "realism_level": 4,
+  "realism_mode": "photo",
+  "shot_delay": {"desktop": 4, "web": 4},
+  "shots": [
+    {"name": "reference", "args": ["--cam=0.0,0.1214,3.686,0,0.717,0", "--fov=39.69"], "resolution": "1040x1040",
+     "ref": "projetos/modular_sofa/modelos/modular_sofa.ref.jpg", "match": "projetos/modular_sofa/modelos/modular_sofa.regions.json"},
+    {"name": "arm", "args": ["--cam=0.45,0.3,1.5,-0.75,0.5,0.3", "--fov=40"], "resolution": "1200x900"},
+    {"name": "three_quarter", "args": ["--cam=-0.6,0.3,3.6,0.1,0.35,0.3", "--fov=40"], "resolution": "1200x900"}
+  ],
+  "bench": {"args": [["--cam=0.0,0.1214,3.686,0,0.717,0", "--fov=39.69"]], "seconds": 6, "resolution": "1920x1080"},
+  "budget": {"fps_min": 23.0, "web_tris_max": 700000},
+  "image_budget": {"cast_max": 22.0},
+  "ignore_errors": ["leaked"]
+}

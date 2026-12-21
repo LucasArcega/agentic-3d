@@ -1,0 +1,177 @@
+{
+  "targets": {
+    "sofa_base": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+        "projetos/modular_sofa/modelos/tag.png"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/sofa_base.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "sofa_base"
+        ]
+      ]
+    },
+    "sofa_arms": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/sofa_arms.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "sofa_arms"
+        ]
+      ]
+    },
+    "sofa_back": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/sofa_back.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "sofa_back"
+        ]
+      ]
+    },
+    "ottoman": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/ottoman.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "ottoman"
+        ]
+      ]
+    },
+    "sofa_frame": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/sofa_frame.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "sofa_frame"
+        ]
+      ]
+    },
+    "curtain": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+        "projetos/modular_sofa/modelos/modular_sofa.ref.jpg"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/curtain.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "curtain"
+        ]
+      ]
+    },
+    "rug": {
+      "inputs": [
+        "tools/blender_soft_goods.py",
+        "projetos/modular_sofa/modelos/modular_sofa.soft.json"
+      ],
+      "outputs": [
+        "projetos/modular_sofa/gerado/rug.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "--background",
+          "--factory-startup",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_soft_goods.py",
+          "--",
+          "projetos/modular_sofa/modelos/modular_sofa.soft.json",
+          "rug"
+        ]
+      ]
+    }
+  },
+  "default": [
+    "sofa_base",
+    "sofa_arms",
+    "sofa_back",
+    "ottoman",
+    "sofa_frame",
+    "curtain",
+    "rug"
+  ],
+  "godot": true
+}

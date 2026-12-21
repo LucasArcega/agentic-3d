@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Environment" path="res://shared/env_studio_softbox.tres" id="1"]
+[ext_resource type="Script" path="res://shared/studio_softbox.gd" id="2"]
+[ext_resource type="Material" path="res://shared/materials/microcement.tres" id="3"]
+
+[sub_resource type="PlaneMesh" id="4"]
+material = ExtResource("3")
+size = Vector2(30, 30)
+
+[node name="StudioSoftbox" type="Node3D"]
+script = ExtResource("2")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("4")

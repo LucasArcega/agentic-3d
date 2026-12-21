@@ -144,6 +144,7 @@ gera a comparação referência | render | mistura.
 | [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Cena principal (desktop e web): castelo, relevo, floresta e cinemática |
 | [`divine_triad`](projetos/divine_triad/LEIAME.md) | Templo egípcio no deserto com três colossos; por ora o plano de criação feito a partir de uma imagem de referência |
 | `teste_flange` | Teste de física com o preset de estúdio |
+| `modular_sofa` | Sofá modular de cotelê em estúdio de foto, a partir de imagem (nível 4, só desktop) |
 | `print_parts` | Peças funcionais para impressão 3D (sem cena Godot; `.3mf` para uma Bambu Lab A1) |
 
 ## Estrutura

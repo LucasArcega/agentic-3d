@@ -190,6 +190,9 @@ cor; `ssim_width`; `lowpass_px`). O projeto ganha um `validate.<peca>.json` (`--
 | Sombra de detalhe raso (< ~20 cm) não aparece | `shadow_normal_bias` alto (2) empurra a sombra para fora; em prancha usar bias 0,03, normal bias 0,4, `directional_shadow_mode = 0` |
 | SSIM baixo e parado com o modelo melhorando | Textura da referência (poros) pesando: render `--clay` + `lowpass_px` igual nas duas; se continuar, medir o teto (referência × ela mesma com mediana) antes de mexer em luz |
 | Objeto transparente (partículas, vidro alfa) não aparece | O `FilmFinish` copia a tela **antes** da passada transparente e cobre a tela inteira. Dê `render_priority = 127` ao material (o FilmFinish usa 126). Alpha hash não serve: no Compatibility vira opaco |
+| Altura ou máscara guardada no UV sai invertida (tapete 3 a 4× escuro) | O exportador glTF do Blender troca V por 1 − V em **todos** os UVs, inclusive o UV2: grave `1 - v` no gerador, não corrija de novo no shader |
+| Malha gerada por numpy no Blender aparece virada do avesso | Ordem dos vértices da face: conferir a normal contra o centro da peça antes de exportar (`outward()` em `tools/blender_soft_goods.py`) |
+| Franjas coloridas em textura de linhas finas (cotelê) | Aberração cromática do `FilmFinish`: `aberration` 0 na cena |
 | Print/GI saem com o modelo antigo | Rode `--import` depois de recompilar o `.glb` (`--skip-import` do `validate.py` não reimporta) |
 | Peça solta some ou sai "enterrada" na duna | Altura calculada pelo terreno, sem o monte de areia gerado por cima: somar a altura do monte (`rocks_gen.py`, `drift()`) |
 | Manchas laranja tipo ferrugem na pedra das estátuas | Cavidades do relevo iluminadas pelo rebote laranja da areia (GI); recortar o print antes de mexer. Rachadura/lasca escurecem para tom neutro (`shade_neutral`) |
