@@ -1,0 +1,333 @@
+{
+ "_doc": "Osiris face (P6.4) from the Blender Studio planar head (CC0), fitted to the landmarks of the old primitive face in the final bust placement (chin, brow, nose tip). Run: blender -b --factory-startup --disable-autoexec --python tools/blender_face.py -- projetos/divine_triad/modelos/osiris_head.face.json",
+ "out": "projetos/divine_triad/gerado/osiris_head.glb",
+ "source": {
+  "blend": "assets/external/human_base_meshes/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
+  "object": "Head - Planar",
+  "level": 4
+ },
+ "src": {
+  "chin_z": -0.04,
+  "brow_z": 0.085,
+  "nose_tip": [
+   -0.1685,
+   0.033
+  ],
+  "cx": 1.8899
+ },
+ "dst": {
+  "chin_z": 30.25,
+  "brow_z": 34.45,
+  "nose_tip_y": 6.05,
+  "x": 0.0
+ },
+ "aspect": [
+  1.2,
+  1.05
+ ],
+ "cut_above": 35.4,
+ "smooth": [
+  2,
+  0.3
+ ],
+ "max_tris": 60000,
+ "material": "sandstone",
+ "preview_cam": {
+  "yaw": 25,
+  "pitch": 4,
+  "dist": 22,
+  "lens": 50,
+  "target": [
+   0,
+   7.5,
+   33
+  ]
+ },
+ "_doc_r3": "Round 3 (visual-reviewer osiface_r2): head ~28% larger with the chin 0.9 m lower (beard covers it), face 20% wider, nose 0.17 m forward (forehead flush with the crown band); Egyptian stylization by bx_sculpt: heavy upper lid, longer almond eye, raised brow ridge, smile corners, fuller lower lip, wider nose wings, ears splayed out. Landmarks in target space: eyes (+-0.86, 33.51), mouth z 31.46 corners x +-1.01, nose wings (+-0.47, 32.27), ears x +-3.3 z 32.3-34.2.",
+ "sculpt": [
+  {
+   "brush": "clay",
+   "front": [
+    [
+     0.42,
+     33.99
+    ],
+    [
+     0.72,
+     34.08
+    ],
+    [
+     1.02,
+     34.09
+    ],
+    [
+     1.32,
+     34.01
+    ],
+    [
+     1.5,
+     33.89
+    ]
+   ],
+   "radius": 0.22,
+   "height": 0.06,
+   "mirror": true
+  },
+  {
+   "brush": "smooth",
+   "front": [
+    [
+     0.4,
+     33.95
+    ],
+    [
+     0.8,
+     34.07
+    ],
+    [
+     1.2,
+     34.05
+    ],
+    [
+     1.5,
+     33.9
+    ]
+   ],
+   "radius": 0.24,
+   "strength": 0.6,
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "front": [
+    [
+     1.35,
+     33.86
+    ]
+   ],
+   "radius": 0.22,
+   "delta": [
+    0.12,
+    0.0,
+    0.02
+   ],
+   "mirror": true
+  },
+  {
+   "brush": "smooth",
+   "front": [
+    [
+     0.3,
+     34.52
+    ],
+    [
+     0.8,
+     34.58
+    ],
+    [
+     1.3,
+     34.55
+    ]
+   ],
+   "radius": 0.25,
+   "strength": 0.5,
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "front": [
+    [
+     1.05,
+     31.76
+    ]
+   ],
+   "radius": 0.32,
+   "delta": [
+    0.18,
+    0.0,
+    0.12
+   ],
+   "mirror": true
+  },
+  {
+   "brush": "clay",
+   "front": [
+    [
+     -0.55,
+     31.94
+    ],
+    [
+     -0.25,
+     31.99
+    ],
+    [
+     0.0,
+     31.97
+    ],
+    [
+     0.25,
+     31.99
+    ],
+    [
+     0.55,
+     31.94
+    ]
+   ],
+   "radius": 0.18,
+   "height": 0.06
+  },
+  {
+   "brush": "clay",
+   "front": [
+    [
+     -0.6,
+     31.58
+    ],
+    [
+     -0.3,
+     31.54
+    ],
+    [
+     0.0,
+     31.53
+    ],
+    [
+     0.3,
+     31.54
+    ],
+    [
+     0.6,
+     31.58
+    ]
+   ],
+   "radius": 0.2,
+   "height": 0.07
+  },
+  {
+   "brush": "grab",
+   "front": [
+    [
+     0.0,
+     32.84
+    ]
+   ],
+   "radius": 0.55,
+   "delta": [
+    0.0,
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "brush": "smooth",
+   "front": [
+    [
+     0.0,
+     33.7
+    ],
+    [
+     0.0,
+     33.3
+    ],
+    [
+     0.0,
+     32.95
+    ]
+   ],
+   "radius": 0.25,
+   "strength": 0.6
+  },
+  {
+   "brush": "inflate",
+   "front": [
+    [
+     0.5,
+     32.62
+    ]
+   ],
+   "radius": 0.32,
+   "strength": 0.5,
+   "mirror": true
+  },
+  {
+   "brush": "inflate",
+   "front": [
+    [
+     1.6,
+     33.4
+    ]
+   ],
+   "radius": 0.6,
+   "strength": 0.4,
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "front": [
+    [
+     1.85,
+     31.1
+    ]
+   ],
+   "radius": 1.0,
+   "delta": [
+    -0.2,
+    0.05,
+    0.03
+   ],
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "path": [
+    [
+     3.2,
+     10.9,
+     33.6
+    ]
+   ],
+   "radius": 1.0,
+   "delta": [
+    0.55,
+    -0.35,
+    0.0
+   ],
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "path": [
+    [
+     3.5,
+     10.9,
+     34.4
+    ]
+   ],
+   "radius": 0.55,
+   "delta": [
+    0.12,
+    0.0,
+    0.3
+   ],
+   "mirror": true
+  },
+  {
+   "brush": "grab",
+   "path": [
+    [
+     3.4,
+     10.9,
+     32.8
+    ]
+   ],
+   "radius": 0.5,
+   "delta": [
+    0.08,
+    0.0,
+    -0.22
+   ],
+   "mirror": true
+  }
+ ],
+ "_doc_r6": "Round 6 (visual-reviewer osiface_r5): face centre up (chin 30.25, brow 34.45: lower forehead under the band), beard top moved under the chin ball, jaw narrowed toward the beard, cheekbones raised, nose 1/4 less projection, mouth 1/5 wider with a fuller upper lip, ears taller and more splayed. Landmarks: eyes (+-0.89, 33.88), mouth z 31.76 corners x +-1.05, nose tip z 32.84, wings (+-0.48, 32.60), jaw corners (+-1.8, 31.1), ears x +-3.4 y 10.9 z 32.6-34.6."
+}

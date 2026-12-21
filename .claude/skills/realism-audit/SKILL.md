@@ -13,7 +13,7 @@ resolve fora da pipeline atual (ex.: Blender). Não muda nada no projeto.
    o `validate.py` pula a web e cobra o orçamento de imagem. Regras: `.claude/rules/realismo-nivel-4.md`.
 1. **Prints novos** (skill `validate`): `python tools/validate.py <p>` em segundo plano. Leia a tabela
    "Image (desktop)" do `report.md` (preto esmagado, estouro, dominante de cor): é a parte medida da auditoria. Precisa haver enquadramento de
-   perto **e** de longe; se o `validate.json` só tiver um tipo, rode `--shots=` extras com `--cam=` antes de concluir.
+   perto **e** de longe; se o `validate.json` só tiver um tipo, use um enquadramento existente com `--args="--cam=..."` e tag distinta, sem alterar o projeto antes de concluir.
    Print antigo não serve (o relatório tem que ser desta rodada, sem timeout).
 2. **Referência real** (opcional, recomendado): se o projeto imita algo real e não há `"ref"` nos shots, peça ao agente
    `reference-scout` fotos/proporções; com uma imagem de mesma câmera, use `"ref"` no `validate.json`.
@@ -45,19 +45,16 @@ resolve fora da pipeline atual (ex.: Blender). Não muda nada no projeto.
 | Entalhe único de uma superfície plana ou quase (glifos, friso, painel, inscrição) | Painel de relevo: `<painel>.relief.json` → `tools/relief_panel.py` (recorte da referência ou formas) | skill `item-match` §3 |
 | Figura com proporção errada (cabeça pequena, ombro estreito) apesar de "musculosa" | Proporção medida: `tools/figure_rows.py` → `joints`/`pose_scale` do `.body.json` | `.claude/rules/staged-match.md`, regra 7 |
 | **Detalhe fino de perto** (pedra saliente, entalhe, juntas fundas) que parallax/normal da biblioteca não dá e geometria real estoura triângulos | **Candidato Blender:** bake de malha densa → normal/AO de uma malha simples | ver "Etapa Blender" |
-| **Forma orgânica** (estátua, rosto, rocha esculpida) que o Sculta não chega nem com o `sculta-modeler` no Opus | **Candidato Blender:** escultura/remesh por script | ver "Etapa Blender" |
+| **Forma orgânica** (estátua, rosto, rocha esculpida) com volume ou anatomia inadequados | **Candidato Blender:** escultura/remesh por script | ver "Etapa Blender" |
 | Textura esticando em peça curva/irregular onde triplanar não serve | **Candidato Blender:** desdobrar UV (Smart UV Project) por script | ver "Etapa Blender" |
 
-## Regra de decisão para o Blender
-Só recomende integrar se houver **pelo menos uma lacuna de severidade alta** cuja única alavanca é "Candidato Blender".
-Se as lacunas altas se resolvem com Sculta, materiais ou preset, faça isso antes: é mais barato e já é regenerável.
+## Decisão por categoria
 
-## Etapa Blender (quando a regra acima passar)
-- Instalado: `C:\Program Files\Blender Foundation\Blender 4.5\blender.exe` (LTS, via winget; extensão MPFB para corpo humano base). Sempre `-b` (sem janela, mesma regra do
-  Godot oculto) e `--python tools/<script>.py -- <args>`; nada de abrir a interface.
-- Entra como **etapa opcional** entre o `.glb` do Sculta e o import do Godot, gravando em `projetos/<p>/gerado/`
-  (restrição 6: regenerável por comando; registrar na skill `regenerate` e em `docs/pipeline.md`).
-- Saída para o Godot: `.glb` com UV2/normal map ou textura de lightmap; materiais continuam vindo da
-  `MaterialLibrary` (restrição 3), o Blender só fornece mapas.
-- Medir antes de aceitar: `--full` (FPS do desktop) e prints. Bônus: render do mesmo `.glb` e câmera no Cycles como
-  gabarito de luz (o que um traçador de caminhos faria) para comparar com o Godot.
+Use `blender-director` para reconhecer a técnica já usada. Registre o custo de trocar de ferramenta e a menor correção que resolve o desvio. Para cada evidência indique vista, medida ou observação e incerteza.
+
+- Figura e escultura — aplique `anatomy-match` sobre malhas existentes.
+- Arquitetura — compare pontos de fuga, alinhamento, espessura e contagem de repetições em pixels homologáveis.
+- Materiais — compare dimensão física do padrão, repetição visível, rugosidade e resposta sob luz neutra e rasante.
+- Cena — avalie hierarquia visual, profundidade por planos, exposição medida e composição em relação à referência.
+
+Limite a auditoria ao diagnóstico. Inclua a checagem de desempenho e a confirmação visual na proposta.

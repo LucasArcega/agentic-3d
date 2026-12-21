@@ -35,7 +35,7 @@ camera moves in one continuous shot.
 | **279 lines** | of [Sculta](https://www.npmjs.com/package/sculta-3d) code describe the whole castle: walls, keep, roofs, window frames, balcony, gallery |
 | **2 renderers** | the same scene runs on desktop (Forward+, with GI and volumetric fog) and in the browser (WebGL 2) |
 | **100% regenerable** | terrain, erosion, trail, GI cache, pine fronds, grass and ivy textures all come from scripts in `tools/` |
-| **15 skills, 5 agents** | Claude Code drives the pipeline end to end and checks its own screenshots |
+| **30 skills, 5 agents** | Claude Code drives the pipeline end to end and checks its own screenshots |
 
 ## The castle is code
 
@@ -178,6 +178,10 @@ of [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 - **Model → scene:** `sculta-part` / `sculta-modeler` (compile-and-fix loop), `regenerate` (eval, import, GI/AO,
   validate, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`, `new-climate-preset`,
   `new-project`.
+- **Figures and anatomy (third-party, MIT):** `scenario-blender-sculpting` (headless numpy brushes: muscle and
+  planes as real geometry), `blender-sculpting` / `blender-core`, `blender-character-rigging`,
+  `blender-retopology-uv`, `blender-texture-baking`, `blender-asset-qa`, `blender-interchange-qa`,
+  `character-artist`, `sculpting`; see [docs/en/anatomy.md](docs/en/anatomy.md).
 - **Review and record:** `visual-reviewer`, `performance-meter`, `reference-scout`, `plan-verifier`, `snapshot`,
   `record-video`, `session-wrapup`, `translation-phase2`.
 </details>
@@ -189,6 +193,7 @@ of [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 | **Installation (for agents and people)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Pipeline overview, files and tools | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modeling in Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| Figure anatomy: Egyptian canon, human landmarks, sculpting skills, sources | [docs/en/anatomy.md](docs/en/anatomy.md) | [docs/anatomia.md](docs/anatomia.md) |
 | 3D printing | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materials and shaders | pending | [docs/materiais.md](docs/materiais.md) |
 | Environment presets, sky, light, GI | pending | [docs/ambiente-e-luz.md](docs/ambiente-e-luz.md) |

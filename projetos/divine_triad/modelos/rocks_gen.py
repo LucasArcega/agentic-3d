@@ -267,7 +267,7 @@ def write_debris():
     spec = {"out": "projetos/divine_triad/gerado/debris.glb", "material": "sandstone", "seed": 31, "cuts": 13,
             "rough": 0.07, "rocks": rocks}
     Path(__file__).with_name("debris.rocks.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
-    print("debris fragments:", len(rocks))
+    print("debris fragments:", len(rocks), file=sys.stderr)
 
 
 # ---- P11.7 outcrops behind side colossi

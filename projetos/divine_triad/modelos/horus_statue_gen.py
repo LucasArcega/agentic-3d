@@ -260,20 +260,48 @@ for sg in (-1, 1):  # V lower edge: cut below z = 10.85 + 0.36|x|
 part("collar", col, "P5.1 broad collar: shell over the chest and shoulders, V lower edge, raised stripes")
 
 # ---------- P5.2 pectoral: ankh over open wings ----------
-# box 1.5 x 0.12 x 1.0 at (0, -0.76), z0 9.95. Front face y -0.82; the back runs into the chest (y -0.62) because the
-# chest is 4 cm behind the plate at the wings and 18 cm behind it at the foot of the ankh.
-PZ, PYF = 9.95, -0.82
-wings = [(-0.75, 10.52), (-0.5, 10.40), (-0.25, 10.33), (0.0, 10.30), (0.25, 10.33), (0.5, 10.40), (0.75, 10.52),
-         (0.75, 10.60), (0.55, 10.74), (0.3, 10.80), (0.1, 10.72), (0.0, 10.68), (-0.1, 10.72), (-0.3, 10.80),
-         (-0.55, 10.74), (-0.75, 10.60)]
-ankh = [(-0.05, 0.0), (0.05, 0.0), (0.05, 0.55), (0.15, 0.55), (0.15, 0.65), (0.06, 0.65)] + \
-       [(0.12 * math.sin(a), 0.83 - 0.17 * math.cos(a)) for a in [math.radians(30 + 300 * k / 16) for k in range(17)]] + \
-       [(-0.06, 0.65), (-0.15, 0.65), (-0.15, 0.55), (-0.05, 0.55)]
-hole = list(reversed([(0.06 * math.sin(a), 0.84 - 0.10 * math.cos(a)) for a in [2 * math.pi * k / 12 for k in range(12)]]))
-part("ankh", ["extrude2d(%s, %.3f, %.3f) | rot(90,0,0)" % (P2(wings), 0.62, -PYF - 0.02),
-              "add(extrude2d(%s, %.3f, %.3f, holes=[%s]) | rot(90,0,0))" % (
-                  P2([(x, PZ + z) for x, z in ankh]), 0.63, -PYF, P2([(x, PZ + z) for x, z in hole]))],
-     "P5.2 pectoral: ankh over open wings on the chest")
+# Scale from the front study. Fit the mount to the posed skin instead of letting it
+# disappear into the raised pectorals. The wing tips sweep up toward the collar.
+PZ = 10.055
+mount = max(-body_front(x, z) for x in [-0.65, -0.4, -0.2, 0, .2, .4, .65]
+            for z in [10.4, 10.53, 10.66, 10.79]) + .042
+
+
+def plaque(points, near, far, holes=()):
+    """Extrude in the anterior direction, X/Z drawing plane."""
+    loops = ", holes=[%s]" % ",".join(P2(loop) for loop in holes) if holes else ""
+    return "extrude2d(%s, %.3f, %.3f%s) | rot(90,0,0)" % (P2(points), near, far, loops)
+
+
+# The base follows the fan, so no rectangular ledge appears below the feathers.
+wing = [(0.025, 10.42), (0.23, 10.405), (0.39, 10.43), (0.53, 10.50),
+        (0.67, 10.645), (0.755, 10.843), (0.58, 10.758), (0.39, 10.706),
+        (0.20, 10.70), (0.025, 10.612)]
+for sign, side in ((1, "left"), (-1, "right")):
+    def mirror(points):
+        return [(sign * x, z) for x, z in points[::sign]]
+
+    layers = [plaque(mirror(wing), .58, mount)]
+    # Primaries fan out from the shoulder of each wing, separated by fine valleys.
+    for i in range(6):
+        t = i / 5
+        x, z = .207 + .091 * i, 10.39 + .25 * t ** 2
+        root = (.115 + .079 * i, 10.59 + .128 * t)
+        vane = [(x-.035, z+.023), (x-.018, z), (x+.02, z+.002),
+                (x+.038, z+.034), (root[0]+.024, root[1]), (root[0]-.022, root[1])]
+        part(f"feather_{side}_{i}", [plaque(mirror(vane), mount-.061-.003*i, mount+.035+.005*i)], "P5.2 primary")
+    part("wing_rim_"+side, [plaque(mirror([(.08,10.59),(.24,10.552),(.42,10.59),(.59,10.682),
+                                               (.75,10.83),(.56,10.746),(.31,10.68),(.18,10.69)]),
+                                      mount-.025, mount+.079)], "P5.2 leading edge")
+    part("wing_"+side, layers, "P5.2 swept feather tiers")
+
+# Flared foot, shouldered crossbar and open teardrop loop.
+ankh = [(-.075,0),(.075,0),(.047,.496),(.20,.477),(.20,.583),(.074,.575)]
+ankh += [(.163*math.sin(a),.774-.212*math.cos(a)) for a in
+         [math.radians(27 + 306*i/32) for i in range(33)]]
+ankh += [(-.074,.575),(-.20,.583),(-.20,.477),(-.047,.496)]
+eye = [(.098*math.sin(a), PZ+.786+.129*math.cos(a)) for a in [2*math.pi*i/24 for i in range(24)]]
+part("ankh", [plaque([(x,PZ+z) for x,z in ankh], .625, mount+.14, [eye])], "P5.2 loop and tapered pendant")
 
 # ---------- P4.2 belt with sun disc ----------
 # box 2.16 x 1.65 x 0.38 at (0, 0.02), z0 8.98; dips ~0.15 m to the front. Band 0.22 high, superellipse

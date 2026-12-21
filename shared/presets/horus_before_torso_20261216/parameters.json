@@ -1,0 +1,13 @@
+{
+  "created": "2026-12-16T15:33:28.673378-03:00",
+  "files": {
+    "projetos/divine_triad/modelos/horus_statue_body.body.json": "e7f1bd27bc2597767a6634e08894b3a8d2736bee2e2bdbd49044f189f4af775a",
+    "projetos/divine_triad/gerado/horus_statue_body.glb": "222471d43d89120abae0e7e8f2f382f79773853bdfd0b336ad5ac87bc039e9f4",
+    "projetos/divine_triad/gerado/horus_statue_body.sections.json": "2925828e15ccb42939f0f64670eacf91ee82ee73c83863983e841caebef72842",
+    "projetos/divine_triad/modelos/horus_statue_gen.py": "acda14d5064dda51a98d29943904974a639158ebe14b081b35976fc421577b02",
+    "projetos/divine_triad/modelos/horus_statue.sculta": "34b3941445f6196bd712d59df7d59d37bfe93f605b4cbef1edc2d3a65dd32afd",
+    "projetos/divine_triad/modelos/horus_statue.glb": "20933653e4259200580135f1b0569bcb9d272eb5c8c1333f8ac44862b05dc43d",
+    "projetos/divine_triad/gerado/horus_statue_relief.glb": "37cce378163dbca7d491d53aa1774931369967424cbad2178fa1bbbf3c4db6b1",
+    "projetos/divine_triad/modelos/horus_statue.project.json": "be62cbf42cf47651770883a59899f2326d5f5aad1aa41b717b557a9fb90bc949"
+  }
+}

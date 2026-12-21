@@ -3,6 +3,12 @@
 Cena de teste de física com o estúdio: flanges modeladas no Sculta caem sobre o chão do `shared/studio.tscn`, com
 câmera orbitando devagar. Serve para conferir modelo Sculta → Godot, materiais metálicos e física.
 
+## Build incremental
+
+Na raiz, confira a sequência com `python tools/build.py teste_flange --dry-run`.
+Exemplo de execução pelo manifesto `build.json` — `python tools/build.py teste_flange --changed --validate`.
+Na primeira execução os alvos selecionados são gerados. Veja [dependências e recuperação](../../docs/workflows.md).
+
 ## Arquivos
 
 | Caminho | O quê |

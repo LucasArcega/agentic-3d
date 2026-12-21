@@ -17,6 +17,8 @@ Spec (Sculta / Blender axes: Z up, front = -y; metres; coordinates relative to "
                        squash scales each ball (e.g. [0.7, 1, 1] = laterally flattened beak)
   spheres        [{"at", "r"}] separate solid spheres joined after meshing (eyeballs)
   tori           [{"at", "R", "r", "rot"}] separate rings (eye rims)
+  surfaces       loft or sweep rows, optional mirror, rot, at and strokes (tools/organic_surface.py)
+  strokes        local normal displacement on the fused base only
   smooth         Laplacian smoothing passes on the metaball mesh (default 2)
   max_tris       decimate cap
   material       material name for MaterialLibrary (e.g. "sandstone_fine")
@@ -37,6 +39,46 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def repo(p):
     return p if os.path.isabs(p) else os.path.join(REPO, p)
+
+
+def features(spec, base, origin):
+    """Keep the original path unchanged for legacy specs."""
+    if not spec.get("surfaces") and not spec.get("strokes"):
+        return []
+    import numpy as np
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from organic_surface import rings, refine
+
+    def carve(mesh, strokes, offset):
+        if not strokes:
+            return
+        mesh.update()
+        pos = np.array([v.co[:] for v in mesh.vertices]) - offset
+        normals = np.array([v.normal[:] for v in mesh.vertices])
+        coords = refine(pos, normals, strokes) + offset
+        mesh.vertices.foreach_set("co", coords.astype("f").ravel())
+        mesh.update()
+
+    carve(base.data, spec.get("strokes"), np.array(origin[:]))
+    parts = []
+    for feature in spec.get("surfaces", []):
+        verts, faces = rings(feature)
+        rotation = Euler([math.radians(a) for a in feature.get("rot", (0, 0, 0))]).to_matrix()
+        local = verts @ np.array(rotation).T + feature.get("at", (0, 0, 0))
+        for side in (1, -1) if feature.get("mirror") else (1,):
+            name = feature["name"]
+            mesh = bpy.data.meshes.new(name)
+            mesh.from_pydata(local.tolist(), [], faces)
+            carve(mesh, feature.get("strokes"), 0)
+            if side < 0:
+                for v in mesh.vertices:
+                    v.co.x *= -1
+                mesh.flip_normals()
+            obj = bpy.data.objects.new(name, mesh)
+            bpy.context.scene.collection.objects.link(obj)
+            obj.location = origin
+            parts.append(obj)
+    return parts
 
 
 def build(spec):
@@ -83,7 +125,7 @@ def build(spec):
     bm.to_mesh(me)
     bm.free()
 
-    parts = [out]
+    parts = [out] + features(spec, out, o)
     for s in spec.get("spheres", []):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=s["r"], location=o + Vector(s["at"]), segments=32, ring_count=16)
         parts.append(bpy.context.active_object)

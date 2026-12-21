@@ -1,6 +1,6 @@
 ---
 name: session-wrapup
-description: Use at the end of a work session, after a feature lands, or when the user asks to wrap up, register or document what was done - writes projetos/<p>/sessoes/<date>-<topic>.md and propagates each learning to docs/, .claude/rules/, the project LEIAME.md and docs/en.
+description: Record the current project session, measured iterations, decisions and reusable lessons at wrap-up.
 ---
 
 # Fechar a sessão
@@ -48,3 +48,5 @@ de `docs/en/translation-plan.md` (regra `.claude/rules/idioma.md`).
 
 ## 4. Fechar
 Conferir com `git status` o que entrou. Commit e push só se o usuário pedir.
+
+Use `python tools/session_report.py <projeto> --last 1` para obter as rodadas mais recentes a partir dos históricos de build e validação. Selecione só as da sessão atual. Confira o run_id, comando, artefatos, duração e erros antes de incorporar. Complete com decisões, comparação dos números, fontes, pendências e próximos passos. Não reproduza argumentos privados.

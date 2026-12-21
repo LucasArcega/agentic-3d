@@ -64,6 +64,8 @@ import argparse
 import json
 import os
 import re
+import uuid
+import shutil
 import subprocess
 import sys
 import time
@@ -81,6 +83,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GODOT = Path(os.environ.get("LOCALAPPDATA", "")) / (
     "Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/"
     "Godot_v4.7.2-stable_win64_console.exe")
+if not DEFAULT_GODOT.exists():
+    DEFAULT_GODOT = Path(shutil.which("godot_console") or shutil.which("godot") or DEFAULT_GODOT).resolve()
 ERROR_RE = re.compile(r"SCRIPT ERROR|SHADER ERROR|Parse Error|Failed to load|Cannot open|^ERROR:", re.M)
 WEB = ["--rendering-method", "gl_compatibility"]
 # Level-4 image budget (calibrated 2026-12-10 on the castle, whose close shots had 25-34% crushed blacks and a
@@ -116,7 +120,7 @@ class Run:
         self.show = show
         self.ignore = ignore
         self.errors: list[str] = []
-        self.lines: list[str] = []
+        self.commands = []
 
     def godot_run(self, label: str, engine_args: list[str], user_args: list[str], timeout: int = 300) -> str:
         cmd = [self.godot, "--path", str(ROOT), *engine_args]
@@ -124,8 +128,12 @@ class Run:
             cmd += ["--", *user_args]
         t0 = time.time()
         try:
-            out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                 timeout=timeout, **hidden_window(self.show)).stdout
+            self.commands.append(cmd)
+            result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                 timeout=timeout, **hidden_window(self.show))
+            out = result.stdout + "\n" + result.stderr
+            if result.returncode:
+                self.errors.append(f"{label}: exit {result.returncode} — {out.strip()[-600:]}")
         except subprocess.TimeoutExpired:
             self.errors.append(f"{label}: timeout after {timeout} s")
             return ""
@@ -153,7 +161,9 @@ def contact_sheet(rows: list[tuple[str, list[Path | None]]], cols: list[str], ou
         for c, p in enumerate(paths):
             draw.text((c * w + 8, y + 5), f"{name} - {cols[c]}", fill=(230, 230, 230), font=font)
             if p and p.exists():
-                sheet.paste(Image.open(p).convert("RGB").resize((w, h)), (c * w, y + pad))
+                with Image.open(p) as original:
+                    tile = ImageOps.contain(original.convert("RGB"), (w, h))
+                    sheet.paste(tile, (c * w + (w - tile.width) // 2, y + pad + (h - tile.height) // 2))
             else:
                 draw.text((c * w + 8, y + pad + h // 2), "(missing)", fill=(220, 80, 80), font=font)
     sheet.save(out)
@@ -365,6 +375,9 @@ def main() -> int:
     ap.add_argument("--config", default="", help="config file in the project folder instead of validate.json")
     a = ap.parse_args()
 
+    for value in (a.project, a.config, a.tag):
+        if value and (not re.fullmatch(r"[\w.-]+", value) or value in (".", "..")):
+            ap.error(f"invalid path component: {value}")
     cfg_path = ROOT / "projetos" / a.project / (a.config or "validate.json")
     if not cfg_path.exists():
         print(f"missing {cfg_path}", file=sys.stderr)
@@ -378,6 +391,31 @@ def main() -> int:
         out_dir /= a.tag
     extra_args = a.args.split()
     out_dir.mkdir(parents=True, exist_ok=True)
+    result_path = out_dir / "result.json"
+    result_path.unlink(missing_ok=True)
+    level = int(cfg.get("realism_level", 0))
+    desktop_only = level >= 4
+    shots = cfg.get("shots", [{"name": "default", "args": []}])
+    names = {s["name"] for s in shots}
+    if not shots or len(names) != len(shots) or any(not re.fullmatch(r"[\w.-]+", n) for n in names):
+        ap.error("expected unique shot names")
+    if a.shots:
+        wanted = set(a.shots.split(","))
+        if wanted - names:
+            ap.error(f"unknown shots: {sorted(wanted - names)}")
+        shots = [s for s in shots if s["name"] in wanted]
+    if desktop_only and (a.only == "web" or a.export):
+        ap.error("desktop-only project: no web shots or export")
+    if a.export:
+        main_scene = re.search(r'^run/main_scene="res://([^"]+)"', (ROOT / "project.godot").read_text(encoding="utf8"), re.M)
+        if not main_scene or main_scene[1] != scene.removeprefix("res://"):
+            ap.error("export would launch a different main scene")
+    run_id = uuid.uuid4().hex
+    artifacts = {}
+    metrics = {}
+    def relative(path):
+        return path.relative_to(ROOT).as_posix()
+
     run = Run(a.godot, cfg.get("ignore_errors", []), a.show)
     report: list[str] = [f"# Validation: {a.project}", "", f"Scene: `{scene}`",
                          *([f"Extra args: `{a.args}`"] if extra_args else []), ""]
@@ -393,13 +431,7 @@ def main() -> int:
                                         f"--shot-delay={cfg.get('bake_delay', 60)}"], timeout=900)
 
     # shots: desktop and web of the same framing run side by side
-    shots = cfg.get("shots", [{"name": "default", "args": []}])
-    if a.shots:
-        wanted = a.shots.split(",")
-        shots = [s for s in shots if s["name"] in wanted]
-    level = int(cfg.get("realism_level", 0))
     mode = cfg.get("realism_mode", "photo")
-    desktop_only = level >= 4
     renderers = [a.only] if a.only else (["desktop"] if desktop_only else ["desktop", "web"])
     if desktop_only:
         report += [f"Realism level {level}: desktop only (no web shots, web triangles or web export).", ""]
@@ -412,21 +444,28 @@ def main() -> int:
         png.unlink(missing_ok=True)
         engine = ([] if r == "desktop" else WEB) + (["--resolution", s["resolution"]] if s.get("resolution") else []) + [scene]
         user = ["--mute", *s.get("args", []), *extra_args, f"--shot={png}", f"--shot-delay={delay[r]}"]
-        n_err = len(run.errors)
-        run.godot_run(f"{s['name']} {r}", engine, user, timeout=120)
-        if not png.exists() and run.errors[n_err:] and "timeout" in run.errors[-1]:
-            del run.errors[n_err:]  # one retry: a first run right after an import has hung once
-            run.godot_run(f"{s['name']} {r} (retry)", engine, user, timeout=120)
+        worker = Run(a.godot, run.ignore, a.show)
+        worker.godot_run(f"{s['name']} {r}", engine, user, timeout=120)
+        if not png.exists() and worker.errors and "timeout" in worker.errors[-1]:
+            worker.errors.pop()
+            worker.godot_run(f"{s['name']} {r} (retry)", engine, user, timeout=120)
         if not png.exists():
-            run.errors.append(f"{s['name']} {r}: no image written")
-        return png
+            worker.errors.append(f"{s['name']} {r}: no image written")
+        return png, worker
 
     jobs = [(s, r) for s in shots for r in renderers]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        pngs = list(pool.map(shot, jobs))
+        pngs = []
+        for png, worker in pool.map(shot, jobs):
+            pngs.append(png)
+            run.commands.extend(worker.commands)
+            run.errors.extend(worker.errors)
     rows = [(s["name"], [pngs[i * len(renderers) + k] for k in range(len(renderers))]) for i, s in enumerate(shots)]
     if rows:
         contact_sheet(rows, renderers, out_dir / "contact.png")
+        artifacts["contact"] = relative(out_dir / "contact.png")
+        artifacts["shots"] = {p.stem: relative(p) for p in pngs if p.exists()}
+        artifacts["pairs"] = {}
         report += ["## Shots", "", f"Contact sheet: `{(out_dir / 'contact.png').relative_to(ROOT).as_posix()}`", ""]
         for i, s in enumerate(shots):
             ref = ROOT / s["ref"] if s.get("ref") else None
@@ -440,6 +479,7 @@ def main() -> int:
                 if png.exists():
                     cmp = out_dir / f"{s['name']}_{r}_vs_ref.png"
                     ref_compare(ref, png, cmp)
+                    artifacts[cmp.stem] = relative(cmp)
                     report.append(f"Reference comparison: `{cmp.relative_to(ROOT).as_posix()}`")
         report.append("")
         if any(s.get("ref") and s.get("match") for s in shots):
@@ -468,6 +508,7 @@ def main() -> int:
                 m = match_metrics(ROOT / s["ref"], png, spec, ovl)
                 report += [f"Shot `{s['name']}`, overlay `{ovl.relative_to(ROOT).as_posix()}` (red = only in the "
                            "reference, green = only in the render)", "", "| measure | value | target |", "|---|---|---|"]
+                data = metrics.setdefault("match", {})[s["name"]] = dict(m, overlay=relative(ovl))
                 for name, v in m["iou"].items():
                     report.append(f"| silhouette {name} (IoU) | {v:.2f} | >= {tg['iou_min']} |")
                     if v < tg["iou_min"]:
@@ -484,6 +525,8 @@ def main() -> int:
                 ldir = out_dir / f"{s['name']}_lines"
                 inner = {"bg_tol": spec.get("bg_tol", 40)} if spec.get("lines") == "inner" else None
                 ln = canny_compare(ROOT / s["ref"], png, spec.get("items", {}), ldir, inner=inner)
+                data["lines"] = ln
+                data["lines_dir"] = relative(ldir)
                 report.insert(len(report) - 1, f"| lines (Canny F1, whole image) | {ln['full']['f1']:.2f} | "
                               f"{'>= ' + str(tg['lines_f1_min']) if 'lines_f1_min' in tg else 'report'} |")
                 if "lines_f1_min" in tg and ln["full"]["f1"] < tg["lines_f1_min"]:
@@ -494,6 +537,7 @@ def main() -> int:
                 # grid, SSIM by scale
                 mdir = out_dir / f"{s['name']}_maps"
                 cm = control_compare(ROOT / s["ref"], png, spec.get("items", {}), mdir, de_max=tg["de_max"])
+                data["maps_dir"] = relative(mdir)
                 report += [f"Structure maps `{mdir.relative_to(ROOT).as_posix()}/` (segments_overlay.png: red = straight "
                            "edge only in the reference; color_grid_de.png: dE per cell with its largest axis, render - "
                            "reference):", ""] + control_report(cm, tg["de_max"])
@@ -501,10 +545,12 @@ def main() -> int:
                     sheet = out_dir / f"{s['name']}_items.png"
                     im = item_metrics(ROOT / s["ref"], png, spec["items"], sheet)
                     pdir = out_dir / f"{s['name']}_pairs"
-                    item_pairs(ROOT / s["ref"], png, spec["items"], pdir, inner=inner)
+                    pairs = item_pairs(ROOT / s["ref"], png, spec["items"], pdir, inner=inner)
                     report += [f"Crop pairs for the visual-reviewer in `compare` mode (one item per call): "
                                f"`{pdir.relative_to(ROOT).as_posix()}/<item>_pair.png`", ""]
+                    artifacts["pairs"][s["name"]] = {key: relative(path) for key, path in pairs.items()}
                     sil = {}
+                    data.update(items=im, item_sheet=relative(sheet), silhouettes=sil)
                     if spec.get("silhouette") == "background":  # flat backdrop: silhouette IoU inside each item box
                         ra = Image.open(ROOT / s["ref"]).convert("RGB")
                         ma = figure_mask(ra, spec.get("bg_tol", 40), 0)
@@ -530,6 +576,7 @@ def main() -> int:
             if not png.exists():
                 continue
             m = image_metrics(png)
+            metrics.setdefault("image", {})[s["name"]] = m
             report.append(f"| {s['name']} | {m['black_pct']:.1f} | {m['clip_pct']:.1f} | {m['cast']:.1f} | {m['chroma_mid']:.1f} |")
             for key in ("black_pct", "clip_pct", "cast", "chroma_mid"):
                 limit = img_budget.get(f"{key}_max")
@@ -552,6 +599,7 @@ def main() -> int:
                 run.errors.append(f"bench {extra}: no BENCH line")
                 continue
             fps, low, gpu = map(float, m.groups())
+            metrics.setdefault("bench", []).append(dict(args=extra, fps=fps, low=low, gpu_ms=gpu))
             report.append(f"| {' '.join(extra)} | {fps:.1f} | {low:.1f} | {gpu:.1f} |")
             if fps < budget.get("fps_min", 0):
                 run.errors.append(f"bench {extra}: {fps:.1f} fps < budget {budget['fps_min']}")
@@ -561,6 +609,7 @@ def main() -> int:
             m = re.search(r"TRIS total=(\d+)", out)
             if m:
                 tris = int(m.group(1))
+                metrics["web_tris"] = tris
                 report += ["", f"Web triangles: {tris:,}".replace(",", ".")]
                 if tris > budget.get("web_tris_max", 1 << 62):
                     run.errors.append(f"web tris {tris} > budget {budget['web_tris_max']}")
@@ -568,13 +617,17 @@ def main() -> int:
                 run.errors.append("tris web: no TRIS line")
         report.append("")
 
-    if a.export and desktop_only:
-        report += ["Web export skipped: realism level 4 is desktop only.", ""]
-    elif a.export:
+    if a.export and not run.errors:
         print("export web", flush=True)
+        files = [ROOT / "build/web" / ("index." + ext) for ext in ("html", "pck", "js", "wasm")]
+        files[0].parent.mkdir(parents=True, exist_ok=True)
+        before = {p: p.stat().st_mtime_ns for p in files if p.exists()}
         run.godot_run("export web", ["--headless", "--export-release", "Web", "build/web/index.html"], [], timeout=900)
         pck = ROOT / "build/web/index.pck"
-        if pck.exists():
+        if any(not p.is_file() or not p.stat().st_size or before.get(p) == p.stat().st_mtime_ns for p in files):
+            run.errors.append("web export missing, empty or stale")
+        elif not run.errors:
+            artifacts["web"] = {p.name: p.stat().st_size for p in files}
             report += [f"Web export: `build/web/` ({pck.stat().st_size / 1e6:.0f} MB pck)", ""]
 
     report += ["## Result", ""]
@@ -583,6 +636,15 @@ def main() -> int:
     (out_dir / "report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     print("\n".join(report[report.index("## Result"):]))
     print(f"\nreport: {(out_dir / 'report.md').relative_to(ROOT).as_posix()}")
+    artifacts["report"] = relative(out_dir / "report.md")
+    result = dict(run_id=run_id, project=a.project, scene=scene, config=relative(cfg_path), tag=a.tag,
+                  renderers=renderers, level=level, commands=run.commands, artifacts=artifacts, metrics=metrics,
+                  errors=run.errors, ok=not run.errors, seconds=round(time.time() - t_start, 2))
+    payload = json.dumps(result, default=lambda x: x.tolist(), allow_nan=False)
+    result_path.write_text(payload, encoding="utf8")
+    with (ROOT / "build/validate" / a.project / "history.jsonl").open("a", encoding="utf8") as log:
+        print(payload, file=log)
+    print(f"result: {relative(result_path)} ({run_id})")
     return 1 if run.errors else 0
 
 

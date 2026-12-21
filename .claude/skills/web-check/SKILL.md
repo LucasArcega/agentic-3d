@@ -9,8 +9,8 @@ Referência: `docs/validacao-e-exportacao.md` (seção "Web") e `docs/desempenho
 O print do `validate.py` em Compatibility não pega erros de carregamento, de cache nem o FPS do navegador.
 
 ## Passos
-1. Exportar (headless, sem janela): `python tools/validate.py <p> --skip-import --export --shots=<um>`.
-   Conferir o tamanho do `.pck` no `report.md` (castelo ~62–89 MB; salto grande = algo entrou sem querer: revisar
+1. Confira nível < 4 e igualdade de scene com run/main_scene. Se divergir, pare sem trocar a cena global. Exporte com `python tools/validate.py <p> --export --shots=<um>`. Prossiga somente com exit 0, run_id novo, ok, projeto e cena corretos e os quatro arquivos em artifacts.web no result.json atual. Sem templates ou com saída antiga, pare antes de servir.
+   Conferir o tamanho do `.pck` no `report.md` (salto grande = algo entrou sem querer: revisar
    `exclude_filter` em `export_presets.cfg`). Editar esse arquivo sem BOM (nunca `Set-Content -Encoding utf8`).
 2. Servir: `preview_start` com `{name: "agentic-3d-web"}` (`.claude/launch.json`, porta 8060).
 3. Abrir `http://localhost:8060/?v=<N>` com N novo a cada exportação (o navegador guarda o `.pck`).

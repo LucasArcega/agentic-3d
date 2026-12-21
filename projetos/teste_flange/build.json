@@ -1,0 +1,28 @@
+{
+  "targets": {
+    "flange": {
+      "inputs": [
+        "projetos/teste_flange/modelos/flange.sculta"
+      ],
+      "outputs": [
+        "projetos/teste_flange/modelos/flange.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/teste_flange/modelos/flange.glb",
+          "projetos/teste_flange/modelos/flange.sculta"
+        ]
+      ]
+    }
+  },
+  "default": [
+    "flange"
+  ],
+  "godot": true
+}

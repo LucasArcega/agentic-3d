@@ -1,0 +1,8 @@
+{
+  "references": {
+    "front": "projetos/divine_triad/modelos/horus_statue.front.ref.png",
+    "back": "projetos/divine_triad/modelos/horus_statue.back.ref.png",
+    "profile": "projetos/divine_triad/modelos/horus_statue.right.ref.png",
+    "opposite": "projetos/divine_triad/modelos/horus_statue.left.ref.png"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "targets": {
+    "castelo": {
+      "inputs": [
+        "projetos/draculas_castle/modelos/castelo.sculta"
+      ],
+      "outputs": [
+        "projetos/draculas_castle/modelos/castelo.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/draculas_castle/modelos/castelo.glb",
+          "projetos/draculas_castle/modelos/castelo.sculta"
+        ]
+      ]
+    },
+    "terrain": {
+      "inputs": [
+        "tools/gen_terrain.py"
+      ],
+      "outputs": [
+        "projetos/draculas_castle/gerado/terrain.bin",
+        "projetos/draculas_castle/gerado/terrain_flow.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/gen_terrain.py",
+          "--out",
+          "projetos/draculas_castle/gerado"
+        ]
+      ]
+    },
+    "trail": {
+      "inputs": [
+        "tools/gen_path.py",
+        "projetos/draculas_castle/gerado/terrain.bin"
+      ],
+      "outputs": [
+        "projetos/draculas_castle/gerado/terrain_path.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/gen_path.py",
+          "--dir",
+          "projetos/draculas_castle/gerado",
+          "--from=13.5,7.9",
+          "--to=-125,-80",
+          "--avoid=-13,-11,21,6.8"
+        ]
+      ]
+    },
+    "ground_cover": {
+      "inputs": [
+        "tools/gen_ground_cover.py"
+      ],
+      "outputs": [
+        "assets/generated/fern.png",
+        "assets/generated/grass_tuft.png",
+        "assets/generated/ivy.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/gen_ground_cover.py"
+        ]
+      ]
+    },
+    "pine_frond": {
+      "inputs": [
+        "tools/gen_pine_frond.py"
+      ],
+      "outputs": [
+        "assets/generated/pine_frond.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/gen_pine_frond.py"
+        ]
+      ]
+    }
+  },
+  "default": [
+    "castelo",
+    "terrain",
+    "trail",
+    "ground_cover",
+    "pine_frond"
+  ],
+  "godot": true,
+  "bake": true
+}

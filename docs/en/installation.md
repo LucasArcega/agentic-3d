@@ -31,7 +31,7 @@ paste:
 |---|---|---|---|---|
 | Git | any | clone the repository | yes | `winget install -e --id Git.Git` |
 | Python | 3.10+ | `tools/*.py` (validation, terrain, textures, checks) | yes | `winget install -e --id Python.Python.3.12` |
-| numpy, Pillow | recent | generators and checks in `tools/` | yes | `python -m pip install numpy Pillow` |
+| numpy, Pillow, scipy, PyYAML | recent | generators and checks in `tools/` | yes | `python -m pip install numpy Pillow scipy PyYAML` |
 | Node.js | 18+ (LTS) | Sculta (`npx -y sculta-3d`) and the MCP servers | yes | `winget install -e --id OpenJS.NodeJS.LTS` |
 | Godot | **4.7.2** exactly | engine, scene, screenshots, export | yes | `winget install -e --id GodotEngine.GodotEngine --version 4.7.2` |
 | Godot 4.7.2 export templates | 4.7.2 | web build (`--export-release "Web"`) | web only | see step 5 |
@@ -55,7 +55,7 @@ winget install -e --id Python.Python.3.12
 Open a new terminal, then:
 
 ```powershell
-python -m pip install numpy Pillow
+python -m pip install numpy Pillow scipy PyYAML
 ```
 
 Check: `python --version` prints 3.10 or later. If `python` opens the Microsoft Store, use `py` instead of `python`

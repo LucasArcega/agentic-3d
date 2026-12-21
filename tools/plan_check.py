@@ -13,7 +13,7 @@ Usage:
                   <!-- parts:begin --> and <!-- parts:end -->
   --model-plans   write one sub-plan per model: modelos/<model>.plano.md, or <model>.model.plano.md when the model
                   has the piece's own name (its parts, materials and imperfection
-                  lines), the specification handed to sculta-modeler
+                  lines), including the selected backend and dependencies
 
 Checks:
   - unique ids, children (P1.4.a) have a parent, every material used and defined
@@ -134,8 +134,51 @@ def related(a, b, by_id):
     return False
 
 
+BACKENDS = {"sculta", "blender_figure", "blender_face", "blender_sculpt", "blender_rocks",
+            "blender_brush", "blender_soft_goods", "relief_panel", "project_relief", "asset", "bake_maps"}
+
+
+def production(plan):
+    """Topological order. Old plans without a production table remain valid."""
+    models = list(dict.fromkeys(p.get("model", "scene") for p in plan["parts"]))
+    table = plan.get("production", {})
+    if not isinstance(table, dict):
+        raise ValueError("production must be an object")
+    routes = {}
+
+    def add(name, stack):
+        if not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", name):
+            raise ValueError(f"invalid model name {name}")
+        if name in routes:
+            return
+        if name in stack or (name not in table and (name not in models or "production" in plan)):
+            raise ValueError(f"missing or circular route: {stack + [name]}")
+        spec = table.get(name, dict(backend="sculta", source=f"modelos/{name}.sculta", output=f"modelos/{name}.glb"))
+        if not isinstance(spec, dict) or not isinstance(spec.get("backend"), str) or spec["backend"] not in BACKENDS:
+            raise ValueError(f"{name}: unsupported backend")
+        for field in ("source", "output"):
+            path = spec.get(field)
+            if not isinstance(path, str) or not path or Path(path).anchor or ".." in Path(path).parts:
+                raise ValueError(f"{name}: invalid {field}")
+        for field in ("references", "validation", "depends_on"):
+            values = spec.get(field, [])
+            if not isinstance(values, list) or not all(isinstance(v, str) for v in values):
+                raise ValueError(f"{name}: invalid {field}")
+        for dep in spec.get("depends_on", []):
+            add(dep, stack + [name])
+        routes[name] = spec
+
+    for model in models + list(table):
+        add(model, [])
+    return routes
+
+
 def check(plan):
     errors, warns, info = [], [], []
+    try:
+        production(plan)
+    except ValueError as error:
+        errors.append(str(error))
     parts = plan["parts"]
     by_id = {}
     for p in parts:
@@ -315,7 +358,8 @@ def model_plans(json_path, plan):
     lines = text.splitlines()
     out_dir = json_path.parent
     written = []
-    for m in dict.fromkeys(p.get("model", "scene") for p in plan["parts"]):
+    routes = production(plan)
+    for m, route in routes.items():
         parts = [p for p in plan["parts"] if p.get("model", "scene") == m]
         ids = [p["id"] for p in parts]
         mats = sorted({p.get("material") for p in parts if p.get("material")})
@@ -328,10 +372,17 @@ def model_plans(json_path, plan):
         body = [f"# Sub-plano: `{m}`", "",
                 f"Gerado por `tools/plan_check.py --model-plans` a partir de `{json_path.name}` (não editar à mão).",
                 f"Plano geral: `{md.name}` (materiais, aparência, ordem de construção).", "",
-                f"Arquivo Sculta: `modelos/{m}.sculta` → `modelos/{m}.glb`. Coordenadas do plano geral (Sculta, m, Z-up,",
+                f"Técnica `{route['backend']}` · `{route['source']}` → `{route['output']}`",
+                *[f"- {key} — {', '.join(route[key])}" for key in ("depends_on", "references", "validation") if route.get(key)],
+                "", "Coordenadas do plano geral (Sculta, m, Z-up,",
                 "frente = −y); se o modelo for instanciado em outro lugar, subtraia a origem do grupo.", "",
-                "## Partes", "", *parts_table(parts), "",
-                "## Materiais", "", *[f"- `{x}`: {plan.get('materials', {}).get(x, '')}" for x in mats], ""]
+                "## Partes", ""]
+        if parts:
+            body += [*parts_table(parts), "", "## Materiais", "",
+                     *[f"- `{x}`: {plan.get('materials', {}).get(x, '')}" for x in mats], ""]
+        else:
+            parents = [name for name, spec in routes.items() if m in spec.get("depends_on", [])]
+            body += [f"Componente de {', '.join(parents)}. Confira os marcos na fonte e a caixa do conjunto.", ""]
         if detail:
             body += ["## Detalhes (tabela §3 do plano geral, mesmos grupos)", "", *detail, ""]
         if wear:
@@ -367,6 +418,8 @@ def main():
     for x in errors:
         print("ERROR", x)
     print(f"{len(errors)} errors, {len(warns)} warnings")
+    if errors:
+        return 1
     if "--write" in flags:
         path.write_text(json.dumps(plan, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         write_md(md_of(path), plan)

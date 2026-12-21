@@ -26,6 +26,14 @@
   "_doc_head": "falcon head left out: projected photo relief turns the beak and eyes into noise (reviewer, 2026-12-12)",
   "patterns": [
     {
+      "name": "pectoral_sculpted",
+      "part": "statue_relief.glb",
+      "boxes": [[[-0.8, -1.25, 9.96], [0.8, -0.52, 11.08]]],
+      "fade": 0.02,
+      "families": [],
+      "_why": "Preserve the open ankh and modeled feather tiers without reprojecting the reference over them."
+    },
+    {
       "name": "collar_smooth",
       "part": "statue_relief.glb",
       "boxes": [[[-1.35, -1.0, 10.4], [1.35, 0.2, 11.6]]],

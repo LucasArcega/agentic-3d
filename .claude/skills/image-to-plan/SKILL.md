@@ -1,6 +1,6 @@
 ---
 name: image-to-plan
-description: Use when the user gives a reference image (photo, render, concept art) of an object, building or scene to turn into 3D - asks the desired realism level (default ultra-realistic, Octane-render look), fixes the camera first, writes projetos/<p>/modelos/<piece>.plano.md + .plano.json, checks geometry and camera with tools/plan_check.py and passes the blockout gate (tools/plan_blockout.py: plan boxes drawn over the reference) and runs up to 5 verification loops with the plan-verifier agent. Ends with one sub-plan per Sculta model. Plans only; modeling comes after (plan-to-model skill).
+description: Plan a 3D object or scene from reference images, including camera, backend per model, blockout checks and sub-plans. Stop before modeling.
 ---
 
 # Imagem → plano de criação 3D
@@ -68,7 +68,7 @@ cada nível exige está em `.claude/agents/plan-verifier.md`). Convenções:
 - Material pelo **tipo de superfície** com nome da biblioteca (`docs/materiais.md`); sem equivalente: **material
   novo** (skill `add-material`).
 - Luz e céu do "look" são referência de aparência; no Godot vêm dos presets `shared/`.
-- Cena inteira (vários objetos): campo `model` em cada parte = um `.sculta` por modelo.
+- Cena inteira (vários objetos): campo `model` em cada parte. Para planos novos preencha `production` por modelo com category, backend, source, output, references, depends_on e validation. Use `blender-director` e o exemplo de `projetos/divine_triad/modelos/horus_statue.plano.json`. Caminhos relativos ao projeto. Separe massas que exigem técnicas diferentes.
 
 ## 5. Loops de verificação (até 5)
 Antes de **cada** loop: `python tools/plan_check.py <json>` sem erros (sobreposição, apoio, materiais) e
@@ -103,8 +103,7 @@ python tools/plan_check.py <json> --write --model-plans
   glifos, frisos, relevos): cada um com os 4 cantos em px da referência, para `tools/relief_panel.py`.
 - Próximo passo: skill `plan-to-model` (orquestra a modelagem inteira a partir do plano).
 - Gera `modelos/<model>.plano.md` por modelo (`<model>.model.plano.md` quando o modelo tem o nome da peça, para não sobrescrever o plano geral) (partes do JSON + linhas da §3 e imperfeições do mesmo grupo): é a
-  especificação para `sculta-part` / agente `sculta-modeler`, um modelo por vez (Sonnet; `model: "opus"` para modelo
-  orgânico: estátua, rosto, mãos, animal).
+  especificação da técnica escolhida em production. Só modelos Sculta seguem para `sculta-part`.
 - Copie o shot `reference` que o `plan_check` imprime para o `validate.json` do projeto quando a cena existir:
   `validate.py` grava `reference_<renderer>_vs_ref.png` (referência | render | mistura) para o `visual-reviewer` no
   modo `referência`.

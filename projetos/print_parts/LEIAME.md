@@ -4,6 +4,12 @@ Peças funcionais para impressão 3D (Bambu Lab A1, PLA/PETG), feitas no Sculta 
 medida por `tools/print_check.py`. Não há cena Godot: a saída é `.3mf`/`.stl`. Fluxo: skill `print-part`;
 conhecimento: `docs/impressao-3d.md`.
 
+## Build incremental
+
+Na raiz, confira a sequência com `python tools/build.py print_parts --dry-run`.
+Exemplo de execução pelo manifesto `build.json` — `python tools/build.py print_parts --target shaft_bracket`.
+Na primeira execução os alvos selecionados são gerados. Veja [dependências e recuperação](../../docs/workflows.md).
+
 ## Peças
 
 | Peça | Material | O quê | Estado |

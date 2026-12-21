@@ -35,3 +35,7 @@ abrindo o Godot com janela.
 - `python tools/validate.py <p> --shots=<um> --tag=antes` e `--tag=depois` para comparar mudanças.
 - `--args="--no=film,volfog,..."` desliga recursos um a um até o defeito sumir.
 - Causa nova: acrescentar à tabela de `docs/validacao-e-exportacao.md` (skill `session-wrapup`).
+
+## Testes controlados
+
+Repita o mesmo shot com --tag=antes e --tag=depois. Mude uma variável por vez. Objeto ausente → confira AABB, imports e câmera em clay. Preto ou lavado → compare black_pct e clip_pct sob o mesmo preset. Textura invisível → compare clay e material e confira UV e nome da superfície. Divergência web → só em perfil elegível, reproduza com --only=web e depois `web-check`. Aceite a hipótese se o sintoma reaparecer ao reverter a variável.

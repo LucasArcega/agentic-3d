@@ -169,7 +169,10 @@ biblioteca, instanciada sem `ArchDetail`.
 - Relevo da foto só fica onde ajuda: no Hórus virou ruído também na coroa, no colar e no avental (zonas de `patterns`
   com `families: []` zeram a foto; a do colar vem **primeiro**, para os padrões seguintes entalharem por cima).
 
-## 7. Figura: proporção medida, não humana
+## 7. Figura: anatomia humana, proporção medida
+Estátua de figura é corpo humano estilizado: base, marcos ósseos e massas musculares vêm da anatomia humana (MPFB,
+marcos em `docs/anatomia.md`, skills `blender-sculpting` e `character-artist`), inclusive rosto e mãos; o que muda é a
+superfície (planos de pedra) e a proporção, medida na referência e no cânone egípcio, nunca a média humana.
 Antes de modelar uma figura, `python tools/figure_rows.py <ref> --box ...` dá cabeça+coroa, pescoço e ombros como
 fração da altura; esses números entram no sub-plano e nas `joints`/`pose_scale` do `<figura>.body.json`
 (membro de colosso mais grosso que o alvo máximo do MPFB: `thicken`, escala radial por eixo do mundo; engrossar abaixa

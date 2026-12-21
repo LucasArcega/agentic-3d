@@ -1,4 +1,82 @@
 {
+ "production": {
+  "horus_statue_body": {
+   "category": "human_body",
+   "backend": "blender_figure",
+   "source": "modelos/horus_statue_body.body.json",
+   "output": "gerado/horus_statue_body.glb",
+   "references": [
+    "front",
+    "left",
+    "back",
+    "right"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "multi_view",
+    "clay_review",
+    "landmarks"
+   ]
+  },
+  "horus_statue_head": {
+   "category": "animal_head",
+   "backend": "blender_sculpt",
+   "source": "modelos/horus_statue_head.sculpt.json",
+   "output": "gerado/horus_statue_head.glb",
+   "references": [
+    "front",
+    "left",
+    "back",
+    "right"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "multi_view",
+    "clay_review",
+    "landmarks"
+   ]
+  },
+  "horus_statue": {
+   "category": "clothing",
+   "backend": "sculta",
+   "source": "modelos/horus_statue.sculta",
+   "output": "modelos/horus_statue.glb",
+   "references": [
+    "front",
+    "left",
+    "back",
+    "right"
+   ],
+   "depends_on": [
+    "horus_statue_body"
+   ],
+   "validation": [
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "horus_statue_pedestal": {
+   "category": "architecture",
+   "backend": "sculta",
+   "source": "modelos/horus_statue_pedestal.sculta",
+   "output": "modelos/horus_statue_pedestal.glb",
+   "references": [
+    "front",
+    "left",
+    "back",
+    "right"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  }
+ },
  "image": "../360/horus/horus_statue.front.hi.png",
  "image_size": [
   1200,

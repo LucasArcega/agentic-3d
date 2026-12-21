@@ -35,7 +35,7 @@ e um entardecer roxo que escurece enquanto a câmera se move num único plano co
 | **279 linhas** | de código [Sculta](https://www.npmjs.com/package/sculta-3d) descrevem o castelo inteiro: muralhas, torre de menagem, telhados, molduras, sacada, galeria |
 | **2 renderizadores** | a mesma cena roda no desktop (Forward+, com GI e névoa volumétrica) e no navegador (WebGL 2) |
 | **100% regenerável** | relevo, erosão, trilha, cache de GI, galhos de pinheiro, texturas de grama e hera saem de scripts em `tools/` |
-| **15 skills, 5 agentes** | o Claude Code conduz a pipeline de ponta a ponta e confere os próprios prints |
+| **30 skills, 5 agentes** | o Claude Code conduz a pipeline de ponta a ponta e confere os próprios prints |
 
 ## O castelo é código
 
@@ -178,6 +178,10 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 - **Modelo → cena:** `sculta-part` / `sculta-modeler` (vaivém de compilar e corrigir), `regenerate` (eval, import,
   GI/AO, validação, web), `validate`, `web-check`, `debug-render`, `add-material`, `polyhaven-asset`,
   `new-climate-preset`, `new-project`.
+- **Figuras e anatomia (de terceiros, MIT):** `scenario-blender-sculpting` (pincéis por numpy sem janela: músculo
+  e planos como geometria), `blender-sculpting` / `blender-core`, `blender-character-rigging`,
+  `blender-retopology-uv`, `blender-texture-baking`, `blender-asset-qa`, `blender-interchange-qa`,
+  `character-artist`, `sculpting`; ver [docs/anatomia.md](docs/anatomia.md).
 - **Revisar e registrar:** `visual-reviewer`, `performance-meter`, `reference-scout`, `plan-verifier`, `snapshot`,
   `record-video`, `session-wrapup`, `translation-phase2`.
 </details>
@@ -189,6 +193,7 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 | **Instalação (para agentes e pessoas)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Visão geral, arquivos e ferramentas | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modelagem no Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| Anatomia de figuras: cânone egípcio, marcos humanos, skills de escultura, fontes | [docs/en/anatomy.md](docs/en/anatomy.md) | [docs/anatomia.md](docs/anatomia.md) |
 | Impressão 3D | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materiais e shaders | pendente | [docs/materiais.md](docs/materiais.md) |
 | Presets de ambiente, céu, luz, GI | pendente | [docs/ambiente-e-luz.md](docs/ambiente-e-luz.md) |

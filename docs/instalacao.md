@@ -32,7 +32,7 @@ Abra a pasta do repositório no [Claude Code](https://claude.com/claude-code) (o
 |---|---|---|---|---|
 | Git | qualquer | clonar o repositório | sim | `winget install -e --id Git.Git` |
 | Python | 3.10+ | `tools/*.py` (validação, relevo, texturas, checagens) | sim | `winget install -e --id Python.Python.3.12` |
-| numpy, Pillow | recentes | geradores e checagens em `tools/` | sim | `python -m pip install numpy Pillow` |
+| numpy, Pillow, scipy, PyYAML | recentes | geradores e checagens em `tools/` | sim | `python -m pip install numpy Pillow scipy PyYAML` |
 | Node.js | 18+ (LTS) | Sculta (`npx -y sculta-3d`) e os servidores MCP | sim | `winget install -e --id OpenJS.NodeJS.LTS` |
 | Godot | **4.7.2** exatamente | motor, cena, prints, exportação | sim | `winget install -e --id GodotEngine.GodotEngine --version 4.7.2` |
 | Templates de exportação do Godot 4.7.2 | 4.7.2 | build web (`--export-release "Web"`) | só para web | ver passo 5 |
@@ -56,7 +56,7 @@ winget install -e --id Python.Python.3.12
 Abra um terminal novo e:
 
 ```powershell
-python -m pip install numpy Pillow
+python -m pip install numpy Pillow scipy PyYAML
 ```
 
 Conferir: `python --version` mostra 3.10 ou mais. Se `python` abrir a Microsoft Store, use `py` no lugar de `python`

@@ -12,7 +12,8 @@ paths:
   para superfícies grandes e próximas; HDRI 2k). Nada de vegetação do Poly Haven.
 - Evite serviço em nuvem e pago; download gratuito é permitido e deve ser sugerido quando resolve, mesmo com licença
   não comercial (restrição 4 do `CLAUDE.md`); o que não pode ser redistribuído fica em `assets/external/` (no
-  `.gitignore`), só o `ORIGEM.md` versionado. Malha base por IA: `python tools/ai_mesh.py`
+  `.gitignore`), só o `ORIGEM.md` versionado. Pasta baixada com `.blend` ou imagens que o Godot não usa leva
+  `.gdignore` (versionado): `.blend` sem ele trava o `--import` e os glb novos ficam sem `.import`. Malha base por IA: `python tools/ai_mesh.py`
   (Hunyuan3D multivista no Hugging Face, só forma) → `tools/blender_fit_mesh.py` (escala, posição, corte de
   triângulos, um material com nome da biblioteca). Sempre com `ORIGEM.md` na pasta (serviço, licença, entrada,
   parâmetros, comando). Enviar imagem a serviço de terceiros pede OK do usuário.

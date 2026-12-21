@@ -11,3 +11,4 @@ __pycache__/
 assets/external/**
 !assets/external/**/
 !assets/external/**/ORIGEM.md
+!assets/external/**/.gdignore

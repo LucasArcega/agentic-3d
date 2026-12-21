@@ -53,7 +53,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
    validação). É a exceção à restrição 6: o arquivo baixado é a fonte, o `ORIGEM.md` diz como refazer.
 5. **Coordenadas:** Sculta é Z-up; no Godot, Sculta `(x, y, z)` = Godot `(x, z, -y)`. Frente da construção = Sculta `-y`.
 6. **Tudo regenerável por comando.** Texturas geradas, relevo e cache de GI saem de scripts/flags documentados;
-   ao mudar modelo ou relevo, recalcule o GI (`-- --bake-gi`) e reexporte a web.
+   ao mudar modelo ou relevo, recalcule GI nas cenas compatíveis via validate.py --bake e reexporte a web somente para a cena inicial elegível.
 7. **Desempenho:** quadros travados em **24 FPS** no desktop (`application/run/max_fps`; na web o limite fica desligado,
    `max_fps.web=0`, porque o limitador quebra em telas de 165 Hz). A web (projetos de nível < 4) tem que manter 24+ numa GPU
    **integrada** (o navegador usa a Intel mesmo em notebook com placa dedicada): perfil `WEB` na cena (ver
@@ -67,16 +67,18 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
 
 ## Fluxo de trabalho padrão
 
-1. Modelar/alterar no `.sculta` → `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (sem `ERR`).
+1. Escolher a técnica por `blender-director`. Para Sculta, modelar/alterar no `.sculta` → `npx -y sculta-3d eval --scene --out <m>.glb <m>.sculta` (sem `ERR`).
 2. Instanciar no Godot com `ArchDetail` + `MaterialLibrary`, preset de ambiente e câmera.
-3. Validar: skill `validate` (`python tools/validate.py <projeto>`: prints desktop+web com a janela oculta, folha de
+3. Validar: skill `validate` (`python tools/validate.py <projeto>`: prints por perfil com a janela oculta, folha de
    contato, erros; `--full` mede FPS e triângulos). Nunca rodar o Godot com janela pelo terminal.
-4. Geometria, relevo ou textura gerada mudou: skill `regenerate` (eval → import 2× → GI/AO → validar → web).
+4. Geometria, relevo ou textura gerada mudou: `asset-build` por manifesto via `regenerate` (import 2× → GI/AO aplicável → validar). Web só para cena elegível.
 5. Cena a partir de imagem: etapas em ordem fixa com portão numérico (blockout → forma em `--clay` → entalhe →
    material → luz), peça-herói primeiro, um item por vez (`.claude/rules/staged-match.md`, skill `item-match`).
 6. Revisão sem viés: agente `visual-reviewer` com os prints. Cada rodada de `validate.py` fecha com a linha na nota de
    sessão e o aprendizado em regra/skill/docs (hook em `.claude/settings.json` lembra). No fim: skill `session-wrapup` (nota de sessão e
    aprendizados em `docs/`, `.claude/rules/` e `docs/en/`).
+
+Fluxos compartilhados em `docs/workflows.md`. Use `blender-director` para rotas, `anatomy-match` para figuras, `asset-build` para dependências e `skill-audit` para sincronizar adaptadores Codex. O conteúdo externo fica em UPSTREAM.md ao lado da skill.
 
 Skills em `.claude/skills/`, agentes em `.claude/agents/`; eles apontam para `docs/` em vez de copiar o conhecimento.
 Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-material`, `polyhaven-asset`,
@@ -84,11 +86,15 @@ Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-m
 realismo ligada à alavanca que a resolve, inclusive se precisa de etapa Blender), `record-video`, `translation-phase2`, `image-to-plan`
 (imagem → câmera e régua → `modelos/<peca>.plano.md` + `.plano.json` conferido por `tools/plan_check.py`, portão de
 blockout `tools/plan_blockout.py`, até 5 loops de verificação, sub-planos por modelo), `plan-to-model` (orquestrada no
-Opus: plano → clima, materiais, um `sculta-modeler` por sub-plano só na forma primária, cena com a câmera do plano,
+Opus: plano → clima, materiais, técnica por sub-plano na forma primária, cena com a câmera do plano,
 portão em `--clay`, peça-herói), `item-match` (um item contra a referência por etapas: forma → entalhe por
 `tools/relief_panel.py` → material → luz, revisor no modo `comparador` por recorte, proporção de figura por
 `tools/figure_rows.py`, para no platô), `print-part` (peça para impressão 3D na Bambu A1, PLA/PETG: medidas do usuário → `<peca>.spec.json` →
-`.sculta` em mm → `tools/print_check.py` até 0 erros → `.3mf`; cupom de ajuste para calibrar). Agentes:
+`.sculta` em mm → `tools/print_check.py` até 0 erros → `.3mf`; cupom de ajuste para calibrar). **Skills de terceiros
+(MIT, figura e Blender, ver `docs/anatomia.md`):** `scenario-blender-sculpting` (pincéis por numpy sem janela: músculo
+e planos como geometria), `blender-sculpting`/`blender-core` (`sculpt_ops`, marcos do corpo e do rosto),
+`blender-character-rigging`, `blender-retopology-uv`, `blender-texture-baking`, `blender-asset-qa`,
+`blender-interchange-qa`, `character-artist`/`sculpting` (checklist, Blender com janela). Agentes:
 `sculta-modeler` (vaivém de compilar o `.sculta`), `performance-meter` (medir e cortar), `reference-scout`
 (referência real → proporções e menu), `plan-verifier` (imagem × plano, aponta o que falta).
 
@@ -111,6 +117,7 @@ mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos 
 | Prints, flags, exportação web, solução de problemas | `docs/validacao-e-exportacao.md` |
 | Desempenho: 24 FPS, perfil web, medição, o que pesa | `docs/desempenho.md` |
 | Impressão 3D: folgas, compensação, perfil da A1, verificador de medidas | `docs/impressao-3d.md` |
+| Anatomia de figuras: cânone egípcio, marcos humanos, skills de escultura, fontes (livros, vídeos, escaneamentos) | `docs/anatomia.md`, `docs/en/anatomy.md` |
 | Docs em inglês e plano de tradução (fase 2: renomeações) | `docs/en/`, `docs/en/translation-plan.md` |
 | Histórico de cada projeto: decisões, aprendizados, pendências | `projetos/<nome>/sessoes/` |
 

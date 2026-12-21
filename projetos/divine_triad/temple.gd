@@ -9,7 +9,7 @@ const DIR := "res://projetos/divine_triad/"
 const MODELS := ["terrace", "central_pedestal", "anubis_jackal", "osiris_bust", "horus_colossus", "isis_colossus",
 	"avenue", "rocks", "sand_drifts"]
 ## Colossus bodies from tools/blender_figure.py (MPFB human, posed to the plan joints): gerado/<name>.glb
-const BODIES := ["horus_body", "isis_body", "horus_head", "osiris_body", "boulders"]  # "debris" (gerado/debris.glb): reviewers read it as repeated dice (final23, final24)
+const BODIES := ["horus_body", "isis_body", "horus_head", "osiris_body", "osiris_head", "boulders"]  # "debris" (gerado/debris.glb): reviewers read it as repeated dice (final23, final24)
 ## Fit of the side colossi to the reference silhouettes (realism_mode match, tools/validate.py overlay): body + Sculta
 ## accessories move and scale together about the figure's foot on the terrace, so wig, collar and head stay fitted
 ## (scaling only the MPFB body pierced them). [pivot, scale, offset, optional lean [k, y_fixed]: x += k * (y - y_fixed),
@@ -19,7 +19,8 @@ const ISIS_FIT := [Vector3(24.3, 4.62, -5.0), Vector3(1.08, 1.025, 1.08), Vector
 ## Osiris bust: about the top slab of the pedestal (Sculta (0, 10, 20))
 const OSIRIS_FIT := [Vector3(0.0, 20.0, -10.0), Vector3(1.055, 1.055, 1.055), Vector3(-0.25, 0.0, 0.0)]
 const FIT := {"horus_body": HORUS_FIT, "horus_head": HORUS_FIT, "horus_colossus": HORUS_FIT,
-	"isis_body": ISIS_FIT, "isis_colossus": ISIS_FIT, "osiris_body": OSIRIS_FIT, "osiris_bust": OSIRIS_FIT}
+	"isis_body": ISIS_FIT, "isis_colossus": ISIS_FIT, "osiris_body": OSIRIS_FIT, "osiris_head": OSIRIS_FIT,
+	"osiris_bust": OSIRIS_FIT}
 ## Sand foot per model, on its sandstone surfaces: [base height where the piece meets the ground (m), band height,
 ## amount]. Colossi and pedestal stand on the terrace; the avenue stelae show their plinth with only a little sand
 ## (the library default, 1.5 m from the origin, painted their lower half as dune and read as buried)

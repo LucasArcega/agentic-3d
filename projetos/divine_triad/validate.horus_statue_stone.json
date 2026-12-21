@@ -1,0 +1,83 @@
+{
+ "scene": "projetos/divine_triad/horus_statue.tscn",
+ "shot_delay": {
+  "desktop": 5,
+  "web": 5
+ },
+ "shots": [
+  {
+   "name": "front",
+   "args": [
+    "--tele=16.5",
+    "--cam=0,0.06,60,0,7.8875,0",
+    "--turn=0",
+    "--relief"
+   ],
+   "resolution": "400x880",
+   "ref": "projetos/divine_triad/modelos/horus_statue.front.ref.png",
+   "match": "projetos/divine_triad/modelos/horus_statue.match.json"
+  },
+  {
+   "name": "pectorals",
+   "args": [
+    "--tele=4.8",
+    "--cam=0,0.06,60,0,10.55,0",
+    "--turn=0",
+    "--relief"
+   ],
+   "resolution": "960x800"
+  },
+  {
+   "name": "portrait",
+   "args": [
+    "--tele=5.3",
+    "--cam=0,0.06,60,1.17,12.8,0",
+    "--turn=0",
+    "--relief"
+   ],
+   "resolution": "1200x960"
+  },
+  {
+   "name": "profile",
+   "args": [
+    "--tele=3.85",
+    "--cam=0,0.13,60,1,12.35,0",
+    "--turn=66",
+    "--relief"
+   ],
+   "resolution": "1200x880"
+  },
+  {
+   "name": "face",
+   "args": [
+    "--tele=2.8",
+    "--cam=0,0.045,60,0,12.94,0",
+    "--turn=-28",
+    "--relief"
+   ],
+   "resolution": "840x840"
+  }
+ ],
+ "bench": {
+  "args": [
+   [
+    "--cam=-0.6,0.1,30,0,7.2,0",
+    "--relief"
+   ]
+  ],
+  "seconds": 6,
+  "resolution": "1920x1080"
+ },
+ "budget": {
+  "fps_min": 23.0
+ },
+ "ignore_errors": [
+  "leaked"
+ ],
+ "realism_level": 4,
+ "realism_mode": "match",
+ "image_budget": {
+  "cast_max": 48.0,
+  "chroma_mid_max": 48.0
+ }
+}

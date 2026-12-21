@@ -3,6 +3,12 @@
 Castelo gótico no alto de um morro, ao anoitecer roxo com sol amarelado e nuvens, cercado por floresta de
 pinheiros; câmera cinematográfica que se aproxima do vale até o portão. Cena principal do repositório. **Nível de realismo 4 (só desktop)** desde 2026-12-10: a versão web fica congelada na última exportação.
 
+## Build incremental
+
+Na raiz, confira a sequência com `python tools/build.py draculas_castle --dry-run`.
+Exemplo de execução pelo manifesto `build.json` — `python tools/build.py draculas_castle --changed --validate`.
+Na primeira execução os alvos selecionados são gerados. Veja [dependências e recuperação](../../docs/workflows.md).
+
 ## Arquivos
 
 | Caminho | O quê |

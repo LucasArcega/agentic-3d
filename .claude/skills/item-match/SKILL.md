@@ -8,7 +8,7 @@ model: opus
 
 Regra-mãe: `.claude/rules/staged-match.md` (etapas, portões, platô). Esta skill é a ordem dos passos para **um
 item**. Pré-requisitos: plano com portão de blockout aprovado (`tools/plan_blockout.py`, skill `image-to-plan`), cena
-com shot `reference` e `"match": "<peca>.regions.json"` contendo o item em `items` (caixa em px da referência; figura
+com um shot de referência (`reference` na cena ou o nome da vista na prancha) e arquivo `match` contendo o item em `items` (caixa em px da referência; figura
 contra o céu também em `figures`).
 
 ## 0. Escolher o item e a etapa
@@ -21,17 +21,17 @@ contra o céu também em `figures`).
    | Etapa | Onde |
    |---|---|
    | 1. Forma primária | caixas do `plano.json` e gerador `modelos/<model>_gen.py`; figura: `joints`/`pose_scale` do `<figura>.body.json` pelos números do `figure_rows.py` |
-   | 2. Forma secundária | gerador (agente `sculta-modeler`; `model: "opus"` se orgânico); forma com fusão suave: `tools/blender_sculpt.py` |
+   | 2. Forma secundária | gerador indicado por production; em figuras use `blender-director` e `anatomy-match` |
    | 3. Entalhe | `modelos/<painel>.relief.json` → `tools/relief_panel.py` (primeiro `source` do recorte da referência, depois `shapes`); figura: `reliefs` do `blender_figure.py` |
    | 4. Material e cor | `shared/materials/<nome>.tres` (skill `add-material`), tint por `tools/match_color.py` |
    | 5. Luz e atmosfera | preset de clima (skill `new-climate-preset`) |
 2. **Regenerar só o que mudou** (skill `regenerate`, sem `--bake` de GI antes da etapa 5) e renderizar:
-   - etapas 1–3: `python tools/validate.py <p> --shots=reference --args="--clay" --tag=clay`
-   - etapas 4–5: `python tools/validate.py <p> --shots=reference`
-   Em segundo plano; nunca dois ao mesmo tempo. FPS só no fecho.
+   - etapas 1–3: `python tools/validate.py <p> --shots=<vista> --args="--clay" --tag=clay`
+   - etapas 4–5: `python tools/validate.py <p> --shots=<vista>`
+   Passe --config=<arquivo> para cenas alternativas. Com build --validate --clay --shots=<vista> aproveite a execução correspondente, sem repetir. Em segundo plano; nunca dois ao mesmo tempo. FPS só no fecho.
 3. **Ler o número da etapa** na linha do item em `report.md` (tabelas "Match" e "Items"). Figura: também
    `python tools/figure_rows.py <ref> <render> --box <caixa de figures>`.
-4. **Onde está a diferença:** `visual-reviewer` no modo `comparador` com **só** `build/validate/<p>/reference_pairs/<item>_pair.png`,
+4. **Onde está a diferença:** `visual-reviewer` no modo `comparador` com **só** o PNG indicado em `artifacts.pairs[shot][item]` do result.json desta execução (em clay padrão, `build/validate/<p>/clay/reference_pairs/<item>_pair.png`),
    o nome do item e a etapa. Ele devolve diferenças por célula (A1–C3), sem nota. Confira no recorte antes de aceitar
    cada uma; diferença de outra etapa vai para a lista da etapa dela, não se corrige agora.
 5. Registre a rodada numa linha na nota de sessão: mudança → número antes → depois (o hook do `validate.py` lembra).
@@ -41,7 +41,7 @@ contra o céu também em `figures`).
    forma interna (regra 4): não varie a forma de novo, leve ao usuário.
 7. Antes de escrever geometria, leia a peça em **todas** as vistas (massas, inclinação, o que cobre o quê). Uma vista
    só engana (coroa do Hórus).
-8. Platô na etapa 2 com silhueta do item boa (IoU ≥ 0,85) e F1 interno parado: a alavanca é o relevo projetado
+8. Platô na etapa 2 com silhueta do item boa (IoU ≥ 0,85) e F1 interno parado: em corpo MPFB use escultura direta e preserve anatomia. Em ornamentos elegíveis use relevo projetado
    (`tools/project_relief.py`, config `validate.<peca>_relief.json` com `--relief`), não outra rodada de forma.
 
 ## 2. Saídas
@@ -77,3 +77,7 @@ python tools/project_relief.py projetos/<p>/modelos/<peca>.project.json         
 ## 4. Fecho do item ou da sessão
 `--bake` e `--full` uma vez, com textura; tabela de itens sem queda nos outros; skill `session-wrapup` com a linha de
 cada rodada e o que ficou em platô.
+
+## Evidência e recuperação
+
+Use o caminho impresso por validate.py, inclusive com --config e --tag. Em pranchas use o nome real do shot. Salve o estado inicial e cada tentativa com `tools/iterations.py save` conforme `docs/workflows.md`. Compare uma métrica fixa por item, etapa, vista e câmera. Mantenha as demais vistas como controle. Regressão confirmada → simule a restauração da melhor versão, confira o escopo e aplique antes de regenerar. Preserve a regra de platô.

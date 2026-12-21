@@ -53,7 +53,18 @@ func _build() -> void:
 		# r15 forms it does not raise the line score yet (sessoes/2026-12-11-fluxo-por-etapas.md)
 		var relief := DIR + "gerado/%s_relief.glb" % p.get_file().get_basename()
 		var carved := ResourceLoader.exists(relief) and "--relief" in args
-		var node := (load(relief if carved else DIR + p) as PackedScene).instantiate() as Node3D
+		var source := relief if carved else DIR + p
+		# Reproducible local studies, without swapping the published head between captures.
+		if p == "gerado/horus_statue_head.glb" and OS.has_feature("editor"):
+			for arg in args:
+				if arg.begins_with("--face-step="):
+					var step := int(arg.trim_prefix("--face-step="))
+					source = "res://build/horus_steps/head_%d.glb" % step
+					if step < 1 or step > 5 or not ResourceLoader.exists(source):
+						push_error("Missing head study: " + source)
+						return
+					carved = false
+		var node := (load(source) as PackedScene).instantiate() as Node3D
 		node.name = p.get_file().get_basename()
 		statue.add_child(node)
 		if not carved and not use_ai: # the carved mesh is already dense; ArchDetail would wobble the carving

@@ -1,6 +1,6 @@
 ---
 name: new-climate-preset
-description: Use when a scene needs a different weather, time of day or lighting mood (night, fog, overcast, noon, snow, storm) - creates a new shared/outdoor_<climate>.tscn + env_<climate>.tres preset instead of editing lights in the scene, avoiding the fog, sky and exposure mistakes already made.
+description: Create a shared Godot environment preset for a new lighting, weather or time-of-day treatment.
 ---
 
 # Clima novo = preset novo
@@ -24,3 +24,5 @@ Restrição 2 do `CLAUDE.md`: cenas não criam `WorldEnvironment`, `DirectionalL
 5. GI depende da luz: `python tools/validate.py <p> --bake` e depois `--full` (céu e névoa custam GPU).
 6. Documentar: linha na tabela "Presets" de `docs/ambiente-e-luz.md` (+ `docs/en/`), valores calibrados na nota de
    sessão.
+
+Use a cena padrão de comparação em `projetos/teste_flange/main.tscn` numa cópia temporária do projeto. Troque somente a instância de ambiente na cópia, mantenha o shot settled e a semente fixos. Salve tags distintas por preset, compare sombras, exposição e cor. Repita na cena de destino com o enquadramento final.

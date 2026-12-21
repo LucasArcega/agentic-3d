@@ -1,0 +1,818 @@
+{
+  "targets": {
+    "terrain": {
+      "inputs": [
+        "tools/gen_dunes.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/terrain.bin"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/gen_dunes.py",
+          "--out",
+          "projetos/divine_triad/gerado",
+          "--core=-36,30,-8,50",
+          "--flat=-6,6,-64,-6",
+          "--flat-level=0.17",
+          "--flat-ramp=40",
+          "--ramp=80",
+          "--height=26",
+          "--small-height=5"
+        ]
+      ]
+    },
+    "osiris_head": {
+      "inputs": [
+        "tools/blender_face.py",
+        "projetos/divine_triad/modelos/osiris_head.face.json",
+        "assets/external/human_base_meshes/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
+        ".claude/skills/scenario-blender-sculpting/scripts/bx_sculpt.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/osiris_head.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_face.py",
+          "--",
+          "projetos/divine_triad/modelos/osiris_head.face.json"
+        ]
+      ]
+    },
+    "horus_head": {
+      "inputs": [
+        "tools/blender_sculpt.py",
+        "projetos/divine_triad/modelos/horus_head.sculpt.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/horus_head.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_sculpt.py",
+          "--",
+          "projetos/divine_triad/modelos/horus_head.sculpt.json"
+        ]
+      ]
+    },
+    "horus_statue_head": {
+      "inputs": [
+        "tools/blender_sculpt.py",
+        "projetos/divine_triad/modelos/horus_statue_head.sculpt.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/horus_statue_head.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_sculpt.py",
+          "--",
+          "projetos/divine_triad/modelos/horus_statue_head.sculpt.json"
+        ]
+      ],
+      "config": "validate.horus_statue.json"
+    },
+    "_horus_body_spec": {
+      "inputs": [
+        "projetos/divine_triad/modelos/figure_reliefs.py",
+        "projetos/divine_triad/modelos/horus_body.body.json"
+      ],
+      "outputs": [
+        "build/assets/divine_triad/horus_body.body.json"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/figure_reliefs.py",
+          "horus",
+          "build/assets/divine_triad/horus_body.body.json"
+        ]
+      ]
+    },
+    "horus_body": {
+      "inputs": [
+        "tools/blender_figure.py",
+        "build/assets/divine_triad/horus_body.body.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/horus_body.glb",
+        "projetos/divine_triad/gerado/horus_body.sections.json"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_figure.py",
+          "--",
+          "build/assets/divine_triad/horus_body.body.json"
+        ]
+      ]
+    },
+    "_isis_body_spec": {
+      "inputs": [
+        "projetos/divine_triad/modelos/figure_reliefs.py",
+        "projetos/divine_triad/modelos/isis_body.body.json"
+      ],
+      "outputs": [
+        "build/assets/divine_triad/isis_body.body.json"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/figure_reliefs.py",
+          "isis",
+          "build/assets/divine_triad/isis_body.body.json"
+        ]
+      ]
+    },
+    "isis_body": {
+      "inputs": [
+        "tools/blender_figure.py",
+        "build/assets/divine_triad/isis_body.body.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/isis_body.glb",
+        "projetos/divine_triad/gerado/isis_body.sections.json"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_figure.py",
+          "--",
+          "build/assets/divine_triad/isis_body.body.json"
+        ]
+      ]
+    },
+    "osiris_body": {
+      "inputs": [
+        "tools/blender_figure.py",
+        "projetos/divine_triad/modelos/osiris_body.body.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/osiris_body.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_figure.py",
+          "--",
+          "projetos/divine_triad/modelos/osiris_body.body.json"
+        ]
+      ]
+    },
+    "horus_statue_body": {
+      "inputs": [
+        "tools/blender_figure.py",
+        "projetos/divine_triad/modelos/horus_statue_body.body.json",
+        "tools/blender_brush.py",
+        "projetos/divine_triad/modelos/horus_statue_body.brush.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/horus_statue_body.glb",
+        "projetos/divine_triad/gerado/horus_statue_body.sections.json"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_figure.py",
+          "--",
+          "projetos/divine_triad/modelos/horus_statue_body.body.json"
+        ],
+        [
+          "blender53",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_brush.py",
+          "--",
+          "projetos/divine_triad/modelos/horus_statue_body.brush.json"
+        ]
+      ],
+      "config": "validate.horus_statue.json"
+    },
+    "boulders": {
+      "inputs": [
+        "tools/blender_rocks.py",
+        "projetos/divine_triad/modelos/boulders.rocks.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/boulders.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_rocks.py",
+          "--",
+          "projetos/divine_triad/modelos/boulders.rocks.json"
+        ]
+      ]
+    },
+    "debris": {
+      "inputs": [
+        "tools/blender_rocks.py",
+        "projetos/divine_triad/modelos/debris.rocks.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/debris.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_rocks.py",
+          "--",
+          "projetos/divine_triad/modelos/debris.rocks.json"
+        ]
+      ]
+    },
+    "_avenue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/gen_avenue.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/avenue.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/gen_avenue.py"
+        ]
+      ],
+      "stdout": "projetos/divine_triad/modelos/avenue.sculta"
+    },
+    "avenue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/avenue.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/avenue.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/avenue.glb",
+          "projetos/divine_triad/modelos/avenue.sculta"
+        ]
+      ]
+    },
+    "_terrace": {
+      "inputs": [
+        "projetos/divine_triad/modelos/terrace_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/terrace.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/terrace_gen.py"
+        ]
+      ]
+    },
+    "terrace": {
+      "inputs": [
+        "projetos/divine_triad/modelos/terrace.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/terrace.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/terrace.glb",
+          "projetos/divine_triad/modelos/terrace.sculta"
+        ]
+      ]
+    },
+    "_central_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/central_pedestal_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/central_pedestal.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/central_pedestal_gen.py"
+        ]
+      ]
+    },
+    "central_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/central_pedestal.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/central_pedestal.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/central_pedestal.glb",
+          "projetos/divine_triad/modelos/central_pedestal.sculta"
+        ]
+      ]
+    },
+    "_anubis_jackal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/anubis_jackal_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/anubis_jackal.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/anubis_jackal_gen.py"
+        ]
+      ]
+    },
+    "anubis_jackal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/anubis_jackal.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/anubis_jackal.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/anubis_jackal.glb",
+          "projetos/divine_triad/modelos/anubis_jackal.sculta"
+        ]
+      ]
+    },
+    "_osiris_bust": {
+      "inputs": [
+        "projetos/divine_triad/modelos/osiris_bust_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/osiris_bust.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/osiris_bust_gen.py"
+        ]
+      ]
+    },
+    "osiris_bust": {
+      "inputs": [
+        "projetos/divine_triad/modelos/osiris_bust.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/osiris_bust.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/osiris_bust.glb",
+          "projetos/divine_triad/modelos/osiris_bust.sculta"
+        ]
+      ],
+      "depends_on": [
+        "osiris_body",
+        "osiris_head"
+      ]
+    },
+    "_horus_colossus": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_colossus_gen.py",
+        "projetos/divine_triad/gerado/horus_body.sections.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_colossus.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/horus_colossus_gen.py"
+        ]
+      ]
+    },
+    "horus_colossus": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_colossus.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_colossus.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/horus_colossus.glb",
+          "projetos/divine_triad/modelos/horus_colossus.sculta"
+        ]
+      ],
+      "depends_on": [
+        "horus_body",
+        "horus_head"
+      ]
+    },
+    "_isis_colossus": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_colossus_gen.py",
+        "projetos/divine_triad/gerado/isis_body.sections.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/isis_colossus.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/isis_colossus_gen.py"
+        ]
+      ]
+    },
+    "isis_colossus": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_colossus.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/isis_colossus.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/isis_colossus.glb",
+          "projetos/divine_triad/modelos/isis_colossus.sculta"
+        ]
+      ],
+      "depends_on": [
+        "isis_body"
+      ]
+    },
+    "_rocks": {
+      "inputs": [
+        "projetos/divine_triad/modelos/rocks_gen.py",
+        "projetos/divine_triad/gerado/terrain.bin"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/rocks.sculta",
+        "projetos/divine_triad/modelos/boulders.rocks.json",
+        "projetos/divine_triad/modelos/debris.rocks.json"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/rocks_gen.py"
+        ]
+      ],
+      "stdout": "projetos/divine_triad/modelos/rocks.sculta"
+    },
+    "rocks": {
+      "inputs": [
+        "projetos/divine_triad/modelos/rocks.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/rocks.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/rocks.glb",
+          "projetos/divine_triad/modelos/rocks.sculta"
+        ]
+      ]
+    },
+    "_sand_drifts": {
+      "inputs": [
+        "projetos/divine_triad/modelos/sand_drifts_gen.py",
+        "projetos/divine_triad/gerado/terrain.bin",
+        "projetos/divine_triad/modelos/boulders.rocks.json"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/sand_drifts.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/sand_drifts_gen.py"
+        ]
+      ]
+    },
+    "sand_drifts": {
+      "inputs": [
+        "projetos/divine_triad/modelos/sand_drifts.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/sand_drifts.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/sand_drifts.glb",
+          "projetos/divine_triad/modelos/sand_drifts.sculta"
+        ]
+      ]
+    },
+    "_horus_statue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_statue_gen.py",
+        "projetos/divine_triad/gerado/horus_statue_body.sections.json",
+        "projetos/divine_triad/gerado/horus_statue_body.glb"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_statue.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/horus_statue_gen.py"
+        ]
+      ]
+    },
+    "horus_statue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_statue.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_statue.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/horus_statue.glb",
+          "projetos/divine_triad/modelos/horus_statue.sculta"
+        ]
+      ],
+      "config": "validate.horus_statue.json"
+    },
+    "_horus_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_statue_pedestal_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_statue_pedestal.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/horus_statue_pedestal_gen.py"
+        ]
+      ]
+    },
+    "horus_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/horus_statue_pedestal.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_statue_pedestal.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/horus_statue_pedestal.glb",
+          "projetos/divine_triad/modelos/horus_statue_pedestal.sculta"
+        ]
+      ],
+      "config": "validate.horus_statue.json"
+    },
+    "horus_refs": {
+      "inputs": [
+        "tools/views_to_refs.py",
+        "projetos/divine_triad/modelos/horus_statue.views.json",
+        "projetos/divine_triad/360/horus/Horus_Frente.png",
+        "projetos/divine_triad/360/horus/Horus_Perfil_Direito.png",
+        "projetos/divine_triad/360/horus/Horus_Costas.png",
+        "projetos/divine_triad/360/horus/Horus_Perfil_Esquerdo.png"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/horus_statue.front.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.left.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.back.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.right.ref.png",
+        "projetos/divine_triad/360/horus/horus_statue.front.hi.png",
+        "projetos/divine_triad/360/horus/horus_statue.left.hi.png",
+        "projetos/divine_triad/360/horus/horus_statue.back.hi.png",
+        "projetos/divine_triad/360/horus/horus_statue.right.hi.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/views_to_refs.py",
+          "projetos/divine_triad/modelos/horus_statue.views.json"
+        ]
+      ],
+      "config": "validate.horus_statue.json"
+    },
+    "isis_refs": {
+      "inputs": [
+        "tools/views_to_refs.py",
+        "projetos/divine_triad/modelos/isis_statue.views.json",
+        "projetos/divine_triad/360/isis/Isis_Frente.png",
+        "projetos/divine_triad/360/isis/Isis_Perfil_Direito.png",
+        "projetos/divine_triad/360/isis/Isis_Costas.png",
+        "projetos/divine_triad/360/isis/Isis_Perfil_Esquerdo.png"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/isis_statue.front.ref.png",
+        "projetos/divine_triad/modelos/isis_statue.left.ref.png",
+        "projetos/divine_triad/modelos/isis_statue.back.ref.png",
+        "projetos/divine_triad/modelos/isis_statue.right.ref.png",
+        "projetos/divine_triad/360/isis/isis_statue.front.hi.png",
+        "projetos/divine_triad/360/isis/isis_statue.left.hi.png",
+        "projetos/divine_triad/360/isis/isis_statue.back.hi.png",
+        "projetos/divine_triad/360/isis/isis_statue.right.hi.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/views_to_refs.py",
+          "projetos/divine_triad/modelos/isis_statue.views.json"
+        ]
+      ]
+    },
+    "osiris_refs": {
+      "inputs": [
+        "tools/views_to_refs.py",
+        "projetos/divine_triad/modelos/osiris_statue.views.json",
+        "projetos/divine_triad/360/osiris/Osiris_Frente.png",
+        "projetos/divine_triad/360/osiris/Osiris_Perfil_Direito.png",
+        "projetos/divine_triad/360/osiris/Osiris_Costas.png",
+        "projetos/divine_triad/360/osiris/Osiris_Perfil_Esquerdo.png"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/osiris_statue.front.ref.png",
+        "projetos/divine_triad/modelos/osiris_statue.left.ref.png",
+        "projetos/divine_triad/modelos/osiris_statue.back.ref.png",
+        "projetos/divine_triad/modelos/osiris_statue.right.ref.png",
+        "projetos/divine_triad/360/osiris/osiris_statue.front.hi.png",
+        "projetos/divine_triad/360/osiris/osiris_statue.left.hi.png",
+        "projetos/divine_triad/360/osiris/osiris_statue.back.hi.png",
+        "projetos/divine_triad/360/osiris/osiris_statue.right.hi.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/views_to_refs.py",
+          "projetos/divine_triad/modelos/osiris_statue.views.json"
+        ]
+      ]
+    },
+    "horus_statue_relief": {
+      "inputs": [
+        "tools/project_relief.py",
+        "projetos/divine_triad/modelos/horus_statue.project.json",
+        "projetos/divine_triad/modelos/horus_statue.front.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.left.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.back.ref.png",
+        "projetos/divine_triad/modelos/horus_statue.right.ref.png",
+        "projetos/divine_triad/modelos/horus_statue_pedestal.glb",
+        "projetos/divine_triad/modelos/horus_statue.glb",
+        "tools/blender_project_relief.py",
+        "tools/canny_lines.py",
+        "tools/validate.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/horus_statue_relief.glb"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/project_relief.py",
+          "projetos/divine_triad/modelos/horus_statue.project.json"
+        ]
+      ],
+      "config": "validate.horus_statue_relief.json"
+    }
+  },
+  "default": [
+    "terrain",
+    "osiris_head",
+    "horus_head",
+    "horus_statue_head",
+    "horus_body",
+    "isis_body",
+    "osiris_body",
+    "horus_statue_body",
+    "boulders",
+    "debris",
+    "avenue",
+    "terrace",
+    "central_pedestal",
+    "anubis_jackal",
+    "osiris_bust",
+    "horus_colossus",
+    "isis_colossus",
+    "rocks",
+    "sand_drifts",
+    "horus_statue",
+    "horus_statue_pedestal",
+    "horus_refs",
+    "isis_refs",
+    "osiris_refs",
+    "horus_statue_relief"
+  ],
+  "godot": true
+}

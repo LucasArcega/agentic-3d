@@ -80,7 +80,8 @@
  },
  "cut_below": 19.9,
  "drop_bones": [
-  "head"
+  "head",
+  "neck_01"
  ],
  "targets": {
   "arms/l-upperarm-muscle-incr": 0.6,

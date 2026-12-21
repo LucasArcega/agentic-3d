@@ -1,0 +1,229 @@
+{
+ "scene": "projetos/divine_triad/horus_statue.tscn",
+ "shot_delay": {
+  "desktop": 5,
+  "web": 5
+ },
+ "shots": [
+  {
+   "name": "stage_1",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief",
+    "--face-step=1"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "measure_1",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay",
+    "--face-step=1"
+   ]
+  },
+  {
+   "name": "stage_2",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief",
+    "--face-step=2"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "measure_2",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay",
+    "--face-step=2"
+   ]
+  },
+  {
+   "name": "stage_3",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief",
+    "--face-step=3"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "measure_3",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay",
+    "--face-step=3"
+   ]
+  },
+  {
+   "name": "stage_4",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief",
+    "--face-step=4"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "measure_4",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay",
+    "--face-step=4"
+   ]
+  },
+  {
+   "name": "stage_5",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief",
+    "--face-step=5"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "measure_5",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay",
+    "--face-step=5"
+   ]
+  },
+  {
+   "name": "front",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief",
+    "--clay"
+   ]
+  },
+  {
+   "name": "left",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=90",
+    "--relief",
+    "--clay"
+   ]
+  },
+  {
+   "name": "right",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=270",
+    "--relief",
+    "--clay"
+   ]
+  },
+  {
+   "name": "portrait",
+   "args": [
+    "--tele=2.45",
+    "--cam=0,0.045,60,0.13,12.77,0",
+    "--turn=35",
+    "--relief"
+   ],
+   "resolution": "960x840"
+  },
+  {
+   "name": "front_stone",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=0",
+    "--relief"
+   ]
+  },
+  {
+   "name": "left_stone",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=90",
+    "--relief"
+   ]
+  },
+  {
+   "name": "right_stone",
+   "resolution": "480x480",
+   "args": [
+    "--tele=3",
+    "--cam=0,0.06,60,0,12.7,0",
+    "--turn=270",
+    "--relief"
+   ]
+  },
+  {
+   "name": "stage_6",
+   "args": [
+    "--tele=3.9",
+    "--cam=0,0.045,60,0,12.45,0",
+    "--turn=0",
+    "--relief"
+   ],
+   "resolution": "1000x1000"
+  }
+ ],
+ "bench": {
+  "args": [
+   [
+    "--cam=-0.6,0.1,30,0,7.2,0",
+    "--relief"
+   ]
+  ],
+  "seconds": 6,
+  "resolution": "1920x1080"
+ },
+ "budget": {
+  "fps_min": 23.0
+ },
+ "ignore_errors": [
+  "leaked"
+ ],
+ "realism_level": 4,
+ "realism_mode": "match",
+ "image_budget": {
+  "cast_max": 48.0,
+  "chroma_mid_max": 48.0
+ }
+}

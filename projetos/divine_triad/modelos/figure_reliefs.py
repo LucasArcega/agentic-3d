@@ -6,6 +6,7 @@ frame (0 front; +90 medial on the arm, figure's left on the neck). Paths are for
 """
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -66,12 +67,15 @@ FIGS = {
 }
 
 GAIN = 2.0  # colossal stone: a vein must survive 25 m of distance and the stone grain
+selected, destination = sys.argv[1:] if len(sys.argv) > 1 else (None, None)
 for name, feats in FIGS.items():
+    if selected and name != selected:
+        continue
     for f in feats:
         f["h"] = round(f["h"] * GAIN, 3)
     p = os.path.join(HERE, name + "_body.body.json")
     d = json.load(open(p))
     d["reliefs"] = feats
     d["max_tris"] = 160000  # room for the refined tendon and vein strips
-    json.dump(d, open(p, "w"), indent=2)
+    json.dump(d, open(destination or p, "w"), indent=2)
     print(name, len(feats), "reliefs")

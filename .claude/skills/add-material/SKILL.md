@@ -1,6 +1,6 @@
 ---
 name: add-material
-description: Use when a surface needs a material the library does not have (a new mat("...") name in Sculta, a new texture for walls, roofs, ground, wood, metal) - fetches the Poly Haven texture, creates shared/materials/<name>.tres from an existing one and wires the name where the pipeline lists materials.
+description: Create a missing reusable surface in the Godot material library and wire the Sculta material name.
 ---
 
 # Material novo na biblioteca
@@ -24,3 +24,5 @@ avulso dentro da cena; tudo passa por `MaterialLibrary`.
 6. Import 2× (`G --headless --path . --import`), `python tools/validate.py <p>` (desktop e web, de perto).
 7. Documentar: linha na tabela "Materiais" de `docs/materiais.md`, nome em "Nomes de materiais reconhecidos" de
    `docs/sculta.md`, e os pares em `docs/en/`.
+
+Calibre a repetição em metros pela dimensão física da textura. Compare a mesma superfície de perto e de longe no estúdio neutro e sob luz rasante. Confira escala, emendas, normal, rugosidade e repetição. Guarde fonte, dimensões e parâmetros no registro do material. Para mapas de malha densa use `blender-texture-baking`.

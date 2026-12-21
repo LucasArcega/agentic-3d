@@ -1,4 +1,206 @@
 {
+ "production": {
+  "terrace": {
+   "category": "architecture",
+   "backend": "sculta",
+   "source": "modelos/terrace.sculta",
+   "output": "modelos/terrace.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "anubis_jackal": {
+   "category": "architecture",
+   "backend": "sculta",
+   "source": "modelos/anubis_jackal.sculta",
+   "output": "modelos/anubis_jackal.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "central_pedestal": {
+   "category": "architecture",
+   "backend": "sculta",
+   "source": "modelos/central_pedestal.sculta",
+   "output": "modelos/central_pedestal.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "osiris_bust": {
+   "category": "assembly",
+   "backend": "sculta",
+   "source": "modelos/osiris_bust.sculta",
+   "output": "modelos/osiris_bust.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [
+    "osiris_body",
+    "osiris_head"
+   ],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "osiris_body": {
+   "category": "human_body",
+   "backend": "blender_figure",
+   "source": "modelos/osiris_body.body.json",
+   "output": "gerado/osiris_body.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "landmarks",
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "osiris_head": {
+   "category": "human_face",
+   "backend": "blender_face",
+   "source": "modelos/osiris_head.face.json",
+   "output": "gerado/osiris_head.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "landmarks",
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "horus_colossus": {
+   "category": "assembly",
+   "backend": "sculta",
+   "source": "modelos/horus_colossus.sculta",
+   "output": "modelos/horus_colossus.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [
+    "horus_body",
+    "horus_head"
+   ],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "horus_body": {
+   "category": "human_body",
+   "backend": "blender_figure",
+   "source": "modelos/horus_body.body.json",
+   "output": "gerado/horus_body.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "landmarks",
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "horus_head": {
+   "category": "animal_head",
+   "backend": "blender_sculpt",
+   "source": "modelos/horus_head.sculpt.json",
+   "output": "gerado/horus_head.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "landmarks",
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "isis_colossus": {
+   "category": "assembly",
+   "backend": "sculta",
+   "source": "modelos/isis_colossus.sculta",
+   "output": "modelos/isis_colossus.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [
+    "isis_body"
+   ],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "isis_body": {
+   "category": "human_body",
+   "backend": "blender_figure",
+   "source": "modelos/isis_body.body.json",
+   "output": "gerado/isis_body.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "landmarks",
+    "silhouette",
+    "multi_view",
+    "clay_review"
+   ]
+  },
+  "avenue": {
+   "category": "architecture",
+   "backend": "sculta",
+   "source": "modelos/avenue.sculta",
+   "output": "modelos/avenue.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  },
+  "rocks": {
+   "category": "terrain",
+   "backend": "sculta",
+   "source": "modelos/rocks.sculta",
+   "output": "modelos/rocks.glb",
+   "references": [
+    "reference"
+   ],
+   "depends_on": [],
+   "validation": [
+    "silhouette",
+    "clay_review"
+   ]
+  }
+ },
  "image": "divine_triad_temple.ref.png",
  "image_size": [
   1448,

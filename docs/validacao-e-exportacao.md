@@ -56,14 +56,14 @@ Valide sempre de longe **e** de perto. No modo print a entrada é ignorada (a c�
 
 ## Web
 
-- `G --headless --path . --export-release "Web" build/web/index.html`; servidor: config `agentic-3d-web` de
+- `python tools/validate.py <p> --export`; confirme nível < 4, cena inicial e artifacts.web no result.json atual antes de servir. Servidor: config `agentic-3d-web` de
   `.claude/launch.json` (http://localhost:8060). Recarregue com `?v=N` para furar o cache e veja o console.
 - `export_presets.cfg`: `export_filter="all_resources"` (com "scenes", materiais carregados por nome não entram);
   `include_filter="assets/generated/*.bin"`; `exclude_filter` = cache de GI, `shared/presets/*`, texturas 1k
   substituídas pelas 2k e mapas de altura não usados. Tamanho atual ~62 MB.
 - Ao editar `export_presets.cfg` pelo PowerShell 5.1, **não** use `Set-Content -Encoding utf8` (grava BOM e o Godot
   passa a dizer "Invalid export preset name"). Use `[IO.File]::WriteAllText` ou ferramentas sem BOM.
-- Modelos de exportação instalados em `%APPDATA%\Godot\export_templates\4.7.2.stable`.
+- Verifique os modelos web compatíveis em `%APPDATA%\Godot\export_templates\4.7.2.stable`.
 
 ## Abrir a versão desktop
 

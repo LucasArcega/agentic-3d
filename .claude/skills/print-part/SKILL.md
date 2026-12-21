@@ -1,6 +1,6 @@
 ---
 name: print-part
-description: Use when the user wants an object to 3D print (a bracket, case, adapter, holder, replacement part, anything that must fit real hardware) - asks every functional measurement instead of guessing, writes projetos/<p>/modelos/<piece>.spec.json (dimensions, fits, tolerances, printer, PLA/PETG), models in millimetres in Sculta from the computed targets, and loops tools/print_check.py (inscribed hole diameters, walls, overhangs, layer heights, bed) until zero errors; exports .3mf/.stl for the Bambu Lab A1 and can print a fit-test coupon to calibrate the profile. No Godot.
+description: Model and dimension-check printable parts in millimetres with Sculta and print_check, including tolerances, fit coupons and Bambu A1 exports.
 ---
 
 # Peça para impressão 3D (medidas em primeiro lugar)
@@ -69,3 +69,5 @@ Ajuste em `shared/print_profiles/bambu_a1.json` a `hole_comp_d` ou a folga do ma
 - `print/<peca>.3mf` (abre no Bambu Studio já em mm) e `.stl`; `print/<peca>.report.md` com a tabela medida × pedida e
   as configurações do fatiador (paredes, preenchimento, suporte; compensação X-Y do fatiador em 0, o modelo já tem).
 - Atualize o `LEIAME.md` do projeto (tabela de peças com o comando de regeneração) e, no fim, skill `session-wrapup`.
+
+Mantenha o perfil de impressora entre os inputs do build. Comporte-se como verificação dimensional digital. Só marque encaixe físico como confirmado com evidência de teste impresso. Se duas tentativas repetirem o mesmo erro, reveja a tolerância ou a medida antes de prosseguir.

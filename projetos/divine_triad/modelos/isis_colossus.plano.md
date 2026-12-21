@@ -3,7 +3,12 @@
 Gerado por `tools/plan_check.py --model-plans` a partir de `divine_triad_temple.plano.json` (não editar à mão).
 Plano geral: `divine_triad_temple.plano.md` (materiais, aparência, ordem de construção).
 
-Arquivo Sculta: `modelos/isis_colossus.sculta` → `modelos/isis_colossus.glb`. Coordenadas do plano geral (Sculta, m, Z-up,
+Técnica `sculta` · `modelos/isis_colossus.sculta` → `modelos/isis_colossus.glb`
+- depends_on — isis_body
+- references — reference
+- validation — silhouette, clay_review
+
+Coordenadas do plano geral (Sculta, m, Z-up,
 frente = −y); se o modelo for instanciado em outro lugar, subtraia a origem do grupo.
 
 ## Partes

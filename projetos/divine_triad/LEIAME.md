@@ -9,6 +9,20 @@ Templo egípcio em ruína no deserto ao meio-dia. A cena tem:
 
 Nasceu de uma imagem de referência (skills `image-to-plan` → `plan-to-model`). **Nível de realismo 4 (só desktop).**
 
+## Build incremental
+
+Na raiz, confira a sequência com `python tools/build.py divine_triad --dry-run`.
+Exemplo de execução pelo manifesto `build.json` — `python tools/build.py divine_triad --target isis_colossus --validate --clay --shots=reference,isis`.
+Na primeira execução os alvos selecionados são gerados. Veja [dependências e recuperação](../../docs/workflows.md).
+
+O alvo isis_colossus gera o corpo e suas seções antes da roupa. Para o rosto use --target osiris_head. No templo figure_reliefs.py define reliefs e max_tris nas cópias intermediárias dos corpos de Ísis e Hórus. Traços vazios não iniciam o Blender interativo.
+
+Para comparar os quatro GLBs de Hórus com as vistas disponíveis, incluindo uma vista inferida em três quartos, abra `build/anatomy/horus/review.png` após executar
+
+```
+python tools/anatomy.py projetos/divine_triad/modelos/horus_statue_pedestal.glb projetos/divine_triad/modelos/horus_statue.glb projetos/divine_triad/gerado/horus_statue_body.glb projetos/divine_triad/gerado/horus_statue_head.glb --size 360 --spec projetos/divine_triad/modelos/horus_statue.anatomy.json --out build/anatomy/horus
+```
+
 ## Arquivos
 
 | Caminho | O quê |
@@ -20,6 +34,7 @@ Nasceu de uma imagem de referência (skills `image-to-plan` → `plan-to-model`)
 | `modelos/<modelo>.plano.md` | Sub-plano de cada modelo (gerado; não editar) |
 | `modelos/<modelo>_gen.py` → `<modelo>.sculta` → `<modelo>.glb` | Os 8 modelos: `terrace`, `central_pedestal`, `anubis_jackal`, `osiris_bust`, `horus_colossus`, `isis_colossus`, `avenue` (gerador `gen_avenue.py`), `rocks`. O `.sculta` é gerado: edite o gerador |
 | `gerado/terrain.bin` | Dunas (`tools/gen_dunes.py`) |
+| `modelos/osiris_head.face.json` → `gerado/osiris_head.glb` | Rosto e orelhas do Osíris (P6.4): cabeça humana planar do Blender Studio (CC0, `assets/external/human_base_meshes/`) encaixada nos marcos e estilizada com pincéis `bx_sculpt` por `tools/blender_face.py`; o gerador do busto pula a cabeça de primitivas (`BLENDER_HEAD = True`) e o corpo descarta `head` e `neck_01` do MPFB |
 | `modelos/<figura>_body.body.json` → `gerado/<figura>_body.glb` | Corpos de Hórus e Ísis: humano do MPFB (MakeHuman, CC0) posado nas articulações do plano por `tools/blender_figure.py` (Blender 4.5, sem janela), com braçadeiras e pulseiras abraçando o braço. Os `.sculta` de Hórus/Ísis ficam só com acessórios (`BLENDER_BODY = True` no gerador); o vestido da Ísis segue as seções medidas em `gerado/isis_body.sections.json` |
 | `sessoes/` | Histórico |
 | `horus_statue.tscn` / `.gd`, `validate.horus_statue.json` | Peça isolada: Hórus das vistas 4K de `360/horus/` (modo match por 4 vistas). A estátua gira (`--turn=`), `--clay` tira a textura (fase de forma), câmera `--tele=16.5`; preset `shared/studio_sheet.tscn` |
@@ -41,6 +56,7 @@ B="C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"   # corpos prime
 "$B" -b --python tools/blender_sculpt.py -- projetos/divine_triad/modelos/horus_head.sculpt.json   # falcon head
 python projetos/divine_triad/modelos/figure_reliefs.py   # tendons and veins -> *.body.json
 for f in horus isis osiris; do "$B" -b --python tools/blender_figure.py -- projetos/divine_triad/modelos/${f}_body.body.json; done
+"$B" -b --factory-startup --disable-autoexec --python tools/blender_face.py -- projetos/divine_triad/modelos/osiris_head.face.json   # Osiris face (planar human head)
 cd projetos/divine_triad/modelos
 python terrace_gen.py; python central_pedestal_gen.py; python anubis_jackal_gen.py; python osiris_bust_gen.py
 python horus_colossus_gen.py; python isis_colossus_gen.py
@@ -77,6 +93,17 @@ python tools/project_relief.py projetos/divine_triad/modelos/horus_statue.projec
 Arrastar gira, rodinha aproxima. Prints: `-- --cam=yaw,pitch,dist,fx,fy,fz --fov=35.09` (ver `validate.json`).
 
 ## Estado
+- Hórus isolado (16/12/2026, face_b) tem estudo facial a 160 px/m. F1 médio dos contornos 0.340 (meta 0,50).
+  [Rodadas](sessoes/2026-12-16-horus-face.md). Para repetir após gerar e importar a cabeça, rode
+  `python tools/validate.py divine_triad --config=validate.horus_face.json --tag=rosto --full` e depois
+  `python projetos/divine_triad/measure_horus_face.py build/validate/divine_triad/validate.horus_face/rosto`.
+- Hórus isolado (2026-12-16, `mao_rosto`) tem palma voltada para cima e nova escultura do bico e dos olhos.
+  Para reproduzir os [closes da sessão](sessoes/2026-12-16-horus-mao-rosto.md), rode
+  `python tools/validate.py divine_triad --config=validate.horus_statue_stone.json --shots=portrait,profile,face --tag=mao_rosto`.
+- Hórus isolado (2026-12-16, `torso_final`) ganhou curvas no abdômen e peitorais, braçadeiras mais largas e ankh alado.
+  F1 frontal das linhas do tronco em clay 0,342 → 0,465. Cor, SSIM, perfis e desempenho ainda pendentes (7,9 FPS com relevo).
+  Para ver em pedra, execute `python tools/validate.py divine_triad --config=validate.horus_statue_stone.json --full`.
+  [Medições e backup](sessoes/2026-12-16-horus-tronco.md).
 - Hórus isolado, closes a 160 px/m (2026-12-13, `fix_r6`): entalhe em malha fina só nas caixas (`fine`), coroa,
   colar e avental sem relevo de foto, bico mais estreito; relevo com 1,2 M tris (FPS ainda não medido).
 

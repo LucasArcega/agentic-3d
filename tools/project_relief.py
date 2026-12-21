@@ -47,6 +47,7 @@ where two views disagree the blend softens both, so check the printed "inside th
 """
 from __future__ import annotations
 
+import os
 import json
 import subprocess
 import sys
@@ -61,7 +62,7 @@ from canny_lines import canny, luminance  # noqa: E402
 from validate import _bg_mask  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-BLENDER = "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe"
+BLENDER = os.getenv("BLENDER_45", "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe")
 
 
 def height_map(img: Image.Image, spec: dict) -> tuple[np.ndarray, np.ndarray]:
@@ -111,7 +112,7 @@ def main() -> int:
     if "--maps-only" in opt:
         return 0
     step = "blender_project_texture.py" if spec.get("texture") else "blender_project_relief.py"
-    cmd = [opt.get("--blender", BLENDER), "-b", "--python", str(Path(__file__).with_name(step)),
+    cmd = [opt.get("--blender", BLENDER), "-b", "--python-exit-code", "1", "--python", str(Path(__file__).with_name(step)),
            "--", str(spec_path), str(work)]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = [ln for ln in r.stdout.splitlines() if ln.startswith(("RELIEF", "TEXTURE", "Error", "Traceback", "  File")) or "Error" in ln]

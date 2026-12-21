@@ -1,6 +1,6 @@
 ---
 name: sculta-part
-description: Use when creating or changing geometry in a .sculta model (a new part, roof, window, tower, battlement, Bran-style top, any architecture) - conventions, recipes, compile command and how to bisect a non-manifold error. For long compile-and-fix loops, delegate to the sculta-modeler agent.
+description: Create or repair parametric Sculta geometry, architecture and mechanical parts. Route anatomical work through blender-director.
 ---
 
 # Peça no Sculta
@@ -28,3 +28,5 @@ Leia a seção que importa antes de escrever; esta skill só fixa as convençõe
    resumo), para não encher o contexto principal.
 5. Sem `ERR`: skill `regenerate` a partir do passo 5 (import 2×, GI/AO, validar).
 6. Armadilha nova: tabela "Armadilhas" de `docs/sculta.md` (+ `docs/en/sculta.md`).
+
+Para encaixes funcionais use `print-part`. Para anatomia, superfícies vestidas ou fusão suave consulte `blender-director`. Se houver um gerador, edite essa fonte e valide o resultado por `asset-build`.

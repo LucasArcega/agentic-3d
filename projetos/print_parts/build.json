@@ -1,0 +1,29 @@
+{
+  "targets": {
+    "shaft_bracket": {
+      "inputs": [
+        "tools/print_check.py",
+        "shared/print_profiles/bambu_a1.json",
+        "projetos/print_parts/modelos/shaft_bracket.spec.json",
+        "projetos/print_parts/modelos/shaft_bracket.sculta"
+      ],
+      "outputs": [
+        "projetos/print_parts/modelos/print/shaft_bracket.stl",
+        "projetos/print_parts/modelos/print/shaft_bracket.3mf",
+        "projetos/print_parts/modelos/print/shaft_bracket.svg",
+        "projetos/print_parts/modelos/print/shaft_bracket.png",
+        "projetos/print_parts/modelos/print/shaft_bracket.report.md"
+      ],
+      "commands": [
+        [
+          "python",
+          "tools/print_check.py",
+          "projetos/print_parts/modelos/shaft_bracket.spec.json"
+        ]
+      ]
+    }
+  },
+  "default": [
+    "shaft_bracket"
+  ]
+}

@@ -3,7 +3,11 @@
 Gerado por `tools/plan_check.py --model-plans` a partir de `horus_statue.plano.json` (não editar à mão).
 Plano geral: `horus_statue.plano.md` (materiais, aparência, ordem de construção).
 
-Arquivo Sculta: `modelos/horus_statue_head.sculta` → `modelos/horus_statue_head.glb`. Coordenadas do plano geral (Sculta, m, Z-up,
+Técnica `blender_sculpt` · `modelos/horus_statue_head.sculpt.json` → `gerado/horus_statue_head.glb`
+- references — front, left, back, right
+- validation — silhouette, multi_view, clay_review, landmarks
+
+Coordenadas do plano geral (Sculta, m, Z-up,
 frente = −y); se o modelo for instanciado em outro lugar, subtraia a origem do grupo.
 
 ## Partes

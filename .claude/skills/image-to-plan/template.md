@@ -13,6 +13,13 @@
 | Vista da imagem | <o que não aparece (costas, base, interior)> |
 | Geometria | `<peca>.plano.json` (fonte da verdade das caixas; tabelas da §3 geradas com `plan_check.py --write`) |
 
+### Produção por modelo
+
+Preencha também production no JSON. Cada linha representa uma fonte editável e sua entrega. Identifique as vistas inferidas separadamente.
+
+| Modelo | Categoria | Técnica | Fonte | Saída | Depende de | Vistas observadas | Verificações |
+|---|---|---|---|---|---|---|---|
+
 ## 2. Silhueta e proporções
 - Caixa total (Sculta, m): x <largura> · y <profundidade> · z <altura>. Origem: <centro da base>.
 - Razões principais tiradas da imagem (ex.: altura do corpo / altura total = 0,62).

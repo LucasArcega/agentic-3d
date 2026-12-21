@@ -1,0 +1,10 @@
+{
+  "created": "2026-12-16T19:42:31.110174-03:00",
+  "files": {
+    "projetos/divine_triad/modelos/horus_statue_head.sculpt.json": "768a0c1ef75cbcc30c52d41b3b7a04021ee2c76d51414a79765d765847bfcdcf",
+    "projetos/divine_triad/gerado/horus_statue_head.glb": "b32f4117d6b19488fbe51071fadc7382b2a404716332950e71a9fedcd7456fd6",
+    "tools/blender_sculpt.py": "657bc6c70f505281d044f420335ff7fa5bb27c5d8d3625590c25d44bf794706b",
+    "tools/organic_surface.py": "b7c19acae95c87b010239881a33f5866d49a8cfeca9862b5296a5f87e90a7f24",
+    "projetos/divine_triad/validate.horus_face.json": "42b3989d2317c98c104c594f6afcb4b5a2a2ec72eb07d895cb98bb1bec69ae12"
+  }
+}

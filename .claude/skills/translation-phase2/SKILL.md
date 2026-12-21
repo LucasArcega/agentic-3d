@@ -26,5 +26,7 @@ Lotes na ordem de menor risco:
    (fora de `shared/presets/` e notas de sessão antigas) deve voltar vazio.
 4. Godot: import 2× (`G --headless --path . --import`); `res://` quebrado aparece como `Failed to load`.
 5. Se mudou modelo, material ou caminho de cache: skill `regenerate` (`--bake`); sempre
-   `python tools/validate.py <p>` em todos os projetos, e `--export` se a cena da web foi tocada.
+   `python tools/validate.py <p>` nos projetos Godot afetados, e `web-check` apenas para a cena web elegível.
 6. Marcar o lote como feito no plano, atualizar `CLAUDE.md`/docs que citam os nomes, e um commit por lote.
+
+Só para pedidos explícitos dessa migração. Preserve os nomes públicos durante manutenção de skills. Revise também production e build.json e sincronize os adaptadores se necessário.

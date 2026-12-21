@@ -348,6 +348,18 @@ def head_part():
     return "\n".join(L)
 
 
+# ---------------------------------------------------------------- neck (with the Blender head)
+def neck_part():
+    """Neck column under the planar head (it has none; the MPFB neck is dropped): final coordinates, no group scale."""
+    # front reaches y ~6.6: it must cover the open top of the MPFB neck stump (seen as a dark hole beside the jaw)
+    secs = [(z, section(rx, bf, bb, yc, n=2.2, segs=36)) for z, rx, bf, bb, yc in
+            ((28.6, 2.10, 2.55, 1.95, 9.15), (29.6, 1.95, 2.45, 1.75, 9.05), (30.6, 1.85, 2.30, 1.70, 9.00),
+             (31.6, 1.75, 2.00, 1.80, 9.10))]
+    return ("osiris_neck = loft([" + ",".join(f"({f(z)},{lst2(p)})" for z, p in secs) + "])\n"
+            "  | smooth(20)\n"
+            f"  | {MAT}")
+
+
 # ---------------------------------------------------------------- beard (P6.5)
 def beard_part():
     """Osirian beard: ~1.3 wide, 3.0 long, 9 ring ridges, tip curving forward (loft sheared along -y)."""
@@ -579,6 +591,8 @@ def plumes_part():
 
 
 BLENDER_BODY = True
+# face/ears (P6.4) from tools/blender_face.py (osiris_head.face.json -> gerado/osiris_head.glb, planar human head)
+BLENDER_HEAD = True
 
 
 def main():
@@ -587,7 +601,7 @@ def main():
     # crown and plumes only move forward (keeps the knob/plume tops <= 40.9); beard follows the chin.
     head_t = "  | move(0,-10,-34.68) | scale(1.1,1.1,1.1) | move(0,9.0,34.68)"
     fwd = "  | move(0,-1.0,0)"
-    beard_t = "  | move(0,-1.75,-0.31)"  # -0.63 more: the MPFB chest swallowed the beard
+    beard_t = "  | move(0,-1.75,-0.97)"  # -0.63 more: the MPFB chest swallowed the beard; -0.66: top under the chin ball of the planar face
     uraeus_t = head_t + " | move(0,0.2,0)"   # back onto the (unscaled) crown front
 
     def place(part, t):
@@ -603,7 +617,8 @@ def main():
     # 22% about the chin (0, 9, 30.5) and the plumes get thicker (they read as thin blades)
     G = " | move(0,-9,-30.5) | scale(1.22,1.22,1.22) | move(0,9,30.5)"
     thick = " | move(0,-9,0) | scale(1,2.0,1) | move(0,9,0)"
-    parts = body + [place(head_part(), head_t + G), place(beard_part(), beard_t + G),
+    head = [neck_part()] if BLENDER_HEAD else [place(head_part(), head_t + G)]
+    parts = body + head + [place(beard_part(), beard_t + G),
              place(lappets_part(), G), place(band_part(), head_t + G), place(crown_part(), fwd + G),
              place(uraeus_part(), uraeus_t + G), place(plumes_part(), fwd + thick + G)]
     header = (
