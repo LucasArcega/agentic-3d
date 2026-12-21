@@ -1,0 +1,21 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "mcpServers": {
+    "sculta": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "-p",
+        "sculta-3d",
+        "sculta-mcp"
+      ]
+    }
+  }
+}

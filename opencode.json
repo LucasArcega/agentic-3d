@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "CLAUDE.md"
+  ],
+  "mcp": {
+    "sculta": {
+      "type": "local",
+      "command": [
+        "cmd",
+        "/c",
+        "npx",
+        "-y",
+        "-p",
+        "sculta-3d",
+        "sculta-mcp"
+      ],
+      "enabled": true,
+      "timeout": 60000
+    }
+  }
+}

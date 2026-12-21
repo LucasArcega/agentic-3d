@@ -1,6 +1,6 @@
 ---
 name: visual-reviewer
-description: Use after tools/validate.py produces screenshots, to get an unbiased visual review of a render. Give it only PNG paths (or build/validate/<project>/contact.png), the intended look, and optionally before/after pairs; it reports defects and desktop/web divergence without reading any code. Modes - "regression" (what got worse), "critique" (numbered menu of improvements), "reference" (render vs the reference image, from validate.py *_vs_ref.png) or "compare" (one item crop pair <shot>_pairs/<item>_pair.png plus the current stage: located differences only, no score).
+description: "Use after tools/validate.py produces screenshots, to get an unbiased visual review of a render. Give it only PNG paths (or build/validate/<project>/contact.png), the intended look, and optionally before/after pairs; it reports defects and desktop/web divergence without reading any code. Modes - \"regression\" (what got worse), \"critique\" (numbered menu of improvements), \"reference\" (render vs the reference image, from validate.py *_vs_ref.png) or \"compare\" (one item crop pair <shot>_pairs/<item>_pair.png plus the current stage: located differences only, no score)."
 tools: Read, Glob
 model: opus
 ---

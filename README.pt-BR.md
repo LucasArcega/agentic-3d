@@ -193,6 +193,7 @@ fase 2 de [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 | **Instalação (para agentes e pessoas)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Visão geral, arquivos e ferramentas | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modelagem no Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| Usar outros agentes (OpenCode, Codex, Gemini) e adaptar as skills | [docs/en/agents.md](docs/en/agents.md) | [docs/agentes.md](docs/agentes.md) |
 | Anatomia de figuras: cânone egípcio, marcos humanos, skills de escultura, fontes | [docs/en/anatomy.md](docs/en/anatomy.md) | [docs/anatomia.md](docs/anatomia.md) |
 | Impressão 3D | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materiais e shaders | pendente | [docs/materiais.md](docs/materiais.md) |

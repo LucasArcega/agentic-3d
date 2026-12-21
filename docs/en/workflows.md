@@ -1,4 +1,4 @@
-# Shared Claude and Codex workflows
+# Workflows shared by all agents
 
 Run from the repository root with Python 3.10+, PyYAML, NumPy, SciPy and Pillow. Edit canonical skills in .claude/skills. Keep imported UPSTREAM.md, LICENSE and ORIGEM.md next to each local entry point. Run `python tools/check_skills.py --sync`, then `python tools/check_skills.py` and `python -m unittest discover -s tests`. Refresh client discovery if needed. The audit covers syntax, paths, operators, renderer rules and adapter drift. Use --runtime to also require executables and external assets. It does not run renders.
 

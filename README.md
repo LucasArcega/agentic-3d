@@ -193,6 +193,7 @@ of [`docs/en/translation-plan.md`](docs/en/translation-plan.md).
 | **Installation (for agents and people)** | [docs/en/installation.md](docs/en/installation.md) | [docs/instalacao.md](docs/instalacao.md) |
 | Pipeline overview, files and tools | [docs/en/pipeline.md](docs/en/pipeline.md) | [docs/pipeline.md](docs/pipeline.md) |
 | Modeling in Sculta | [docs/en/sculta.md](docs/en/sculta.md) | [docs/sculta.md](docs/sculta.md) |
+| Using other agents (OpenCode, Codex, Gemini) and adapting the skills | [docs/en/agents.md](docs/en/agents.md) | [docs/agentes.md](docs/agentes.md) |
 | Figure anatomy: Egyptian canon, human landmarks, sculpting skills, sources | [docs/en/anatomy.md](docs/en/anatomy.md) | [docs/anatomia.md](docs/anatomia.md) |
 | 3D printing | [docs/en/3d-printing.md](docs/en/3d-printing.md) | [docs/impressao-3d.md](docs/impressao-3d.md) |
 | Materials and shaders | pending | [docs/materiais.md](docs/materiais.md) |

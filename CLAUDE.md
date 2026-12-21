@@ -78,7 +78,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
    sessão e o aprendizado em regra/skill/docs (hook em `.claude/settings.json` lembra). No fim: skill `session-wrapup` (nota de sessão e
    aprendizados em `docs/`, `.claude/rules/` e `docs/en/`).
 
-Fluxos compartilhados em `docs/workflows.md`. Use `blender-director` para rotas, `anatomy-match` para figuras, `asset-build` para dependências e `skill-audit` para sincronizar adaptadores Codex. O conteúdo externo fica em UPSTREAM.md ao lado da skill.
+Fluxos compartilhados em `docs/workflows.md`. Use `blender-director` para rotas, `anatomy-match` para figuras, `asset-build` para dependências e `skill-audit` para sincronizar os adaptadores de outros agentes. O conteúdo externo fica em UPSTREAM.md ao lado da skill.
 
 Skills em `.claude/skills/`, agentes em `.claude/agents/`; eles apontam para `docs/` em vez de copiar o conhecimento.
 Outras skills: `sculta-part`, `new-project`, `debug-render`, `web-check`, `add-material`, `polyhaven-asset`,
@@ -118,6 +118,7 @@ mãos, animal); **Haiku** só para trabalho sem visão fina: cadeia de comandos 
 | Desempenho: 24 FPS, perfil web, medição, o que pesa | `docs/desempenho.md` |
 | Impressão 3D: folgas, compensação, perfil da A1, verificador de medidas | `docs/impressao-3d.md` |
 | Anatomia de figuras: cânone egípcio, marcos humanos, skills de escultura, fontes (livros, vídeos, escaneamentos) | `docs/anatomia.md`, `docs/en/anatomy.md` |
+| Outros agentes (OpenCode, Codex, Gemini): entrada e como adaptar as skills | `AGENTS.md`, `docs/agentes.md`, `docs/en/agents.md` |
 | Docs em inglês e plano de tradução (fase 2: renomeações) | `docs/en/`, `docs/en/translation-plan.md` |
 | Histórico de cada projeto: decisões, aprendizados, pendências | `projetos/<nome>/sessoes/` |
 

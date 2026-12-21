@@ -232,6 +232,15 @@ class Sandbox(unittest.TestCase):
         self.assertTrue(list(check_skills.conflicts("item-match", "old path")))
         self.assertFalse(list(check_skills.conflicts("item-match", "use artifacts.pairs")))
 
+    def test_agent_adapters(self):
+        text = check_skills.agent_adapter("x", {"description": "a: b", "tools": "Read, Bash"})
+        meta = check_skills.yaml.safe_load(text.split("---\n")[1])
+        self.assertEqual(meta["description"], "a: b")
+        self.assertEqual(set(meta["permission"]), {"edit", "webfetch", "websearch", "task"})
+        self.assertRaises(ValueError, check_skills.guide_text, "no markers")
+        done = check_skills.guide_text("a<!-- rules:begin --><!-- rules:end -->b")
+        self.assertEqual(done, check_skills.guide_text(done))
+
 
 if __name__ == "__main__":
     unittest.main()

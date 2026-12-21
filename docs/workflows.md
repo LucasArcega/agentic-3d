@@ -1,4 +1,4 @@
-# Fluxos compartilhados por Claude e Codex
+# Fluxos compartilhados pelos agentes
 
 Use Python 3.10+ com PyYAML, NumPy, SciPy e Pillow. Trabalhe na raiz. As skills ficam em `.claude/skills`. Cada guia externo fica ao lado do adaptador em UPSTREAM.md com LICENSE e ORIGEM.md. Edite a fonte canônica e execute `python tools/check_skills.py --sync`, depois `python tools/check_skills.py` e `python -m unittest discover -s tests`. Reinicie a descoberta no cliente se a lista anterior ainda estiver em cache. O auditor confere sintaxe, caminhos, operadores, perfis e adaptadores. Use --runtime para exigir também executáveis e assets externos. Ele não executa renders.
 
