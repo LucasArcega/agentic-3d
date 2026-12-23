@@ -36,7 +36,8 @@ exceto onde indicado.
   faixa de fuligem sob beirais), `drip_amount` (escorridos sob janelas, máscara por vértice do `ArchDetail`),
   `peel_albedo`/`peel_normal`/`peel_amount` (reboco descascado mostrando a alvenaria; usado no `reboco` com
   castle_wall_slates).
-  Parâmetros: `tex_scale` (repetições/m), `relief_depth` (m), `relief_steps`, `tint`, `normal_strength`,
+  `mesh_normal` (padrão 0; use 1 em estátua e superfície curva: com 0 a normal se apoia nos eixos do mundo e a esfera
+  parece um cubo). Parâmetros: `tex_scale` (repetições/m), `relief_depth` (m), `relief_steps`, `tint`, `normal_strength`,
   envelhecimento `moss_amount` (musgo nas faces para cima + manchas), `grime_amount` (sujeira subindo da **origem do
   objeto** até `grime_height` + escorridos verticais), `variation` (manchas de tom em grande escala contra repetição).
   Correção da foto e deserto (todos desligados por padrão): `albedo_contrast` (< 1 doma manchas fortes da foto, que em

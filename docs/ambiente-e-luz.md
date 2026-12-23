@@ -6,6 +6,7 @@
 |---|---|---|
 | `shared/studio.tscn` | Objetos/peças | Céu, sol 1,25, preenchimento, chão albedo ~0,36 (acima de ~0,5 estoura na web), ambiente 0,3, névoa 0,005, Filmic |
 | `shared/studio_sheet.tscn` | Prancha de modelo (a peça gira, câmera fixa) | Sem chão, fundo creme (0,957; 0,914; 0,874), chave do alto à direita (~60° do eixo da vista, 32° de altura, 2,1), preenchimento 0,2, ambiente 0,18, tonemap linear, SSAO; sombra com bias 0,03 / normal 0,4 e uma divisão (entalhe de 5–10 cm precisa projetar sombra). Mais dura (2,6 / 0,08) baixou o SSIM |
+| `shared/studio_sheet_soft.tscn` | Prancha ilustrada com sombra clara (Ísis) | Herda a anterior: chave 1,42 sem tamanho angular (a penumbra pontilhava sombra pequena), preenchimento 0,7, ambiente 0,80, SSAO 2,6. Escolher pelos percentis de brilho da prancha: 25% / 75% perto de 0,8 pede esta; abaixo de 0,65, a dura |
 | `shared/studio_softbox.tscn` | Móveis e interiores | Softbox (`AreaLight3D` 2,4 × 1,8 m) no alto à esquerda: tampos claros e frentes escuras; preenchimento fraco à direita, AgX, SSAO/SSIL. SDFGI a 0,45: acima disso o tapete tinge o estofado escuro de laranja |
 | `shared/outdoor_dusk.tscn` | Externo, entardecer | HDRI `belfast_sunset_puresky` (energia 0,35), lua fraca azulada |
 | `shared/outdoor_dusk_purple.tscn` | Externo, anoitecer roxo (castelo) | Céu procedural roxo, **sol** amarelado a ~7° (`rotation (-0.13, 3.8, 0)`, cor (1, 0.74, 0.42), energia 1,4) |

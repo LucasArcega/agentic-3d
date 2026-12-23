@@ -14,6 +14,9 @@ The spec (JSON) gives, in global Sculta coordinates (m, Z-up, front = -y; Blende
                  "knee_l": ..., "ankle_l": ...}; bones are
                  stretched (Stretch To, thickness kept) so each joint lands on its target. _l = the figure's left (+x).
   pose           {"bone": [rx, ry, rz]} local rotations in degrees (hand twist, finger curl), applied before stretching
+  aim            {"bone": {"along": [x,y,z], "zero": [x,y,z]}} world directions, applied after stretching, parents first: the
+                 bone points "along" and its 0 deg axis (see FIGURE_BONES; on a hand, the thumb side) turns to "zero"
+                 (optional). Directions are read off the reference views, so no Euler angles to guess
   pose_scale     {"bone": s} uniform bone scale (head size, hand size)
   fit            {"symmetric": true, "max_weight": 1.0, "max_weights": {stem: w}} fit the human's own proportions before posing, so the rest
                  skeleton already has the lengths the joints ask for and the pose mostly rotates (Stretch To on
@@ -49,7 +52,7 @@ import sys
 
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RIG = "game_engine"
@@ -258,6 +261,17 @@ def pose(spec, body, rig):
         c.volume = "NO_VOLUME"
         c.keep_axis = "PLANE_X"
     bpy.context.view_layer.update()
+    for name, a in spec.get("aim", {}).items():
+        b = pb[name]
+        for _ in range(4):  # the stretched parent is not a pure rotation, so one step does not land exactly
+            m = rig.matrix_world @ b.matrix
+            r = m.to_3x3().normalized()
+            y = Vector(a["along"]).normalized()
+            z = Vector(a["zero"]) if "zero" in a else r.col[1].rotation_difference(y) @ r.col[2]
+            z = (z - y * z.dot(y)).normalized()
+            q = Matrix((y.cross(z), y, z)).transposed()
+            b.matrix = rig.matrix_world.inverted() @ Matrix.LocRotScale(m.to_translation(), q, m.to_scale())
+            bpy.context.view_layer.update()
 
 
 def bake(spec, body, rig):

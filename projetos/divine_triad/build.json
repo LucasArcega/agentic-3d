@@ -785,6 +785,135 @@
         ]
       ],
       "config": "validate.horus_statue_relief.json"
+    },
+    "_isis_statue_body": {
+      "inputs": [
+        "tools/blender_figure.py",
+        "projetos/divine_triad/modelos/isis_statue_body.body.json"
+      ],
+      "outputs": [
+        "build/assets/divine_triad/isis_statue_body.raw.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_figure.py",
+          "--",
+          "projetos/divine_triad/modelos/isis_statue_body.body.json"
+        ]
+      ]
+    },
+    "isis_statue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_statue_gen.py",
+        "build/assets/divine_triad/isis_statue_body.raw.glb"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/isis_statue_body.glb",
+        "projetos/divine_triad/gerado/isis_statue_dress.glb",
+        "projetos/divine_triad/gerado/isis_statue_headdress.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "projetos/divine_triad/modelos/isis_statue_gen.py"
+        ]
+      ],
+      "config": "validate.isis_statue.json"
+    },
+    "_isis_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_statue_pedestal_gen.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/isis_statue_pedestal.sculta"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/isis_statue_pedestal_gen.py"
+        ]
+      ]
+    },
+    "isis_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_statue_pedestal.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/isis_statue_pedestal.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/isis_statue_pedestal.glb",
+          "projetos/divine_triad/modelos/isis_statue_pedestal.sculta"
+        ]
+      ],
+      "config": "validate.isis_statue.json"
+    },
+    "isis_statue_frieze": {
+      "inputs": [
+        "projetos/divine_triad/modelos/isis_statue_frieze_gen.py",
+        "tools/relief_panel.py"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/isis_statue_frieze_front_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_back_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_right_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_left_relief.glb"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/isis_statue_frieze_gen.py"
+        ]
+      ],
+      "config": "validate.isis_statue.json"
+    },
+    "isis_statue_pedestal_worn": {
+      "inputs": [
+        "tools/blender_chip_edges.py",
+        "projetos/divine_triad/modelos/isis_statue_pedestal.chips.json",
+        "projetos/divine_triad/modelos/isis_statue_pedestal.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_front_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_back_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_right_relief.glb",
+        "projetos/divine_triad/gerado/isis_statue_frieze_left_relief.glb"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/isis_statue_pedestal_worn.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_chip_edges.py",
+          "--",
+          "projetos/divine_triad/modelos/isis_statue_pedestal.chips.json"
+        ]
+      ],
+      "config": "validate.isis_statue.json"
     }
   },
   "default": [
@@ -812,7 +941,10 @@
     "horus_refs",
     "isis_refs",
     "osiris_refs",
-    "horus_statue_relief"
+    "horus_statue_relief",
+    "isis_statue",
+    "isis_statue_pedestal",
+    "isis_statue_frieze"
   ],
   "godot": true
 }

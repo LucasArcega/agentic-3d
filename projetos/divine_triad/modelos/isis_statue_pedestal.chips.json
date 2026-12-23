@@ -1,0 +1,522 @@
+{
+ "inputs": [
+  "projetos/divine_triad/modelos/isis_statue_pedestal.glb",
+  "projetos/divine_triad/gerado/isis_statue_frieze_front_relief.glb",
+  "projetos/divine_triad/gerado/isis_statue_frieze_back_relief.glb",
+  "projetos/divine_triad/gerado/isis_statue_frieze_right_relief.glb",
+  "projetos/divine_triad/gerado/isis_statue_frieze_left_relief.glb"
+ ],
+ "out": "projetos/divine_triad/gerado/isis_statue_pedestal_worn.glb",
+ "material": "sandstone",
+ "seed": 7,
+ "cell": 0.03,
+ "parts": {
+  "plinth": {
+   "group": "plinth",
+   "solid": true,
+   "rough": 0.018,
+   "max_tris": 60000
+  },
+  "top_slab": {
+   "group": "slab",
+   "solid": true,
+   "rough": 0.018,
+   "max_tris": 60000
+  },
+  "ledge": {
+   "group": "ledge",
+   "solid": true,
+   "rough": 0.006,
+   "max_tris": 24000
+  },
+  "isis_statue_frieze": {
+   "group": "block",
+   "open": true
+  }
+ },
+ "groups": {
+  "plinth": {
+   "half": [
+    2.56,
+    2.78
+   ],
+   "z": [
+    0,
+    0.4
+   ],
+   "edges": [
+    "corner",
+    "top"
+   ],
+   "step": [
+    0.18,
+    0.55
+   ],
+   "depth": [
+    0.015,
+    0.055
+   ],
+   "width": [
+    0.1,
+    0.28
+   ]
+  },
+  "slab": {
+   "half": [
+    2.44,
+    2.64
+   ],
+   "z": [
+    1.74,
+    1.95
+   ],
+   "edges": [
+    "corner",
+    "top",
+    "bottom"
+   ],
+   "step": [
+    0.16,
+    0.5
+   ],
+   "depth": [
+    0.015,
+    0.055
+   ],
+   "width": [
+    0.09,
+    0.26
+   ]
+  },
+  "ledge": {
+   "half": [
+    2.46,
+    2.66
+   ],
+   "z": [
+    0.42,
+    0.54
+   ],
+   "edges": [
+    "top"
+   ],
+   "step": [
+    0.35,
+    1.1
+   ],
+   "depth": [
+    0.008,
+    0.022
+   ],
+   "width": [
+    0.06,
+    0.16
+   ]
+  },
+  "block": {
+   "half": [
+    2.4,
+    2.6
+   ],
+   "z": [
+    0.58,
+    1.72
+   ],
+   "edges": [
+    "corner"
+   ],
+   "step": [
+    0.1,
+    0.24
+   ],
+   "depth": [
+    0.02,
+    0.055
+   ],
+   "width": [
+    0.08,
+    0.18
+   ]
+  }
+ },
+ "chips": [
+  {
+   "at": [
+    -2.44,
+    -2.64,
+    1.9
+   ],
+   "n": [
+    -1,
+    -1,
+    0.35
+   ],
+   "depth": 0.25,
+   "width": 0.6,
+   "groups": [
+    "slab",
+    "block"
+   ]
+  },
+  {
+   "at": [
+    2.44,
+    -2.64,
+    1.96
+   ],
+   "n": [
+    1,
+    -1,
+    0.6
+   ],
+   "depth": 0.22,
+   "width": 0.5,
+   "groups": [
+    "slab",
+    "block"
+   ]
+  },
+  {
+   "at": [
+    2.44,
+    2.64,
+    1.92
+   ],
+   "n": [
+    1,
+    1,
+    0.35
+   ],
+   "depth": 0.24,
+   "width": 0.58,
+   "groups": [
+    "slab",
+    "block"
+   ]
+  },
+  {
+   "at": [
+    -2.44,
+    2.64,
+    1.88
+   ],
+   "n": [
+    -1,
+    1,
+    0.25
+   ],
+   "depth": 0.22,
+   "width": 0.54,
+   "groups": [
+    "slab",
+    "block"
+   ]
+  },
+  {
+   "at": [
+    -2.05,
+    -2.64,
+    1.98
+   ],
+   "n": [
+    -0.15,
+    -1,
+    0.7
+   ],
+   "depth": 0.07,
+   "width": 0.4,
+   "groups": [
+    "slab"
+   ]
+  },
+  {
+   "at": [
+    2.1,
+    -2.64,
+    1.86
+   ],
+   "n": [
+    0.3,
+    -1,
+    0.2
+   ],
+   "depth": 0.06,
+   "width": 0.3,
+   "groups": [
+    "slab"
+   ]
+  },
+  {
+   "at": [
+    -2.44,
+    -1.95,
+    1.95
+   ],
+   "n": [
+    -1,
+    -0.2,
+    0.5
+   ],
+   "depth": 0.08,
+   "width": 0.42,
+   "groups": [
+    "slab"
+   ]
+  },
+  {
+   "at": [
+    2.44,
+    1.1,
+    1.8
+   ],
+   "n": [
+    1,
+    0.1,
+    -0.4
+   ],
+   "depth": 0.1,
+   "width": 0.34,
+   "groups": [
+    "slab"
+   ]
+  },
+  {
+   "at": [
+    -2.44,
+    2.05,
+    1.9
+   ],
+   "n": [
+    -1,
+    0.25,
+    0.3
+   ],
+   "depth": 0.08,
+   "width": 0.38,
+   "groups": [
+    "slab"
+   ]
+  },
+  {
+   "at": [
+    2.4,
+    -2.6,
+    1.05
+   ],
+   "n": [
+    1,
+    -1,
+    0
+   ],
+   "depth": 0.085,
+   "width": 0.3,
+   "groups": [
+    "block"
+   ]
+  },
+  {
+   "at": [
+    2.4,
+    -2.6,
+    0.72
+   ],
+   "n": [
+    1,
+    -1,
+    -0.2
+   ],
+   "depth": 0.06,
+   "width": 0.2,
+   "groups": [
+    "block"
+   ]
+  },
+  {
+   "at": [
+    -2.4,
+    -2.6,
+    1.45
+   ],
+   "n": [
+    -1,
+    -1,
+    0.2
+   ],
+   "depth": 0.06,
+   "width": 0.24,
+   "groups": [
+    "block"
+   ]
+  },
+  {
+   "at": [
+    -2.4,
+    2.6,
+    1.0
+   ],
+   "n": [
+    -1,
+    1,
+    0
+   ],
+   "depth": 0.075,
+   "width": 0.26,
+   "groups": [
+    "block"
+   ]
+  },
+  {
+   "at": [
+    2.4,
+    2.6,
+    1.3
+   ],
+   "n": [
+    1,
+    1,
+    0
+   ],
+   "depth": 0.08,
+   "width": 0.28,
+   "groups": [
+    "block"
+   ]
+  },
+  {
+   "at": [
+    0.25,
+    -2.78,
+    0.38
+   ],
+   "n": [
+    0.05,
+    -1,
+    0.7
+   ],
+   "depth": 0.09,
+   "width": 0.3,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -2.56,
+    0.1,
+    0.36
+   ],
+   "n": [
+    -1,
+    0,
+    0.6
+   ],
+   "depth": 0.09,
+   "width": 0.32,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -0.45,
+    2.78,
+    0.36
+   ],
+   "n": [
+    0,
+    1,
+    0.6
+   ],
+   "depth": 0.1,
+   "width": 0.34,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    2.56,
+    -0.1,
+    0.34
+   ],
+   "n": [
+    1,
+    0,
+    0.5
+   ],
+   "depth": 0.1,
+   "width": 0.3,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -2.56,
+    -2.78,
+    0.36
+   ],
+   "n": [
+    -1,
+    -1,
+    0.6
+   ],
+   "depth": 0.1,
+   "width": 0.32,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    2.56,
+    -2.78,
+    0.4
+   ],
+   "n": [
+    1,
+    -1,
+    0.6
+   ],
+   "depth": 0.13,
+   "width": 0.34,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    2.56,
+    2.78,
+    0.35
+   ],
+   "n": [
+    1,
+    1,
+    0.6
+   ],
+   "depth": 0.11,
+   "width": 0.32,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -2.56,
+    2.78,
+    0.38
+   ],
+   "n": [
+    -1,
+    1,
+    0.6
+   ],
+   "depth": 0.12,
+   "width": 0.36,
+   "groups": [
+    "plinth"
+   ]
+  }
+ ]
+}

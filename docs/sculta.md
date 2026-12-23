@@ -38,7 +38,7 @@
 | `mcp__sculta__eval` com `out=` estraga o `.glb` | Grava só a última parte | `out` só no CLI, ou caminho de teste |
 | Laje/bloco com chanfro, lasca ou fenda sem booleanos | — | `loft` de polígono (côncavo vale) com 3 seções, a última reduzida; `loft \| cut \| rot \| move` dentro de `add()` para variação por peça |
 | Topo de rocha "liso" | Último estrato plano | 2–3 seções finais deslocadas do centro e menores (calota facetada) |
-| `loft` em trapézio sai assimétrico (x −1,52…+1,44 para meia-largura 1,52) | Reamostragem do perímetro não cai nos cantos | Tolerar (~0,08 m) ou `extrude2d` por segmento; `mirror(x)` numa peça que cruza x = 0 dá auto-interseção |
+| `loft` em trapézio sai assimétrico (x −1,52…+1,44 para meia-largura 1,52) | Reamostragem do perímetro não cai nos cantos | Tolerar (~0,08 m; num bloco de 5 m chega a 0,18 m e deixa aparecer a peça de trás) ou `extrude2d` por segmento; bloco com chanfro: `add(box(...), sweep(perfil, [p0,p1], scale_end=k))`, cantos exatos; `mirror(x)` numa peça que cruza x = 0 dá auto-interseção |
 | Faixa inclinada deixa vão sob a peça de cima | Caixa do plano (z0, altura) + inclinação é ambígua | Fundo nivelado e topo cortado por plano inclinado (`cut`); a peça de cima afunda nesse plano e o z0 dela é o visível |
 
 Listas grandes de coordenadas (janelas, peitoris, cunhais, cravos): gere com um script Python e cole no `.sculta`

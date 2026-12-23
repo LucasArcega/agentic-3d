@@ -1,0 +1,115 @@
+{
+ "_doc": "Boxes in reference pixels (40 px/m, x = 150 + 40*u_m, y = 645.5 - 40*z_m), read on the 4K views. items: same box in every view; items_by_shot: raised right arm and hanging left arm move between views.",
+ "silhouette": "background",
+ "bg_tol": 40,
+ "figures": {
+  "statue": [
+   0,
+   0,
+   300,
+   660
+  ]
+ },
+ "bands": {
+  "statue": [
+   14,
+   563
+  ],
+  "pedestal": [
+   563,
+   645
+  ]
+ },
+ "ssim_width": 150,
+ "lowpass_px": 1.5,
+ "targets": {
+  "iou_min": 0.85,
+  "de_max": 10.0,
+  "ssim_min": 0.5
+ },
+ "lines": "inner",
+ "items": {
+  "crown": [
+   82,
+   8,
+   222,
+   104
+  ],
+  "head_wig": [
+   86,
+   102,
+   220,
+   206
+  ],
+  "torso": [
+   110,
+   182,
+   202,
+   262
+  ],
+  "skirt": [
+   70,
+   254,
+   234,
+   564
+  ],
+  "pedestal": [
+   34,
+   562,
+   266,
+   646
+  ]
+ },
+ "items_by_shot": {
+  "front": {
+   "arm_r": [
+    28,
+    138,
+    112,
+    262
+   ],
+   "arm_l": [
+    192,
+    190,
+    228,
+    390
+   ]
+  },
+  "back": {
+   "arm_r": [
+    190,
+    134,
+    274,
+    254
+   ],
+   "arm_l": [
+    68,
+    190,
+    112,
+    378
+   ]
+  },
+  "left": {
+   "arm_r": [
+    158,
+    154,
+    266,
+    262
+   ]
+  },
+  "right": {
+   "arm_r": [
+    42,
+    154,
+    138,
+    262
+   ],
+   "arm_l": [
+    154,
+    190,
+    200,
+    394
+   ]
+  }
+ }
+}

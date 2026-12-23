@@ -35,6 +35,10 @@ Spec (Sculta coordinates, metres, Z-up, front = -y):
       {"shape": "disc", "at": [u, v], "r": 0.3, "h": 0.5},
       {"shape": "ankh", "at": [u, v], "height": 1.2, "h": 0.6},
       {"shape": "bars", "at": [u, v], "size": [w, h], "n": 7, "axis": "v", "h": -0.4}   glyph columns / registers
+      {"shape": "poly", "points": [[u, v], ...], "h": 0.9, "round": 0.2, "base": 0}   raised figure: smooth closed
+                                    outline, pillow-rounded over `round` metres from its edge, on top of `base`
+      {"shape": "line", "points": [[u, v], ...], "width": 0.05, "h": 0.5}             raised stem, tail, contour
+                                    poly and line keep the highest surface; "mirror": true repeats them at -u
     ]
   }
 `h` is in units of `depth` (negative = carved in, positive = raised). Under a frontal sun a relief below ~0.1 m
@@ -49,7 +53,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -90,12 +94,43 @@ def from_source(src: dict, nu: int, nv: int, cell: float) -> np.ndarray:
     return h.reshape(nv, k, nu, k).mean((1, 3))
 
 
+def raise_figure(out: np.ndarray, s: dict, sign: int, w: float, hgt: float) -> None:
+    """poly / line of from_shapes, drawn at 4x the grid and merged into out by maximum."""
+    nv, nu = out.shape
+    k = 4
+    closed = s["shape"] == "poly"
+    p = np.array(s["points"], float) * (sign, 1)
+    if s.get("smooth", True) and len(p) > 2:  # Catmull-Rom through the points
+        q = np.vstack([p[-1:], p, p[:2]]) if closed else np.vstack([p[:1], p, p[-1:]])
+        t = np.linspace(0, 1, 8, endpoint=False)[:, None]
+        p = np.vstack([0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2
+                              + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(q, q[1:], q[2:], q[3:])]
+                      + ([] if closed else [p[-1:]]))
+    px = [((x + w / 2) / w * nu * k, (hgt / 2 - y) / hgt * nv * k) for x, y in p]
+    im = Image.new("L", (nu * k, nv * k))
+    draw = ImageDraw.Draw(im)
+    if closed:
+        draw.polygon(px, fill=1)
+        edge = s.get("round", 0.1)
+    else:
+        edge = s["width"] / 2
+        draw.line(px, fill=1, width=max(1, round(s["width"] / w * nu * k)), joint="curve")
+    d = ndimage.distance_transform_edt(np.array(im)) * w / (nu * k)
+    t = np.clip(d / edge, 0, 1)
+    h = np.where(d > 0, s.get("base", 0.0) + s.get("h", 0.5) * np.sqrt(1 - (1 - t) ** 2), 0)
+    np.maximum(out, h.reshape(nv, k, nu, k).mean((1, 3)), out=out)
+
+
 def from_shapes(shapes: list, nu: int, nv: int, w: float, hgt: float) -> np.ndarray:
     u = (np.arange(nu) + 0.5) / nu * w - w / 2
     v = hgt / 2 - (np.arange(nv) + 0.5) / nv * hgt
     uu, vv = np.meshgrid(u, v)
     out = np.zeros((nv, nu))
     for s in shapes:
+        if s["shape"] in ("poly", "line"):
+            for sign in ((1, -1) if s.get("mirror") else (1,)):
+                raise_figure(out, s, sign, w, hgt)
+            continue
         du, dv = uu - s["at"][0], vv - s["at"][1]
         kind = s["shape"]
         if kind == "rect":

@@ -1,0 +1,369 @@
+{
+ "name": "isis_statue_body",
+ "out": "build/assets/divine_triad/isis_statue_body.raw.glb",
+ "macros": {
+  "gender": 0.0,
+  "age": 0.5,
+  "muscle": 0.6,
+  "weight": 0.42,
+  "proportions": 1.0,
+  "height": 0.5,
+  "cupsize": 0.62,
+  "firmness": 1.0
+ },
+ "targets": {
+  "stomach/stomach-tone-incr": 1.0,
+  "torso/measure-shoulder-dist-incr": 0.05,
+  "arms/measure-upperarm-length-incr": 0.6,
+  "arms/measure-lowerarm-length-incr": 0.45,
+  "legs/l-upperleg-scale-vert-incr": 1.0,
+  "legs/r-upperleg-scale-vert-incr": 1.0,
+  "legs/l-lowerleg-scale-vert-incr": 1.0,
+  "legs/r-lowerleg-scale-vert-incr": 1.0,
+  "arms/l-upperarm-scale-horiz-incr": 0.6,
+  "arms/l-upperarm-scale-depth-incr": 0.6,
+  "arms/l-lowerarm-scale-horiz-incr": 0.6,
+  "arms/l-lowerarm-scale-depth-incr": 0.6,
+  "arms/r-upperarm-scale-horiz-incr": 0.6,
+  "arms/r-upperarm-scale-depth-incr": 0.6,
+  "arms/r-lowerarm-scale-horiz-incr": 0.6,
+  "arms/r-lowerarm-scale-depth-incr": 0.6,
+  "breast/breast-trans-up": 0.8,
+  "breast/breast-dist-decr": 0.7,
+  "ears/l-ear-wing-incr": 0.35,
+  "ears/r-ear-wing-incr": 0.35,
+  "ears/l-ear-scale-incr": 1.0,
+  "ears/r-ear-scale-incr": 1.0
+ },
+ "scale": 6.9,
+ "pelvis": [
+  0.15,
+  0.35,
+  8.75
+ ],
+ "deform": {
+  "preserve_volume": true,
+  "smooth": {
+   "joints": [
+    [
+     "clavicle_l",
+     "upperarm_l"
+    ],
+    [
+     "upperarm_l",
+     "lowerarm_l"
+    ],
+    [
+     "lowerarm_l",
+     "hand_l"
+    ],
+    [
+     "clavicle_r",
+     "upperarm_r"
+    ],
+    [
+     "upperarm_r",
+     "lowerarm_r"
+    ],
+    [
+     "lowerarm_r",
+     "hand_r"
+    ]
+   ],
+   "factor": 0.8,
+   "iterations": 10
+  }
+ },
+ "joints": {
+  "shoulder_r": [
+   -0.92,
+   0.5,
+   11.6
+  ],
+  "elbow_r": [
+   -1.66,
+   -0.72,
+   9.85
+  ],
+  "wrist_r": [
+   -2.17,
+   -1.66,
+   11.64
+  ],
+  "shoulder_l": [
+   1.18,
+   0.55,
+   11.6
+  ],
+  "elbow_l": [
+   1.46,
+   0.66,
+   9.7
+  ],
+  "wrist_l": [
+   1.68,
+   0.46,
+   7.85
+  ],
+  "head": [
+   0.15,
+   0.24,
+   13.0
+  ],
+  "knee_r": [
+   0.1,
+   -1.02,
+   6.05
+  ],
+  "ankle_r": [
+   0.0,
+   -1.15,
+   2.4
+  ],
+  "knee_l": [
+   0.72,
+   0.15,
+   5.75
+  ],
+  "ankle_l": [
+   0.66,
+   0.42,
+   2.4
+  ]
+ },
+ "pose": {
+  "head": [
+   0,
+   0,
+   0
+  ],
+  "lowerarm_r": [
+   0,
+   95,
+   0
+  ],
+  "lowerarm_l": [
+   0,
+   20,
+   0
+  ],
+  "hand_l": [
+   -15.7,
+   -6.0,
+   -14.1
+  ],
+  "index_01_l": [
+   14,
+   0,
+   -9
+  ],
+  "index_02_l": [
+   14,
+   0,
+   0
+  ],
+  "index_03_l": [
+   14,
+   0,
+   0
+  ],
+  "middle_01_l": [
+   14,
+   0,
+   -3
+  ],
+  "middle_02_l": [
+   14,
+   0,
+   0
+  ],
+  "middle_03_l": [
+   14,
+   0,
+   0
+  ],
+  "ring_01_l": [
+   14,
+   0,
+   4
+  ],
+  "ring_02_l": [
+   14,
+   0,
+   0
+  ],
+  "ring_03_l": [
+   14,
+   0,
+   0
+  ],
+  "pinky_01_l": [
+   14,
+   0,
+   10
+  ],
+  "pinky_02_l": [
+   14,
+   0,
+   0
+  ],
+  "pinky_03_l": [
+   14,
+   0,
+   0
+  ]
+ },
+ "keep_eyes": true,
+ "subdiv": 2,
+ "max_tris": 160000,
+ "material": "sandstone",
+ "pose_scale": {
+  "hand_r": 1.33,
+  "hand_l": 1.1
+ },
+ "aim": {
+  "hand_r": {
+   "along": [
+    -0.52,
+    -0.78,
+    0.32
+   ],
+   "zero": [
+    -0.3,
+    0.65,
+    0.7
+   ]
+  },
+  "thumb_01_r": {
+   "along": [
+    0.35,
+    -0.5,
+    0.72
+   ]
+  },
+  "thumb_02_r": {
+   "along": [
+    -0.2,
+    -0.82,
+    0.42
+   ]
+  },
+  "thumb_03_r": {
+   "along": [
+    -0.45,
+    -0.8,
+    0.25
+   ]
+  },
+  "index_01_r": {
+   "along": [
+    -0.54,
+    -0.72,
+    0.36
+   ]
+  },
+  "index_02_r": {
+   "along": [
+    -0.46,
+    -0.58,
+    0.62
+   ]
+  },
+  "index_03_r": {
+   "along": [
+    -0.34,
+    -0.46,
+    0.8
+   ]
+  },
+  "middle_01_r": {
+   "along": [
+    -0.5,
+    -0.76,
+    0.36
+   ]
+  },
+  "middle_02_r": {
+   "along": [
+    -0.42,
+    -0.62,
+    0.62
+   ]
+  },
+  "middle_03_r": {
+   "along": [
+    -0.3,
+    -0.5,
+    0.8
+   ]
+  },
+  "ring_01_r": {
+   "along": [
+    -0.48,
+    -0.78,
+    0.36
+   ]
+  },
+  "ring_02_r": {
+   "along": [
+    -0.4,
+    -0.64,
+    0.62
+   ]
+  },
+  "ring_03_r": {
+   "along": [
+    -0.28,
+    -0.52,
+    0.8
+   ]
+  },
+  "pinky_01_r": {
+   "along": [
+    -0.45,
+    -0.81,
+    0.36
+   ]
+  },
+  "pinky_02_r": {
+   "along": [
+    -0.37,
+    -0.67,
+    0.62
+   ]
+  },
+  "pinky_03_r": {
+   "along": [
+    -0.25,
+    -0.55,
+    0.8
+   ]
+  }
+ },
+ "thicken": [
+  {
+   "bone": "lowerarm_r",
+   "scale": [
+    1.2,
+    1.12,
+    1.12
+   ],
+   "t": [
+    0,
+    0.15,
+    0.55,
+    0.85
+   ],
+   "w": [
+    0,
+    1,
+    1,
+    0
+   ],
+   "rmax": 0.42,
+   "groups": [
+    "lowerarm_r"
+   ]
+  }
+ ]
+}

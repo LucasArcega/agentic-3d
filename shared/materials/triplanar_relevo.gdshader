@@ -13,6 +13,9 @@ uniform float relief_depth = 0.05;       // relief depth, in meters
 uniform int relief_steps : hint_range(4, 32) = 14;
 uniform float normal_strength = 1.0;
 uniform float blend_sharpness = 6.0;
+// 0 = texture normals sit on the three world planes (flat masonry; flattens round shapes into facets),
+// 1 = they sit on the mesh normal: use it on statues and anything curved
+uniform float mesh_normal : hint_range(0.0, 1.0) = 0.0;
 // weathering: moss on upward faces and grime/damp rising from the object's base
 uniform sampler2D moss_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float moss_amount : hint_range(0.0, 1.0) = 0.0;
@@ -151,7 +154,7 @@ void fragment() {
 		vec3 tn = textureGrad(normal_tex, puv, dx, dy).rgb * 2.0 - 1.0;
 		tn.xy *= normal_strength;
 		// map normal (tangent) -> world, in this projection's frame
-		nrm += (axT[k] * tn.x + axB[k] * tn.y + axN[k] * tn.z) * ws[k];
+		nrm += (axT[k] * tn.x + axB[k] * tn.y + mix(axN[k], n, mesh_normal) * tn.z) * ws[k];
 	}
 	if (albedo_contrast != 1.0) {
 		vec3 avg = textureLod(albedo_tex, vec2(0.5), 12.0).rgb;
@@ -204,7 +207,7 @@ void fragment() {
 			vec3 pc = texture(peel_albedo, puv).rgb;
 			vec3 ptn = texture(peel_normal, puv).rgb * 2.0 - 1.0;
 			col = mix(col, pc, peel);
-			nrm = normalize(mix(nrm, axT[k] * ptn.x + axB[k] * ptn.y + axN[k] * ptn.z, peel));
+			nrm = normalize(mix(nrm, axT[k] * ptn.x + axB[k] * ptn.y + mix(axN[k], n, mesh_normal) * ptn.z, peel));
 			roughness = mix(roughness, 0.9, peel);
 		}
 		col *= 1.0 - 0.35 * rim; // plaster edge: thin shadow
