@@ -175,7 +175,7 @@ cor; `ssim_width`; `lowpass_px`). O projeto ganha um `validate.<peca>.json` (`--
 - **Forma antes de textura:** cena com `--clay` (só a cor média) e `lowpass_px` (σ em px da referência, igual nas
   duas imagens antes do SSIM; 1,5 px ≈ 4 cm a 40 px/m). Textura é fase posterior.
 - **Câmera:** `--tele=<altura em m>[,fov]`, não `--ortho` (o ortográfico perde sombra e SSAO). Peça funda modelada em
-  medidas ortogonais: `--tele=16.5,1 --cam=0,0,60`. Com fov 5° e inclinação 0,06 a base do pedestal do Osíris (3 m à
+  medidas ortogonais (prancha lida como vista reta): inclinação 0 em `--cam` e `--tele=<altura>,1` ou `,1.5`; confira se a base cai na linha z = 0 da referência. Com fov 5° e inclinação 0,06 a base do pedestal do Osíris (3 m à
   frente do eixo) caía 0,37 m: IoU de frente 0,94 → 0,97 e F1 da cornija 0,52 → 0,90 só com a câmera. Resolução na proporção do
   recorte e com altura ≤ tela (400×880 para recorte 300×660).
 - **Antes de perseguir o SSIM:** medir o teto (referência × ela mesma com mediana 9 px: 0,83–0,86 no Hórus) e decompor

@@ -89,3 +89,10 @@ mais tarde: 6,6 de novo nas duas cenas. Com
 - Placa traseira do toucado reta e dura; células do colar finas e inclinadas perto da barba.
 - Medir FPS no templo quando esta estátua entrar nele (com janela oculta, a sincronia vertical pode dar leitura falsa de 6-7 FPS).
 - Trocar o Osíris do templo por esta estátua, como previsto para as outras peças isoladas.
+
+## Junção com a Ísis na main (2026-12-27)
+- Pedestais da Ísis e do Osíris refeitos com o `blender_chip_edges.py` unificado: arquivos idênticos byte a byte.
+- `--tele=<altura>,<fov>`: a sombra não esmaece mais no fim do alcance (`directional_shadow_fade_start` = 1), o que vale também para Ísis e Hórus.
+  Ísis em pedra: IoU 0,94, SSIM 0,53 para 0,52, dE do pedestal 3,0 para 4,6; dentro dos limites. Osíris em pedra: igual, dentro dos limites.
+- Ísis em clay reprova em SSIM (0,48 / 0,36 / 0,27 / 0,27) e em brancos estourados (8 a 12%). Já era assim com o `scene_base.gd` anterior
+  (0,50 / 0,34 / 0,27 / 0,28 e 11 a 14%), não veio da junção. Hórus não foi revalidado.

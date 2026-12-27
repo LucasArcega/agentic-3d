@@ -74,7 +74,56 @@ faixa da coroa, anéis entalhados e curva para trás nos chifres, pino atrás do
 Silhueta da estátua igual (0,91 / 0,87 / 0,82 / 0,86). Pedra: brilho e cor passam nas 6 vistas, SSIM 0,40; 24,2 FPS, 1% lento
 23,5, GPU 12,6 ms. `headdress` reduzido para 480 mil triângulos (antes 311 mil).
 
+Rodadas 16 a 20 (23/12: mão pendente, tranças de perfil, saia, pés, pedestal, palma erguida). Clay, frente / esquerda /
+costas / direita, rodada 15 -> final:
+
+| medida | frente | esquerda | costas | direita |
+|---|---|---|---|---|
+| silhueta da estátua | 0,91 -> 0,91 | 0,87 -> 0,87 | 0,82 -> 0,82 | 0,86 -> 0,86 |
+| peruca, linhas F1 | 0,65 -> 0,63 | 0,36 -> 0,43 | 0,40 -> 0,35 | 0,38 -> 0,42 |
+| saia, linhas F1 | 0,54 -> 0,57 | 0,29 -> 0,27 | 0,41 -> 0,42 | 0,43 -> 0,46 |
+| braço pendente, silhueta | 0,84 -> 0,86 | - | 0,73 -> 0,76 | 0,89 -> 0,89 |
+| braço pendente, linhas F1 | 0,62 -> 0,58 | - | 0,23 -> 0,29 | 0,34 -> 0,41 |
+| braço erguido, silhueta | 0,74 -> 0,72 | 0,83 -> 0,83 | 0,51 -> 0,49 | 0,52 -> 0,52 |
+| braço erguido, linhas F1 | 0,45 -> 0,43 | 0,12 -> 0,00 | 0,13 -> 0,12 | 0,15 -> 0,15 |
+| pedestal, linhas F1 | 0,50 -> 0,48 | 0,53 -> 0,43 | 0,47 -> 0,50 | 0,57 -> 0,48 |
+
+A olho ficaram mais perto da prancha a mão pendente, as tranças que saem da testa, as pregas, a barra em arco sobre os pés e o
+friso (cães, lótus, cartuchos em arco, folhas, rachaduras). Os números não acompanham em tudo: o F1 do pedestal caiu em três
+faces e o do braço erguido não subiu. Na palma, três poses tentadas; ficou a que lê melhor nas quatro vistas.
+
+Rodadas 21 a 23 (câmera de comparação, pedestal e saia). Todos os limites passam, em clay e em pedra:
+
+| medida | rodada 20 | final | alvo |
+|---|---|---|---|
+| silhueta frente / esquerda / costas / direita | 0,91 / 0,87 / 0,82 / 0,86 | 0,94 / 0,89 / 0,85 / 0,90 | 0,85 |
+| SSIM em pedra | 0,40 | 0,53 | 0,50 |
+| pedestal, linhas F1 | 0,48 / 0,43 / 0,50 / 0,48 | 0,56 / 0,67 / 0,49 / 0,61 | - |
+| FPS / 1% lento / GPU | 6,5 (medição errada) | 24,2 / 23,6 / 15,0 ms | 23 |
+
+- Câmera: olhava 0,06 rad de cima com fov 5, mas as alturas foram lidas na prancha como vista reta. A base caía 10 px abaixo da
+  referência e a silhueta não acusava, porque a faixa medida corta a base. Agora inclinação 0 e `--tele=16.5,1.5`. Só isso levou o
+  SSIM a 0,48 e a frente a 0,93. **As medidas das rodadas 1 a 20 usam a câmera antiga: não comparar direto.**
+- Pedestal na largura média das vistas opostas (plinto 5,44 x 5,78 m; era 5,12 x 5,56); saia afinada abaixo do joelho, onde
+  passava das duas vistas em até 12 cm.
+- Rodadas 24 e 25: dobras em V do perfil esquerdo redesenhadas (pontudas, saindo do joelho), F1 da saia 0,19 -> 0,25 à esquerda e
+  0,52 -> 0,50 de frente; antebraço pendente 8 cm mais longo. Limites iguais (0,94 / 0,89 / 0,85 / 0,90, SSIM 0,53, 24,2 FPS).
+- Tronco por números, de frente (z 8,9 a 12,6): largura a até 0,10 m da prancha, fora a linha em que o braço erguido se junta. Nos
+  perfis e nas costas o braço cruza o contorno e as vistas discordam; cintura de perfil 1,25 m, entre 1,07 e 1,46.
+- FPS: era o vsync com a tela apagada, não a cena. O castelo e o Hórus também davam 6,5. Triângulos no quadro 2,87 -> 3,40 milhões.
+- A estátua não foi deslocada: 7 cm para a direita dela dariam 0,85 nas costas, com a frente caindo de 0,94 para 0,89.
+
 ## Aprendizados
+- O Stretch-To também não encurta braço: mover `joints` não muda o comprimento. `pose_scale` com `[x, y, z]` (y = comprimento).
+- Trecho de prega que passa de uma vista para a outra: as duas alturas têm que coincidir na emenda, senão faz zigue-zague.
+- Nota que não sobe rodada após rodada: conferir a câmera antes de chamar de platô. Alinhar por faixa de altura (melhor
+  deslocamento de cada oitavo da imagem) mostrou que só o pedestal estava fora, 0,2 m para baixo.
+- F1 de linhas por item é instável: o do braço foi de 0,22 para 0,58 mudando só a saia. Usar para achar onde olhar, não como alvo.
+- Várias pregas nascendo no mesmo ponto somam e viram calombo na silhueta: espalhar os inícios.
+- Conferir a base da peça na imagem (linha z = 0), não só a silhueta: faixa cortada esconde deslocamento vertical.
+- FPS igual em toda cena é a máquina: medir uma que não mudou. Com a tela apagada o vsync segura em ~6,5 FPS; o `validate.py`
+  mede com `--disable-vsync` (a trava de 24 continua).
+  Tempo de GPU só se compara com clock igual: a mesma versão deu 9,8 a 36,4 ms.
 - A prancha não é registrada entre vistas: o eixo da coroa fica em x = +0,21 na frente e -0,08 nas costas (modelo em 0,15), e
   os dois perfis discordam uns 0,2 m em y. Com linha fina, isso derruba o F1 no lugar mesmo com a forma certa: comparar o
   F1 do melhor deslocamento antes de mexer na forma, e não deslocar a peça para agradar uma vista.
@@ -113,10 +162,9 @@ Silhueta da estátua igual (0,91 / 0,87 / 0,82 / 0,86). Pedra: brilho e cor pass
 - Pontilhado em sombra pequena era a penumbra da chave (`light_angular_distance` 2): 0 no preset suave.
 
 ## Pendências
-1. Braço erguido: as vistas discordam (cotovelo a 1,60 m do eixo na frente e 1,90 m nas costas); a pose é o meio-termo. A palma está
-   mais virada para cima que na vista de frente. Mão pendente: dedos mais abertos e punho 0,3 m mais baixo que na prancha.
-2. Cabeça: de costas e no perfil direito o F1 baixo da coroa vem do deslocamento da prancha. De perfil, na prancha as
-   tranças saem da testa e descem por trás da orelha; as nossas caem retas.
-3. Saia: linhas do perfil esquerdo em 0,29; de frente as diagonais do lado esquerdo dela encostam na prega vertical (z 4 a 5).
-4. Pedestal: faltam as rachaduras do plinto e as folhas da face direita. SSIM em pedra 0,40 (alvo 0,5): falta forma, não luz.
-5. O tronco não foi conferido a olho pelo agente depois da rodada 6 (print bloqueado por filtro de imagem): conferir na cena.
+1. Conferir o tronco a olho na cena (o agente não abre esse print: filtro de imagem).
+2. Hórus (tarefa à parte): a câmera corrigida foi aplicada em `validate.horus_statue.json`, `_stone` e `_relief`; o modelo não mudou.
+   Silhueta 0,91 / 0,88 / 0,89 / 0,83 -> 0,93 / 0,90 / 0,92 / 0,85 (alvo 0,90); cor de frente dE 13,0 -> 8,5 (passa). Ainda reprovam o
+   perfil direito e o SSIM (0,30 a 0,45, alvo 0,50): falta forma. As notas antigas do Hórus usam a câmera antiga.
+3. Sem ação prevista, as vistas da prancha discordam: braço erguido (cotovelo a 1,60 m do eixo na frente e 1,90 m nas costas) e
+   coroa de costas e à direita.

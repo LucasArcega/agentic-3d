@@ -15,7 +15,7 @@ para 4–6 FPS (sem ele, 30 estáveis na Intel). A cinemática anda por tempo, e
 | Onde | Como |
 |---|---|
 | Triângulos por objeto | `G --path . [--rendering-method gl_compatibility] -- --tris` (lista os maiores) |
-| Desktop | `G --path . --resolution 1920x1080 -- --bench=6 --cine-t=22 [--no=sdfgi,trees,...]` (FPS, 1% lento, GPU ms, prims) |
+| Desktop | `G --path . --disable-vsync --resolution 1920x1080 -- --bench=6 --cine-t=22 [--no=sdfgi,trees,...]` (FPS, 1% lento, GPU ms, prims). Sem `--disable-vsync`, com a tela apagada, toda cena fica em ~6,5 FPS |
 | Web | `http://localhost:8060/?t=9&fps=0` e ler `window.godotFps` / `window.godotPerf` no console (`t` congela a cinemática em segundos do ciclo de 60 s, `fps=0` tira o limite, `no=` desliga recursos) |
 
 Chaves de `no=` / `--no=` (`shared/screenshot.gd`): `sdfgi ssao ssil volfog glow sky msaa taa dof voxelgi fogvol relief

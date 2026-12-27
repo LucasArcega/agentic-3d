@@ -17,7 +17,8 @@ The spec (JSON) gives, in global Sculta coordinates (m, Z-up, front = -y; Blende
   aim            {"bone": {"along": [x,y,z], "zero": [x,y,z]}} world directions, applied after stretching, parents first: the
                  bone points "along" and its 0 deg axis (see FIGURE_BONES; on a hand, the thumb side) turns to "zero"
                  (optional). Directions are read off the reference views, so no Euler angles to guess
-  pose_scale     {"bone": s} uniform bone scale (head size, hand size)
+  pose_scale     {"bone": s} uniform bone scale (head size, hand size), or [x, y, z] to shorten or lengthen one side only
+                 (y = along the bone; children do not inherit it)
   fit            {"symmetric": true, "max_weight": 1.0, "max_weights": {stem: w}} fit the human's own proportions before posing, so the rest
                  skeleton already has the lengths the joints ask for and the pose mostly rotates (Stretch To on
                  a short bone stretches the skin weighted to it: a 1.8 m bone pulled to 2.8 m, a chest pulled 2.9x).
@@ -249,7 +250,10 @@ def pose(spec, body, rig):
         b.rotation_mode = "XYZ"
         b.rotation_euler = [math.radians(r) for r in rot]
     for name, sc in spec.get("pose_scale", {}).items():
-        pb[name].scale = (sc, sc, sc)
+        if isinstance(sc, list):    # y = length; children keep their own size
+            for c in pb[name].children:
+                c.bone.inherit_scale = "NONE"
+        pb[name].scale = sc if isinstance(sc, list) else (sc, sc, sc)
     for joint, target in spec["joints"].items():
         if joint == "neck" and spec.get("fit"):
             continue

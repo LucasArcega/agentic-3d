@@ -18,8 +18,10 @@ Spec (Sculta / Blender axes: Z up, front = -y; metres):
               open   relief sheet: drop its skirt at the two vertical ends (it would lie on the neighbour's surface)
             objects matching no prefix are exported untouched
   groups    {group: {"half": [x, y], "z": [z0, z1], "edges": ["corner", "top", "bottom"], "step": [min, max],
-                     "depth": [min, max], "width": [min, max]}}   random chips along the edges of that box
-              "half_top": [x, y]  half sizes at z1 when the walls are battered (default: same as "half")
+                     "depth": [min, max], "width": [min, max],
+                     "cracks": {"step": [min, max], "depth": d, "width": w}}}   random chips along the edges of that box;
+             cracks: grooves that wander down its side faces and a little way over the top (solids only; w >= 1.5 * cell)
+             "half_top": [x, y]  half sizes at z1 when the walls are battered (default: same as "half")
   chips     [{"at": [x, y, z], "n": [x, y, z], "depth": d, "width": w, "groups": [...]}]   placed chips (from the reference);
             depth = how far the scoop goes in from "at" along -n, width = its radius where it runs out
 """
@@ -68,6 +70,37 @@ def edge_chips(name, g, rng):
     return out
 
 
+def crack_paths(g, rng):
+    """Polylines wandering from the bottom to the top of each side face, then in over the top."""
+    hx, hy = g["half"]
+    z0, z1 = g["z"]
+    out = []
+    for ax, half, span in ((0, hy, hx), (1, hx, hy)):
+        for sd in (-1, 1):
+            s = -span + rng.uniform(*g["cracks"]["step"])
+            while s < span - 0.15:
+                n = max(3, int((z1 - z0) / 0.09))
+                u, drift = s, rng.gauss(0, 0.05)
+                pts = []
+                for i in range(n + 1):
+                    pts.append((u, half, z0 + (z1 - z0) * i / n))
+                    u += drift + rng.gauss(0, 0.05)
+                for i in range(1, 4):
+                    pts.append((u, half - 0.09 * i, z1))
+                    u += rng.gauss(0, 0.06)
+                out.append(np.array([(a, sd * b, z) if ax == 0 else (sd * b, a, z) for a, b, z in pts]))
+                s += rng.uniform(*g["cracks"]["step"])
+    return out
+
+
+def polyline_dist(co, path):
+    best = np.full(len(co), 1e9)
+    for a, b in zip(path[:-1], path[1:]):
+        t = np.clip(((co - a) @ (b - a)) / max((b - a) @ (b - a), 1e-9), 0, 1)
+        best = np.minimum(best, np.linalg.norm(co - a - t[:, None] * (b - a), axis=1))
+    return best
+
+
 def fbm(co, scale, seed):
     off = Vector((seed * 7.3, seed * 3.1, seed * 5.7))
     return np.array([noise.fractal(Vector(c) * scale + off, 1.0, 2.0, 4) for c in co])
@@ -84,6 +117,8 @@ def main():
     chips = [dict(c, at=np.array(c["at"], float), n=np.array(c["n"], float) / np.linalg.norm(c["n"])) for c in spec.get("chips", [])]
     for name, g in spec["groups"].items():
         chips += edge_chips(name, g, rng)
+    crack_rng = random.Random(seed + 100)                   # own stream: adding cracks does not move the chips
+    cracks = {name: crack_paths(g, crack_rng) for name, g in spec["groups"].items() if "cracks" in g}
     mat = bpy.data.materials.new(spec.get("material", "sandstone") + "_")
     objs = [o for o in bpy.data.objects if o.type == "MESH"]
     total = 0
@@ -127,6 +162,14 @@ def main():
                 ob.data.vertices.foreach_set("co", co.ravel())
                 co = co - statue_kit.normals(ob) * worn[:, None]
             grain = fbm(co, 9.0, seed + 1)
+            if part.get("solid") and part["group"] in cracks:
+                k = spec["groups"][part["group"]]["cracks"]
+                nrm = np.array([v.normal[:] for v in ob.data.vertices])
+                for line in cracks[part["group"]]:
+                    near = np.flatnonzero(((co > line.min(0) - 0.15) & (co < line.max(0) + 0.15)).all(1))
+                    d = polyline_dist(co[near], line)
+                    w = k["width"] * np.clip(1 + 1.2 * grain[near], 0.5, 2.0)        # uneven: hairline here, open there
+                    co[near] -= nrm[near] * (k["depth"] * np.clip(1 - d / w, 0, 1))[:, None]
             for c in chips:
                 if part["group"] not in c["groups"]:
                     continue
