@@ -592,7 +592,8 @@ def main() -> int:
         print("benchmark (desktop)", flush=True)
         report += ["## Benchmark (desktop)", "", "| args | fps | 1% low | gpu ms |", "|---|---|---|---|"]
         for extra in bench.get("args", [[]]):
-            out = run.godot_run(f"bench {' '.join(extra)}", ["--resolution", bench.get("resolution", "1920x1080"), scene],
+            # vsync off: with the display asleep Godot is held at ~6.5 fps whatever the scene; max_fps still caps it
+            out = run.godot_run(f"bench {' '.join(extra)}", ["--disable-vsync", "--resolution", bench.get("resolution", "1920x1080"), scene],
                                 ["--mute", f"--bench={bench.get('seconds', 6)}", *extra, *extra_args])
             m = re.search(r"BENCH fps=([\d.]+)\s+1%lento=([\d.]+) fps.*?gpu=([\d.]+) ms", out)
             if not m:

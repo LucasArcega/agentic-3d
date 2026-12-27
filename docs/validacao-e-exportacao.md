@@ -174,7 +174,7 @@ cor; `ssim_width`; `lowpass_px`). O projeto ganha um `validate.<peca>.json` (`--
 (`--turn=graus`, câmera fixa) e o preset `shared/studio_sheet.tscn`.
 - **Forma antes de textura:** cena com `--clay` (só a cor média) e `lowpass_px` (σ em px da referência, igual nas
   duas imagens antes do SSIM; 1,5 px ≈ 4 cm a 40 px/m). Textura é fase posterior.
-- **Câmera:** `--tele=<altura em m>`, não `--ortho` (o ortográfico perde sombra e SSAO). Resolução na proporção do
+- **Câmera:** `--tele=<altura em m>`, não `--ortho` (o ortográfico perde sombra e SSAO). Prancha traçada como vista reta: inclinação 0 em `--cam` e `--tele=<altura>,1.5` (fov 5 amplia 1,5% uma face 2,8 m à frente); confira se a base da peça cai na linha z = 0 da referência. Resolução na proporção do
   recorte e com altura ≤ tela (400×880 para recorte 300×660).
 - **Antes de perseguir o SSIM:** medir o teto (referência × ela mesma com mediana 9 px: 0,83–0,86 no Hórus) e decompor
   (luminância, contraste, estrutura). Estrutura baixa em toda a altura = falta forma; luz mais dura não ajuda.

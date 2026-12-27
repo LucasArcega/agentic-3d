@@ -14,7 +14,8 @@ extends Node3D
 ##   --fov=deg                        vertical field of view (default 45; tools/plan_check.py prints the reference one)
 ##   --ortho=metres                   orthographic camera with this vertical extent (turnaround sheets). Godot drops
 ##                                    cast shadows and SSAO in orthographic views: prefer --tele
-##   --tele=metres                    near-orthographic telephoto (fov 5 deg) with this vertical extent at the focus;
+##   --tele=metres[,fov]              near-orthographic telephoto (fov 5 deg) with this vertical extent at the focus;
+##                                    fov 5 still enlarges a face 2.8 m in front by 1.5% (4 px in 660): use 1.5 to match a sheet;
 ##                                    overrides the --cam distance and keeps shadows and SSAO (turnaround sheets)
 ##   --clay                           untextured surfaces (MaterialLibrary.clay): form stages of a reference match
 ##   --cine-t=seconds                 freeze the cinematic at this time
@@ -106,8 +107,11 @@ func _ready() -> void:
 			cine_speed = 0.0
 	for arg in args:
 		if arg.begins_with("--tele="): # after --cam: it sets the distance
-			cam.fov = 5.0
-			dist = arg.trim_prefix("--tele=").to_float() / (2.0 * tan(deg_to_rad(2.5)))
+			var t := arg.trim_prefix("--tele=").split_floats(",")
+			cam.fov = t[1] if t.size() > 1 else 5.0
+			dist = t[0] / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
+			for l in find_children("*", "DirectionalLight3D", true, false): # shadows still reach the subject from afar
+				(l as DirectionalLight3D).directional_shadow_max_distance = maxf((l as DirectionalLight3D).directional_shadow_max_distance, dist + 25.0)
 			cam.near = maxf(dist - 25.0, 0.05)
 			cam.far = dist + 25.0
 	cine_keys = _cine_build()

@@ -281,11 +281,20 @@ def load_body():
     leg = (co[:, 2] < 6.0) & (co[:, 0] < 1.33)
     right = leg & (co[:, 1] < np.interp(co[:, 2], [2.0, 3.2, 6.0], [-0.60, -0.45, -0.35]))
     right &= ~((co[:, 2] < 2.9) & (co[:, 0] > 0.36) & (co[:, 1] > -1.15))      # toes of the back foot
-    for m, dy in ((right, 0.0), (leg & ~right, 0.12)):
+    for m, dy, cx, wide in ((right, 0.0, 0.0, 1.30), (leg & ~right, 0.12, 0.69, 1.22)):
         sole = co[m, 2].min()
         w = smooth((6.0 - co[m, 2]) / 2.6)
         co[m, 2] += w * (FLOOR - 0.02 - sole)
         co[m, 1] += w * dy
+        # statue feet are broader than the human ones: widened on their own axis, up to the ankle
+        w = smooth((3.1 - co[m, 2]) / 0.7)
+        low = m & (co[:, 2] < 2.5)
+        mid = 0.5 * (co[low, 0].min() + co[low, 0].max())
+        co[m, 0] += w * (cx - mid + (co[m, 0] - mid) * (wide - 1))
+        co[m, 2] += w * (co[m, 2] - FLOOR) * 0.14
+        y0, y1 = co[low, 1].max(), co[low, 1].min()                 # and flat on the block: the toes come down too
+        toe = low & (co[:, 1] < y1 + 0.25 * (y0 - y1))
+        co[m, 2] -= w * (co[toe, 2].min() - FLOOR + 0.02) * np.clip((y0 - co[m, 1]) / (0.8 * (y0 - y1)), 0, 1)
         foot = co[m & (co[:, 2] < 2.5), 1]
         print("FOOT sole %.2f, toe y %.2f, heel y %.2f" % (sole, foot.min(), foot.max()))
     # head: the neck bone does not shorten, so the skull comes down and grows to the measured eye-chin distance
@@ -333,36 +342,39 @@ AX = np.array((0.12, 0.25))   # axis of the radial cloth surface
 # view, u = image right in metres. A fold seen in two views is one curve with two stretches, so it turns the corner whole
 R, V = 0.10, -0.09
 FOLDS = [
-    # shin of the bent leg: from the inner edge of the knee down and round to the hem at her right side
-    (R, .08, ("front", [(.1, 6.0), (-.3, 5.5), (-.6, 4.9)]), ("left", [(.15, 4.2), (-.1, 3.4), (-.5, 2.1)])),
-    (R, .09, ("front", [(.35, 5.6), (0, 5.0), (-.35, 4.4), (-.6, 3.95)]), ("left", [(.2, 3.3), (-.1, 2.6), (-.25, 2.1)])),
-    (R, .09, ("front", [(.40, 4.8), (.1, 4.15), (-.3, 3.45), (-.6, 3.0)]), ("left", [(.25, 2.45), (.1, 2.1)])),
-    (R, .09, ("front", [(.42, 3.95), (.15, 3.45), (-.25, 2.8), (-.6, 2.35), (-.75, 2.1)])),
-    (R, .07, ("front", [(.38, 3.2), (.1, 2.8), (-.25, 2.3), (-.4, 2.1)])),
+    # shin of the bent leg: from the inner edge of the knee down and round, fanning out to the hem at her right side
+    # (front x = -0.45 is left u = 0.65 on this cloth: both stretches must give the same height there)
+    (.08, .08, ("front", [(.1, 6.0), (-.2, 5.3), (-.45, 4.7)]), ("left", [(.4, 4.25), (.1, 3.65), (-.3, 2.9), (-.85, 2.1)])),
+    (.075, .09, ("front", [(.35, 5.5), (0, 4.85), (-.2, 4.45), (-.45, 3.97)]), ("left", [(.4, 3.5), (.1, 3.0), (-.42, 2.1)])),
+    (.075, .09, ("front", [(.40, 4.8), (.05, 4.1), (-.2, 3.65), (-.45, 3.15)]), ("left", [(.4, 2.77), (.2, 2.48), (-.05, 2.1)])),
+    (.07, .09, ("front", [(.42, 4.0), (.05, 3.4), (-.2, 3.05), (-.45, 2.65), (-.68, 2.3), (-.82, 2.1)])),
     # finer folds between the main ones
-    (.055, .05, ("front", [(.25, 5.8), (-.15, 5.25), (-.45, 4.65), (-.62, 4.3)]), ("left", [(.17, 3.75), (-.1, 3.0), (-.38, 2.1)])),
-    (.055, .05, ("front", [(.38, 5.2), (.05, 4.6), (-.32, 3.95), (-.6, 3.45)]), ("left", [(.22, 2.85), (0, 2.1)])),
-    (.055, .05, ("front", [(.41, 4.4), (.12, 3.8), (-.28, 3.1), (-.6, 2.65), (-.9, 2.1)])),
+    (.035, .05, ("front", [(.25, 5.8), (-.1, 5.1), (-.45, 4.33)]), ("left", [(.4, 3.87), (.1, 3.33), (-.36, 2.5), (-.62, 2.1)])),
+    (.035, .05, ("front", [(.38, 5.2), (.03, 4.5), (-.45, 3.56)]), ("left", [(.4, 3.13), (.15, 2.75), (-.23, 2.1)])),
+    (.035, .05, ("front", [(.41, 4.4), (.05, 3.75), (-.45, 2.9), (-.75, 2.45), (-1.0, 2.1)])),
     (.05, .05, ("back", [(-.8, 5.3), (-.3, 5.95), (.35, 6.8), (.76, 7.3)])),
     (.05, .05, ("back", [(-.78, 4.25), (-.4, 4.85), (.25, 5.85), (.73, 6.55)])),
     (.05, .05, ("back", [(-.72, 3.0), (-.37, 3.75), (.15, 4.75), (.65, 5.7)])),
-    (.05, .05, ("right", [(-.72, 4.95), (-.5, 5.35), (0, 6.3), (.42, 7.45)])),
-    (.05, .05, ("right", [(-.72, 4.0), (-.5, 4.35), (0, 5.3), (.46, 6.6)])),
+    (.05, .05, ("right", [(-.36, 5.6), (0, 6.3), (.42, 7.45)])),
+    (.05, .05, ("right", [(-.36, 4.6), (0, 5.3), (.46, 6.6)])),
     # pleats of the standing leg
     (R, .07, ("front", [(.52, 7.0), (.50, 4.5), (.52, 3), (.6, 2.5)])),
-    (R, .07, ("front", [(.68, 7.4), (.68, 5), (.75, 3.2), (.95, 2.1)])),
+    (R, .07, ("front", [(.70, 7.4), (.68, 5), (.74, 3.2), (.95, 2.1)])),
     # swags under the waist, groove between the thighs
     (.05, .07, ("front", [(-.55, 9.1), (-.1, 8.82), (.25, 8.75), (.6, 8.82), (1.0, 9.1)])),
     (.05, .07, ("front", [(-.4, 8.9), (0, 8.5), (.3, 8.36), (.55, 8.5), (.9, 8.95)])),
     (.05, .07, ("front", [(-.2, 8.6), (.1, 8.15), (.32, 7.95), (.55, 8.15), (.85, 8.7)])),
     (V, .14, ("front", [(.25, 8.0), (.38, 7.3), (.45, 6.6), (.44, 5.6)])),
-    # her right side: drapes from the hip to the knee, then the long pleats at the back
-    (R, .09, ("left", [(-.72, 8.4), (-.3, 7.3), (.3, 6.55), (.95, 6.2)])),
-    (R, .09, ("left", [(-.75, 8.2), (-.48, 7.0), (0, 6.2), (.7, 5.8)])),
-    (R, .09, ("left", [(-.72, 7.6), (-.5, 6.3), (-.15, 5.4), (.05, 4.9)])),
-    (R, .07, ("left", [(-.55, 5.6), (-.4, 4.4), (-.5, 3.3), (-.85, 2.1)])),
-    (R, .07, ("left", [(-.66, 7.2), (-.62, 5), (-.72, 3.5), (-1.12, 2.1)])),
-    (R, .07, ("left", [(-.82, 7.8), (-.82, 5), (-.93, 3.5), (-1.42, 2.1)])),
+    # her right side: drapes from the hip that hang in a V up to the knee, then the long pleats, fanning out at the hem
+    (R, .08, ("left", [(-.50, 8.2), (-.25, 7.52), (.23, 6.70), (.81, 6.26)])),
+    (R, .075, ("left", [(-.42, 7.65), (-.35, 7.4), (-.10, 6.8), (.15, 6.1), (.33, 5.66), (.84, 5.88), (1.15, 6.15)])),
+    (R, .075, ("left", [(-.56, 7.5), (-.5, 7.1), (-.25, 5.9), (0, 5.0), (.06, 4.98), (.7, 5.6), (1.15, 6.05)])),
+    (.09, .075, ("left", [(-.5, 6.8), (-.3, 5.9), (-.1, 5.0), (.02, 4.2), (.35, 4.75), (.65, 5.25), (1.0, 5.65)])),
+    (.045, .05, ("left", [(-.30, 7.45), (-.2, 7.2), (.2, 6.35), (.5, 6.0), (.85, 6.05)])),
+    (R, .07, ("left", [(-.64, 7.6), (-.44, 5.9), (-.28, 4.5), (-.42, 3.3), (-.98, 2.1)])),
+    (R, .07, ("left", [(-.74, 7.9), (-.55, 6.0), (-.45, 4.4), (-.62, 3.1), (-1.12, 2.1)])),
+    (.06, .05, ("left", [(-.76, 7.4), (-.66, 5.6), (-.60, 4.2), (-.78, 3.0), (-1.26, 2.1)])),
+    (R, .07, ("left", [(-.84, 7.8), (-.80, 5), (-.93, 3.5), (-1.42, 2.1)])),
     (.04, .10, ("back", [(-.9, 8.25), (-.3, 8.55), (.4, 9.0), (.8, 9.35)])),
     (.06, .10, ("back", [(-.85, 6.9), (-.3, 7.5), (.4, 8.1), (.85, 8.45)])),
     (R, .10, ("back", [(-.8, 5.8), (-.2, 6.5), (.4, 7.2), (.78, 7.6)])),
@@ -372,10 +384,10 @@ FOLDS = [
     (R, .09, ("back", [(-.1, 2.1), (.2, 3.2), (.45, 4.2), (.6, 4.9)])),
     (R, .07, ("back", [(.65, 4.6), (.66, 3.6), (.78, 2.1)])),
     # her left side: diagonals from the hip to the front pleats, long pleats behind
-    (R, .09, ("right", [(-.7, 6.3), (-.5, 6.7), (-.1, 7.6), (.3, 8.6), (.5, 9.2)])),
-    (R, .10, ("right", [(-.72, 5.5), (-.5, 5.9), (0, 6.8), (.38, 7.8), (.62, 8.7)])),
-    (R, .10, ("right", [(-.72, 4.45), (-.5, 4.8), (0, 5.8), (.45, 7.1)])),
-    (R, .10, ("right", [(-.72, 3.55), (-.5, 3.9), (0, 4.8), (.48, 6.2)])),
+    (R, .09, ("right", [(-.42, 6.85), (-.1, 7.6), (.3, 8.6), (.5, 9.2)])),
+    (R, .10, ("right", [(-.36, 6.1), (0, 6.8), (.38, 7.8), (.62, 8.7)])),
+    (R, .10, ("right", [(-.38, 5.05), (0, 5.8), (.45, 7.1)])),
+    (R, .10, ("right", [(-.38, 4.1), (0, 4.8), (.48, 6.2)])),
     (R, .09, ("right", [(-.65, 2.4), (-.42, 3.1), (0, 4.0), (.3, 4.9)])),
     (R, .07, ("right", [(.0, 2.1), (.25, 3.6), (.5, 5.2)])),
     (R, .07, ("right", [(.4, 2.1), (.52, 3.6), (.66, 5.5), (.74, 6.8)])),
@@ -499,8 +511,10 @@ def skirt(part, body):
     front = np.abs((deg - 270 + 180) % 360 - 180)
     back = np.abs((deg - 90 + 180) % 360 - 180)
     top = 9.72 - 0.62 * np.exp(-(front / 52) ** 2) - 0.46 * np.clip(1 - np.hypot(back, 6) / 72, 0, 1)
-    over_feet = smooth((deg - 232) / 32) * smooth((342 - deg) / 40)
-    hem = FLOOR + 0.46 * over_feet * np.interp(deg, [250, 290, 335], [1.0, 0.95, 0.75])
+    # the hem arches over each foot and comes down between them
+    arch = [np.sqrt(np.clip(1 - ((deg - c) / w) ** 2, 0, 1)) for c, w in ((271, 15), (302, 15))]
+    over_feet = smooth(gauss(np.maximum(*arch), 3, 0, True) / 0.6)
+    hem = FLOOR + gauss(np.maximum(0.68 * arch[0], 0.58 * arch[1]), 3, 0, True)
     v = np.linspace(0, 1, 520)
     Z = hem[:, None] + (top - hem)[:, None] * v[None]
     rad = np.stack([np.interp(Z[i], zs, base[i]) for i in range(len(th))])
@@ -513,6 +527,11 @@ def skirt(part, body):
     disp += 0.014 * np.exp(-((top[:, None] - Z - 0.04) / 0.03) ** 2)   # rolled waistband
     disp += 0.03 * np.exp(-((Z - hem[:, None] - 0.05) / 0.035) ** 2) * over_feet[:, None]
     P = P + N * disp[..., None]
+    # the folds widen the lower skirt: back to the mean width of the front and back views, each side on its own
+    zw = [2.0, 2.4, 2.8, 3.2, 3.6, 4.1, 4.6, 5.0, 5.5]
+    left = np.interp(P[..., 2], zw, [0.94, 0.925, 0.90, 0.90, 0.915, 0.93, 0.945, 0.97, 1.0])
+    right = np.interp(P[..., 2], zw, [0.97, 0.955, 0.925, 0.925, 0.945, 0.95, 0.94, 0.95, 1.0])
+    P[..., 0] *= right + (left - right) * smooth(P[..., 0] / 0.8 + 0.5)
     P[..., 2] = np.maximum(P[..., 2], FLOOR - 0.03)
     # both edges turn inward; under the hem the lining goes on up and closes, or the raised front shows a hollow skirt
     inw = -np.stack([np.cos(th), np.sin(th), 0 * th], 1)
@@ -600,7 +619,7 @@ def cuff(part, bvh, a, b, t0, t1, cap):
 WZ = [10.8, 11.5, 12.0, 12.5, 13.0, 13.3, 13.65]
 WA = [0.98, 1.03, 1.06, 0.98, 0.81, 0.70, 0.56]     # half width
 WB = [1.55, 1.56, 1.52, 1.42, 1.25, 1.10, 0.86]     # back y
-WF = [0.62, 0.60, 0.55, 0.42, 0.36, 0.34, 0.32]     # y of the side edge
+WF = [0.70, 0.70, 0.66, 0.56, 0.42, 0.34, 0.32]     # y of the side edge
 
 
 def wig_point(phi, z, off=0.0):
@@ -642,10 +661,18 @@ def wig(part, bvh):
         n = [np.sign(v) * abs(v) ** 1.4 for v in (math.sin(p), math.cos(p))]
         # the long ones hang in an arc, lowest in the middle; those over the shoulders step up toward the edge
         end = 10.92 + 0.17 * (side / 0.66) ** 2 if side < 0.70 else 11.78 + 0.22 * smooth((side - 0.72) / 0.25)
-        path, L = interp_path(wig_point(np.full(12, p), np.linspace(13.46, end, 12), np.array([-0.16] + [0.0] * 11)), int((13.46 - end) * 100))
+        pts = wig_point(np.full(12, p), np.linspace(13.46, end, 12), np.array([-0.16] + [0.0] * 11))
+        e = (90 - abs(math.degrees(p))) / 6     # the side ones leave the brow, sweep back over the ear, then fall
+        if e < 5.4:
+            sd, w = np.sign(p), smooth((5.5 - e) / 3)
+            hold = wig_point(np.full(4, p), np.array([13.46, 13.36, 13.20, 12.98]), np.array([-0.10, -0.02, 0, 0]))
+            swept = [skull(bvh, sd * math.radians(a + 8.5 * e), z, o) for a, z, o in ((44, 13.47, .05), (62, 13.40, .085), (84, 13.27, .11))]
+            low = pts[pts[:, 2] < 12.86]
+            pts = np.vstack([hold[:3] * (1 - w) + np.array(swept) * w, hold[3:], low])
+        path, L = interp_path(pts, int((13.46 - end) * 110))
         braid(part, path, L, 0.071 * np.interp(np.linspace(0, 1, len(path)), [0, 0.25, 1], [0.66, 0.96, 1.0]), out=n)
         # short upper tier that falls from the crown over the long plaits
-        if abs(p) < 1.45:
+        if abs(p) < 1.1:
             path, L = interp_path(wig_point(np.full(6, p), np.linspace(13.45, 13.22, 6), np.array([-0.10, .0, .035, .045, .045, .04])), 34)
             part.tube(path, 0.047 * (0.80 + 0.26 * np.abs(np.sin(math.pi * np.linspace(0, L / 0.07, 34)))), 10)
     g = np.radians(np.linspace(-92, 92, 80))    # solid mass behind the braids
@@ -668,7 +695,7 @@ def wig(part, bvh):
 
             def x(a, b):
                 return CX + sd * (a + (b - a) * t)
-            pts = [(x(.40, .46), .34 + .06 * t, 13.46), (x(.62, .76), .48 + .08 * t, 13.15),
+            pts = [(x(.52, .58), .50 + .06 * t, 13.16), (x(.58, .70), .50 + .08 * t, 13.0),
                    (x(.57, .80), .40 + .12 * t, 12.6), (x(.44, .74), .10 + .20 * t, 12.15)]
             for zz, a, b in ((11.8, .37, .68), (11.55, .34, .64), (11.32, .33, .62)):
                 h = cast(bvh, (x(a, b), -4, zz), (0, 1, 0))
@@ -677,7 +704,7 @@ def wig(part, bvh):
             braid(part, path, L, 0.060, 0.105, out=(0, -1))
         for f in (0.36, 0.72):                  # plaits that fill the front between the lappet and the edge of the wig
             path, L = interp_path([(CX + sd * a, y, z) for a, y, z in (
-                (.46, .40, 13.46), (.76 + .02 * f, .47, 13.15), (.80 + .16 * f, .48, 12.6), (.76 + .30 * f, .42, 12.18),
+                (.56, .52, 13.16), (.70 + .02 * f, .50, 13.0), (.80 + .16 * f, .48, 12.6), (.76 + .30 * f, .42, 12.18),
                 (.76 + .32 * f, .40, 11.99))], 120)
             braid(part, path, L, 0.068, 0.12, out=(sd * 0.5, -0.85))
     # hair swept from the brow to behind the ear, over a cap on the skull
@@ -777,7 +804,7 @@ def jewels(part, bvh):
 
 # posed limb axes printed by tools/blender_figure.py (FIGURE_BONES)
 LIMBS = {"ur": ((-0.92, 0.5, 11.6), (-1.64, -0.69, 9.9)), "lr": ((-1.64, -0.69, 9.9), (-2.14, -1.61, 11.55)),
-         "ul": ((1.21, 0.56, 11.60), (1.50, 0.68, 9.42)), "ll": ((1.50, 0.68, 9.42), (1.72, 0.41, 7.49))}
+         "ul": ((1.21, 0.56, 11.6), (1.47, 0.64, 9.7)), "ll": ((1.47, 0.64, 9.7), (1.69, 0.47, 7.83))}
 
 
 def main():
@@ -787,7 +814,7 @@ def main():
     skirt(dress, body)
     band(dress, bvh)
     collar(dress, bvh)
-    for k, t0, t1, cap in (("ur", .40, .58, .33), ("ul", .37, .54, .33), ("lr", .80, .95, .28), ("ll", .80, .95, .28)):
+    for k, t0, t1, cap in (("ur", .40, .58, .33), ("ul", .37, .54, .33), ("lr", .80, .95, .28), ("ll", .84, .985, .30)):
         cuff(dress, bvh, *LIMBS[k], t0, t1, cap)
     head = Part("headdress")
     wig(head, bvh)
@@ -797,7 +824,7 @@ def main():
     bm = bmesh.new()
     bm.from_mesh(body.data)
     co = coords(body)
-    hidden = (co[:, 2] > 3.0) & (co[:, 2] < 9.0) & (co[:, 0] < 1.33)
+    hidden = (co[:, 2] > 3.0) & (co[:, 2] < 9.0) & (co[:, 0] < np.where(co[:, 2] > 8.5, 1.15, 1.33))
     hidden |= (co[:, 2] > 13.48) & (np.abs(co[:, 0] - CX) < 0.8)      # scalp inside the crown
     bm.verts.ensure_lookup_table()
     gone = [bm.verts[i] for i in np.flatnonzero(hidden)]
