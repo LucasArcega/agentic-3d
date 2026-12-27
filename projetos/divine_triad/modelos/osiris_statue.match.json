@@ -1,0 +1,165 @@
+{
+ "_doc": "Boxes in reference pixels (40 px/m, x = 150 + 40*u_m, y = 645.5 - 40*z_m), read on the 4K views. items: front and back; items_by_shot: the profiles, where head and plumes shift.",
+ "silhouette": "background",
+ "bg_tol": 40,
+ "figures": {
+  "statue": [
+   0,
+   0,
+   300,
+   660
+  ]
+ },
+ "bands": {
+  "bust": [
+   14,
+   329
+  ],
+  "pedestal": [
+   329,
+   645
+  ]
+ },
+ "ssim_width": 150,
+ "lowpass_px": 1.5,
+ "targets": {
+  "iou_min": 0.85,
+  "de_max": 10.0,
+  "ssim_min": 0.5
+ },
+ "lines": "inner",
+ "items": {
+  "crown": [
+   70,
+   14,
+   230,
+   136
+  ],
+  "head": [
+   104,
+   126,
+   196,
+   194
+  ],
+  "collar": [
+   80,
+   190,
+   220,
+   242
+  ],
+  "torso": [
+   46,
+   210,
+   254,
+   326
+  ],
+  "cornice": [
+   30,
+   326,
+   270,
+   382
+  ],
+  "walls": [
+   16,
+   380,
+   284,
+   586
+  ],
+  "frieze": [
+   0,
+   584,
+   300,
+   646
+  ]
+ },
+ "items_by_shot": {
+  "left": {
+   "crown": [
+    78,
+    14,
+    214,
+    146
+   ],
+   "head": [
+    94,
+    130,
+    214,
+    198
+   ],
+   "collar": [
+    82,
+    190,
+    206,
+    254
+   ],
+   "torso": [
+    82,
+    210,
+    210,
+    326
+   ],
+   "cornice": [
+    54,
+    326,
+    246,
+    382
+   ],
+   "walls": [
+    38,
+    380,
+    262,
+    586
+   ],
+   "frieze": [
+    22,
+    584,
+    278,
+    646
+   ]
+  },
+  "right": {
+   "crown": [
+    86,
+    14,
+    222,
+    146
+   ],
+   "head": [
+    86,
+    130,
+    206,
+    198
+   ],
+   "collar": [
+    94,
+    190,
+    218,
+    254
+   ],
+   "torso": [
+    90,
+    210,
+    218,
+    326
+   ],
+   "cornice": [
+    54,
+    326,
+    246,
+    382
+   ],
+   "walls": [
+    38,
+    380,
+    262,
+    586
+   ],
+   "frieze": [
+    22,
+    584,
+    278,
+    646
+   ]
+  }
+ }
+}

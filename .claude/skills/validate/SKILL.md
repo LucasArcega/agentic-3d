@@ -37,5 +37,5 @@ ordem dos passos e os "não faça".
 
 ## Projeto sem `validate.json`
 Usar os perfis de `new-project`: enquadramentos de
-perto e de longe (`--cam=` ou `--cine-t=`), `budget` com `fps_min: 23`, `ignore_errors: ["leaked"]`. Cena com sorteio
+perto e de longe (`--cam=` ou `--cine-t=`), `budget` com `fps_min: 23` (peça isolada: sem `bench`, sem `fps_min` e sem `--full`), `ignore_errors: ["leaked"]`. Cena com sorteio
 fixa a semente quando houver `--shot` nos argumentos.

@@ -14,10 +14,12 @@ Spec (Sculta / Blender axes: Z up, front = -y; metres):
   cell      vertex spacing of the solids before chipping (default 0.035)
   parts     {object name prefix: {"group": name, "solid": bool, "rough": amplitude, "max_tris": n, "open": bool}}
               solid  voxel remesh first (plain blocks from Sculta have no vertices to move)
+              cracks, pits   depth in metres of a crack network and of small holes (tools/statue_kit.py); cell <= 0.02
               open   relief sheet: drop its skirt at the two vertical ends (it would lie on the neighbour's surface)
             objects matching no prefix are exported untouched
   groups    {group: {"half": [x, y], "z": [z0, z1], "edges": ["corner", "top", "bottom"], "step": [min, max],
                      "depth": [min, max], "width": [min, max]}}   random chips along the edges of that box
+              "half_top": [x, y]  half sizes at z1 when the walls are battered (default: same as "half")
   chips     [{"at": [x, y, z], "n": [x, y, z], "depth": d, "width": w, "groups": [...]}]   placed chips (from the reference);
             depth = how far the scoop goes in from "at" along -n, width = its radius where it runs out
 """
@@ -33,6 +35,8 @@ import numpy as np
 from mathutils import Vector, noise
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import statue_kit  # noqa: E402
 
 
 def path(p):
@@ -42,12 +46,13 @@ def path(p):
 def edge_chips(name, g, rng):
     """Random chips along the edges of the group's box."""
     hx, hy = g["half"]
+    tx, ty = g.get("half_top", g["half"])
     z0, z1 = g["z"]
     r2 = math.sqrt(0.5)
     lines = []
     if "corner" in g["edges"]:
-        lines += [((sx * hx, sy * hy, z0), (sx * hx, sy * hy, z1), (sx * r2, sy * r2, 0)) for sx in (-1, 1) for sy in (-1, 1)]
-    for key, z, up in (("top", z1, 1), ("bottom", z0, -1)):
+        lines += [((sx * hx, sy * hy, z0), (sx * tx, sy * ty, z1), (sx * r2, sy * r2, 0)) for sx in (-1, 1) for sy in (-1, 1)]
+    for key, z, up, hx, hy in (("top", z1, 1, tx, ty), ("bottom", z0, -1, hx, hy)):
         if key in g["edges"]:
             lines += [((-hx, s * hy, z), (hx, s * hy, z), (0, s * r2, up * r2)) for s in (-1, 1)]
             lines += [((s * hx, -hy, z), (s * hx, hy, z), (s * r2, 0, up * r2)) for s in (-1, 1)]
@@ -117,6 +122,10 @@ def main():
                 ob.data.update()
                 nrm = np.array([v.normal[:] for v in ob.data.vertices])
                 co -= nrm * (part["rough"] * np.clip(0.5 + rough, 0, 1.5))[:, None]
+            if part.get("cracks") or part.get("pits"):
+                worn = part.get("cracks", 0) * statue_kit.cracks(co, 1.3, 0.013, 0.42, seed) + part.get("pits", 0) * statue_kit.pits(co, 3.4, 0.045, 0.45, seed)
+                ob.data.vertices.foreach_set("co", co.ravel())
+                co = co - statue_kit.normals(ob) * worn[:, None]
             grain = fbm(co, 9.0, seed + 1)
             for c in chips:
                 if part["group"] not in c["groups"]:

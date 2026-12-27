@@ -10,6 +10,7 @@ paths:
   - "projetos/**/validate*.json"
   - "tools/plan_blockout.py"
   - "tools/relief_panel.py"
+  - "tools/relief_trace.py"
   - "tools/item_pairs.py"
   - "tools/figure_rows.py"
 ---
@@ -135,6 +136,16 @@ Detalhe único de uma superfície (colunas de glifos, friso de procissão, paine
 biblioteca, instanciada sem `ArchDetail`.
 - `source` (recorte retificado da referência → sulcos nas linhas Canny) põe o entalhe onde a referência tem linha,
   que é o que a etapa 3 mede; `shapes` (moldura, disco, ankh, barras) para o que precisa ficar limpo.
+- Prancha ortogonal com ~150 px/m ou mais e luz única: prefira `tools/relief_trace.py` (forma pelo sombreado) ao
+  `relief_panel.py`. No pedestal do Osíris (16 painéis: glifos, figuras, friso, cavetto) as paredes deram F1 0,49–0,67
+  nas quatro vistas sem desenhar glifo por glifo; só nichos e figuras inteiras são contornados à mão. Integração linear
+  simples deixa **riscos diagonais** ao longo da luz, invisíveis na prévia com a mesma luz: confira o relevo iluminado
+  do **outro** lado; a variação total (`clean`) resolve.
+- "Best move" vertical que cresce para a base é **câmera**, não forma: modelo medido em ortogonal pede
+  `--tele=<altura>,1` e inclinação 0 (`docs/validacao-e-exportacao.md`). Luz do lado errado esconde o entalhe certo:
+  compare o brilho por terços da figura com a prancha antes de medir linha e cor.
+- Campo de deformação sobre a pele termina em `smooth`, nunca em corte seco (`y < -0.5` virou uma linha vertical na têmpora do
+  Osíris). Adorno pequeno: campo de altura dentro de um contorno, não tubos (leem como cano dobrado).
 - Relevo abaixo de ~0,1 m some sob sol frontal em escala colossal: `depth` ≥ 0,2 m ou fundo em `sandstone_recess`.
 - Superfície curva (musculatura, mechas, penas, pregas) com prancha de várias vistas: `<peca>.project.json` →
   `tools/project_relief.py` → `gerado/<parte>_relief.glb` (altura de cada vista projetada na malha e deslocada pela

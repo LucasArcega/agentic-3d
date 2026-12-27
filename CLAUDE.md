@@ -58,6 +58,7 @@ Detalhes e receitas ficam em `docs/`; regras por tipo de arquivo em `.claude/rul
    `max_fps.web=0`, porque o limitador quebra em telas de 165 Hz). A web (projetos de nível < 4) tem que manter 24+ numa GPU
    **integrada** (o navegador usa a Intel mesmo em notebook com placa dedicada): perfil `WEB` na cena (ver
    `docs/desempenho.md`). Meça antes de aceitar algo pesado (`-- --tris`, `-- --bench`, `window.godotFps`).
+   **Peça isolada não tem meta de FPS:** desempenho só conta na cena que reúne as peças.
 8. **Não quebrar o que funciona:** antes de mudar o visual de forma grande, salve o estado em `shared/presets/<nome>/`
    (ex.: `estilizado/`).
 

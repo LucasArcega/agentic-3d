@@ -7,6 +7,9 @@ precisa caber nela. Para o navegador usar a dedicada: Windows → Sistema → Te
 Na web o limite fica desligado (`run/max_fps.web=0`): com a tela a 165 Hz o limitador de quadros do Godot web derruba
 para 4–6 FPS (sem ele, 30 estáveis na Intel). A cinemática anda por tempo, então a velocidade não muda.
 
+**Peça isolada** (estátua ou objeto sozinho, `validate.<peca>.json`) não tem meta de FPS: sem `bench` nem `fps_min` no arquivo e sem
+`--full`. Meça quando a peça entrar na cena do projeto.
+
 ## Medir
 
 | Onde | Como |
@@ -20,6 +23,8 @@ grass trees treeshadow shadows sun spots omni film half scale60 lowres lowres50`
 
 Cuidados ao medir: desligar recurso com a cena rodando recompila shaders (engasga alguns segundos; espere ~20 s);
 na web com vsync de 60 Hz o FPS cai em degraus (60/30/20/15): quadro de 45 ms aparece como 15.
+No desktop, `--bench` com a janela oculta e sincronia vertical pode marcar 6–7 FPS com a GPU quase parada (quadro muito maior que
+`gpu` + `cpu_render`). Meça no mesmo momento uma cena de FPS conhecido e repita com `--disable-vsync` antes de cortar algo.
 `Performance.TIME_PROCESS` é o tempo do quadro inteiro, não só dos scripts.
 
 ## Perfil WEB (`var WEB` em `projetos/draculas_castle/castelo.gd` + `shared/outdoor_preset.gd`)

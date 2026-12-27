@@ -1,0 +1,827 @@
+{
+ "inputs": [
+  "projetos/divine_triad/modelos/osiris_statue_pedestal.glb",
+  "build/assets/divine_triad/osiris_statue_bay_front_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_front_a_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_front_b_relief.glb",
+  "build/assets/divine_triad/osiris_statue_frieze_front_relief.glb",
+  "build/assets/divine_triad/osiris_statue_bay_back_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_back_a_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_back_b_relief.glb",
+  "build/assets/divine_triad/osiris_statue_frieze_back_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_left_relief.glb",
+  "build/assets/divine_triad/osiris_statue_bay_left_a_relief.glb",
+  "build/assets/divine_triad/osiris_statue_bay_left_b_relief.glb",
+  "build/assets/divine_triad/osiris_statue_frieze_left_relief.glb",
+  "build/assets/divine_triad/osiris_statue_wing_right_relief.glb",
+  "build/assets/divine_triad/osiris_statue_bay_right_a_relief.glb",
+  "build/assets/divine_triad/osiris_statue_bay_right_b_relief.glb",
+  "build/assets/divine_triad/osiris_statue_frieze_right_relief.glb"
+ ],
+ "out": "projetos/divine_triad/gerado/osiris_statue_pedestal_worn.glb",
+ "material": "sandstone",
+ "seed": 11,
+ "cell": 0.018,
+ "parts": {
+  "osiris_plinth": {
+   "group": "plinth",
+   "solid": true,
+   "rough": 0.016,
+   "cracks": 0.035,
+   "pits": 0.045,
+   "max_tris": 110000
+  },
+  "osiris_cap": {
+   "group": "cap",
+   "solid": true,
+   "rough": 0.016,
+   "cracks": 0.035,
+   "pits": 0.045,
+   "max_tris": 60000
+  },
+  "osiris_wing_slab": {
+   "group": "wslab",
+   "solid": true,
+   "rough": 0.016,
+   "cracks": 0.035,
+   "pits": 0.045,
+   "max_tris": 60000
+  },
+  "osiris_bay_slab": {
+   "group": "bslab",
+   "solid": true,
+   "rough": 0.016,
+   "cracks": 0.035,
+   "pits": 0.045,
+   "max_tris": 60000
+  },
+  "osiris_torus": {
+   "group": "torus",
+   "solid": true,
+   "rough": 0.008,
+   "cracks": 0.035,
+   "pits": 0.045,
+   "max_tris": 40000
+  },
+  "osiris_statue_bay_front": {
+   "group": "bay",
+   "max_tris": 230000
+  },
+  "osiris_statue_bay_back": {
+   "group": "bay",
+   "max_tris": 230000
+  },
+  "osiris_statue_bay": {
+   "group": "bay",
+   "max_tris": 40000
+  },
+  "osiris_statue_wing_front": {
+   "group": "wing",
+   "max_tris": 45000
+  },
+  "osiris_statue_wing_back": {
+   "group": "wing",
+   "max_tris": 45000
+  },
+  "osiris_statue_wing": {
+   "group": "wing",
+   "max_tris": 180000
+  },
+  "osiris_statue_frieze": {
+   "group": "frieze",
+   "max_tris": 75000
+  }
+ },
+ "groups": {
+  "plinth": {
+   "half": [
+    3.8,
+    2.93
+   ],
+   "z": [
+    0,
+    0.32
+   ],
+   "edges": [
+    "corner",
+    "top"
+   ],
+   "step": [
+    0.18,
+    0.6
+   ],
+   "depth": [
+    0.015,
+    0.06
+   ],
+   "width": [
+    0.1,
+    0.3
+   ]
+  },
+  "cap": {
+   "half": [
+    3.54,
+    2.72
+   ],
+   "z": [
+    1.29,
+    1.48
+   ],
+   "edges": [
+    "corner",
+    "top"
+   ],
+   "step": [
+    0.18,
+    0.6
+   ],
+   "depth": [
+    0.015,
+    0.06
+   ],
+   "width": [
+    0.1,
+    0.28
+   ]
+  },
+  "wslab": {
+   "half": [
+    2.87,
+    1.9
+   ],
+   "z": [
+    7.6,
+    7.9
+   ],
+   "edges": [
+    "corner",
+    "top",
+    "bottom"
+   ],
+   "step": [
+    0.16,
+    0.5
+   ],
+   "depth": [
+    0.012,
+    0.05
+   ],
+   "width": [
+    0.08,
+    0.24
+   ]
+  },
+  "bslab": {
+   "half": [
+    2.21,
+    2.12
+   ],
+   "z": [
+    7.605,
+    7.92
+   ],
+   "edges": [
+    "corner",
+    "top",
+    "bottom"
+   ],
+   "step": [
+    0.16,
+    0.5
+   ],
+   "depth": [
+    0.012,
+    0.05
+   ],
+   "width": [
+    0.08,
+    0.24
+   ]
+  },
+  "torus": {
+   "half": [
+    2.56,
+    1.82
+   ],
+   "z": [
+    6.7,
+    6.84
+   ],
+   "edges": [
+    "top"
+   ],
+   "step": [
+    0.6,
+    1.6
+   ],
+   "depth": [
+    0.005,
+    0.02
+   ],
+   "width": [
+    0.06,
+    0.14
+   ]
+  },
+  "bay": {
+   "half": [
+    2.25,
+    2.43
+   ],
+   "z": [
+    1.88,
+    6.62
+   ],
+   "edges": [
+    "corner"
+   ],
+   "step": [
+    0.1,
+    0.32
+   ],
+   "depth": [
+    0.015,
+    0.06
+   ],
+   "width": [
+    0.08,
+    0.2
+   ],
+   "half_top": [
+    1.98,
+    1.82
+   ]
+  },
+  "wing": {
+   "half": [
+    3.17,
+    1.78
+   ],
+   "z": [
+    1.88,
+    6.62
+   ],
+   "edges": [
+    "corner"
+   ],
+   "step": [
+    0.1,
+    0.32
+   ],
+   "depth": [
+    0.015,
+    0.06
+   ],
+   "width": [
+    0.08,
+    0.2
+   ],
+   "half_top": [
+    2.575,
+    1.62
+   ]
+  },
+  "frieze": {
+   "half": [
+    3.63,
+    2.79
+   ],
+   "z": [
+    0.36,
+    1.28
+   ],
+   "edges": [
+    "corner"
+   ],
+   "step": [
+    0.1,
+    0.3
+   ],
+   "depth": [
+    0.015,
+    0.05
+   ],
+   "width": [
+    0.08,
+    0.18
+   ],
+   "half_top": [
+    3.53,
+    2.72
+   ]
+  }
+ },
+ "chips": [
+  {
+   "at": [
+    -2.87,
+    -1.9,
+    7.8
+   ],
+   "n": [
+    -1,
+    -1,
+    0.4
+   ],
+   "depth": 0.16,
+   "width": 0.45,
+   "groups": [
+    "wslab"
+   ]
+  },
+  {
+   "at": [
+    2.87,
+    -1.9,
+    7.85
+   ],
+   "n": [
+    1,
+    -1,
+    0.5
+   ],
+   "depth": 0.2,
+   "width": 0.5,
+   "groups": [
+    "wslab"
+   ]
+  },
+  {
+   "at": [
+    2.87,
+    1.9,
+    7.8
+   ],
+   "n": [
+    1,
+    1,
+    0.3
+   ],
+   "depth": 0.18,
+   "width": 0.45,
+   "groups": [
+    "wslab"
+   ]
+  },
+  {
+   "at": [
+    -2.87,
+    1.9,
+    7.8
+   ],
+   "n": [
+    -1,
+    1,
+    0.3
+   ],
+   "depth": 0.16,
+   "width": 0.4,
+   "groups": [
+    "wslab"
+   ]
+  },
+  {
+   "at": [
+    0.02,
+    -2.12,
+    7.92
+   ],
+   "n": [
+    0,
+    -1,
+    0.8
+   ],
+   "depth": 0.07,
+   "width": 0.22,
+   "groups": [
+    "bslab"
+   ]
+  },
+  {
+   "at": [
+    -1.5,
+    -2.12,
+    7.92
+   ],
+   "n": [
+    0.1,
+    -1,
+    0.7
+   ],
+   "depth": 0.07,
+   "width": 0.3,
+   "groups": [
+    "bslab"
+   ]
+  },
+  {
+   "at": [
+    1.6,
+    2.12,
+    7.92
+   ],
+   "n": [
+    0.1,
+    1,
+    0.7
+   ],
+   "depth": 0.08,
+   "width": 0.3,
+   "groups": [
+    "bslab"
+   ]
+  },
+  {
+   "at": [
+    3.5,
+    -2.68,
+    1.48
+   ],
+   "n": [
+    1,
+    -1,
+    0.8
+   ],
+   "depth": 0.2,
+   "width": 0.5,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    -3.5,
+    -2.68,
+    1.48
+   ],
+   "n": [
+    -1,
+    -1,
+    0.8
+   ],
+   "depth": 0.16,
+   "width": 0.45,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    3.5,
+    2.68,
+    1.48
+   ],
+   "n": [
+    1,
+    1,
+    0.8
+   ],
+   "depth": 0.18,
+   "width": 0.5,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    -3.5,
+    2.68,
+    1.48
+   ],
+   "n": [
+    -1,
+    1,
+    0.8
+   ],
+   "depth": 0.14,
+   "width": 0.4,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    2.75,
+    -2.74,
+    1.44
+   ],
+   "n": [
+    0,
+    -1,
+    0.8
+   ],
+   "depth": 0.1,
+   "width": 0.35,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    1.1,
+    -2.74,
+    1.46
+   ],
+   "n": [
+    0,
+    -1,
+    0.9
+   ],
+   "depth": 0.07,
+   "width": 0.25,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    -1.7,
+    2.74,
+    1.46
+   ],
+   "n": [
+    0,
+    1,
+    0.9
+   ],
+   "depth": 0.08,
+   "width": 0.3,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    3.56,
+    0.6,
+    1.46
+   ],
+   "n": [
+    1,
+    0,
+    0.9
+   ],
+   "depth": 0.08,
+   "width": 0.3,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    -3.56,
+    0.5,
+    1.46
+   ],
+   "n": [
+    -1,
+    0,
+    0.9
+   ],
+   "depth": 0.08,
+   "width": 0.3,
+   "groups": [
+    "cap"
+   ]
+  },
+  {
+   "at": [
+    -2.9,
+    -2.93,
+    0.31
+   ],
+   "n": [
+    0,
+    -1,
+    0.8
+   ],
+   "depth": 0.1,
+   "width": 0.35,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    0.4,
+    -2.93,
+    0.3
+   ],
+   "n": [
+    0,
+    -1,
+    0.7
+   ],
+   "depth": 0.07,
+   "width": 0.3,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    2.6,
+    -2.93,
+    0.31
+   ],
+   "n": [
+    0,
+    -1,
+    0.8
+   ],
+   "depth": 0.09,
+   "width": 0.35,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    3.8,
+    0.0,
+    0.3
+   ],
+   "n": [
+    1,
+    0,
+    0.8
+   ],
+   "depth": 0.1,
+   "width": 0.35,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -3.8,
+    -0.2,
+    0.3
+   ],
+   "n": [
+    -1,
+    0,
+    0.8
+   ],
+   "depth": 0.1,
+   "width": 0.35,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    -1.7,
+    2.93,
+    0.3
+   ],
+   "n": [
+    0,
+    1,
+    0.8
+   ],
+   "depth": 0.1,
+   "width": 0.35,
+   "groups": [
+    "plinth"
+   ]
+  },
+  {
+   "at": [
+    2.05,
+    -2.05,
+    4.9
+   ],
+   "n": [
+    1,
+    -1,
+    0
+   ],
+   "depth": 0.1,
+   "width": 0.3,
+   "groups": [
+    "bay"
+   ]
+  },
+  {
+   "at": [
+    -2.12,
+    -2.25,
+    3.3
+   ],
+   "n": [
+    -1,
+    -1,
+    0.1
+   ],
+   "depth": 0.09,
+   "width": 0.28,
+   "groups": [
+    "bay"
+   ]
+  },
+  {
+   "at": [
+    2.2,
+    2.36,
+    2.7
+   ],
+   "n": [
+    1,
+    1,
+    0
+   ],
+   "depth": 0.1,
+   "width": 0.3,
+   "groups": [
+    "bay"
+   ]
+  },
+  {
+   "at": [
+    -2.03,
+    1.95,
+    5.4
+   ],
+   "n": [
+    -1,
+    1,
+    0
+   ],
+   "depth": 0.09,
+   "width": 0.28,
+   "groups": [
+    "bay"
+   ]
+  },
+  {
+   "at": [
+    2.9,
+    -1.7,
+    4.2
+   ],
+   "n": [
+    1,
+    -1,
+    0
+   ],
+   "depth": 0.12,
+   "width": 0.36,
+   "groups": [
+    "wing"
+   ]
+  },
+  {
+   "at": [
+    -2.8,
+    -1.68,
+    4.9
+   ],
+   "n": [
+    -1,
+    -1,
+    0
+   ],
+   "depth": 0.1,
+   "width": 0.3,
+   "groups": [
+    "wing"
+   ]
+  },
+  {
+   "at": [
+    -3.0,
+    1.72,
+    3.0
+   ],
+   "n": [
+    -1,
+    1,
+    0
+   ],
+   "depth": 0.1,
+   "width": 0.32,
+   "groups": [
+    "wing"
+   ]
+  },
+  {
+   "at": [
+    2.75,
+    1.67,
+    5.2
+   ],
+   "n": [
+    1,
+    1,
+    0
+   ],
+   "depth": 0.12,
+   "width": 0.36,
+   "groups": [
+    "wing"
+   ]
+  }
+ ]
+}

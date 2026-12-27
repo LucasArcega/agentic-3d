@@ -14,8 +14,9 @@ extends Node3D
 ##   --fov=deg                        vertical field of view (default 45; tools/plan_check.py prints the reference one)
 ##   --ortho=metres                   orthographic camera with this vertical extent (turnaround sheets). Godot drops
 ##                                    cast shadows and SSAO in orthographic views: prefer --tele
-##   --tele=metres                    near-orthographic telephoto (fov 5 deg) with this vertical extent at the focus;
-##                                    overrides the --cam distance and keeps shadows and SSAO (turnaround sheets)
+##   --tele=metres[,fov]              near-orthographic telephoto (fov 5 deg) with this vertical extent at the focus;
+##                                    overrides the --cam distance and keeps shadows and SSAO (turnaround sheets).
+##                                    fov 1: a face 3 m in front of the axis grows 0.3% instead of 1.6%
 ##   --clay                           untextured surfaces (MaterialLibrary.clay): form stages of a reference match
 ##   --cine-t=seconds                 freeze the cinematic at this time
 ##   --bake-gi                        recompute cached GI/AO (see `bake_requested()`)
@@ -106,10 +107,16 @@ func _ready() -> void:
 			cine_speed = 0.0
 	for arg in args:
 		if arg.begins_with("--tele="): # after --cam: it sets the distance
-			cam.fov = 5.0
-			dist = arg.trim_prefix("--tele=").to_float() / (2.0 * tan(deg_to_rad(2.5)))
+			var tv := arg.trim_prefix("--tele=").split_floats(",")
+			cam.fov = tv[1] if tv.size() > 1 else 5.0
+			dist = tv[0] / (2.0 * tan(deg_to_rad(cam.fov * 0.5)))
 			cam.near = maxf(dist - 25.0, 0.05)
 			cam.far = dist + 25.0
+			if tv.size() > 1: # farther than the shadow range of the presets
+				for n in find_children("*", "DirectionalLight3D", true, false):
+					var sun := n as DirectionalLight3D
+					sun.directional_shadow_max_distance = dist + 25.0
+					sun.directional_shadow_fade_start = 1.0
 	cine_keys = _cine_build()
 	if cine_keys.is_empty():
 		cine_on = false

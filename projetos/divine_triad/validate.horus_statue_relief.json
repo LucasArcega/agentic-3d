@@ -101,18 +101,6 @@
    "resolution": "640x880"
   }
  ],
- "bench": {
-  "args": [
-   [
-    "--cam=-0.6,0.1,30,0,7.2,0"
-   ]
-  ],
-  "seconds": 6,
-  "resolution": "1920x1080"
- },
- "budget": {
-  "fps_min": 23.0
- },
  "ignore_errors": [
   "leaked"
  ],

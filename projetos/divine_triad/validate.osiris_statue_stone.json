@@ -1,0 +1,109 @@
+{
+ "scene": "projetos/divine_triad/osiris_statue.tscn",
+ "shot_delay": {
+  "desktop": 5,
+  "web": 5
+ },
+ "shots": [
+  {
+   "name": "front",
+   "args": [
+    "--tele=16.5,1",
+    "--cam=0,0,60,0,7.8875,0",
+    "--turn=0"
+   ],
+   "resolution": "400x880",
+   "ref": "projetos/divine_triad/modelos/osiris_statue.front.ref.png",
+   "match": "projetos/divine_triad/modelos/osiris_statue.match.json"
+  },
+  {
+   "name": "three_quarter",
+   "args": [
+    "--cam=-0.6,0.1,30,0,7.2,0",
+    "--fov=35"
+   ],
+   "resolution": "800x880"
+  },
+  {
+   "name": "bust",
+   "args": [
+    "--tele=8.2",
+    "--cam=0,0.04,60,0,11.9,0",
+    "--turn=0"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "portrait",
+   "args": [
+    "--tele=3.6",
+    "--cam=0,0.04,60,0,12.3,0",
+    "--turn=0"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "portrait_side",
+   "args": [
+    "--tele=3.6",
+    "--cam=0,0.04,60,0,12.3,0",
+    "--turn=60"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "crown_side",
+   "args": [
+    "--tele=4.6",
+    "--cam=0,0.04,60,0,14.0,0",
+    "--turn=90"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "walls",
+   "args": [
+    "--tele=5.6",
+    "--cam=0,0.04,60,0,4.3,0",
+    "--turn=0"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "walls_side",
+   "args": [
+    "--tele=5.6",
+    "--cam=0,0.04,60,0,4.3,0",
+    "--turn=90"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "base",
+   "args": [
+    "--tele=4.6",
+    "--cam=0,0.04,60,1.6,1.6,0",
+    "--turn=30"
+   ],
+   "resolution": "1000x1000"
+  },
+  {
+   "name": "back",
+   "args": [
+    "--tele=16.5,1",
+    "--cam=0,0.04,60,0,7.8875,0",
+    "--turn=180"
+   ],
+   "resolution": "800x880"
+  }
+ ],
+ "ignore_errors": [
+  "leaked"
+ ],
+ "realism_level": 4,
+ "realism_mode": "match",
+ "image_budget": {
+  "cast_max": 60.0,
+  "chroma_mid_max": 60.0
+ }
+}

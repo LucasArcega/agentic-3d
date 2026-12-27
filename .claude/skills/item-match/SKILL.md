@@ -22,7 +22,7 @@ contra o céu também em `figures`).
    |---|---|
    | 1. Forma primária | caixas do `plano.json` e gerador `modelos/<model>_gen.py`; figura: `joints`/`pose_scale` do `<figura>.body.json` pelos números do `figure_rows.py` |
    | 2. Forma secundária | gerador indicado por production; em figuras use `blender-director` e `anatomy-match` |
-   | 3. Entalhe | `modelos/<painel>.relief.json` → `tools/relief_panel.py` (primeiro `source` do recorte da referência, depois `shapes`); figura: `reliefs` do `blender_figure.py` |
+   | 3. Entalhe | `modelos/<painel>.relief.json` → `tools/relief_panel.py` (primeiro `source` do recorte da referência, depois `shapes`); vista ortogonal ≥ 150 px/m: `<painel>.trace.json` → `tools/relief_trace.py`; figura: `reliefs` do `blender_figure.py` |
    | 4. Material e cor | `shared/materials/<nome>.tres` (skill `add-material`), tint por `tools/match_color.py` |
    | 5. Luz e atmosfera | preset de clima (skill `new-climate-preset`) |
 2. **Regenerar só o que mudou** (skill `regenerate`, sem `--bake` de GI antes da etapa 5) e renderizar:

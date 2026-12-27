@@ -889,6 +889,7 @@
     "isis_statue_pedestal_worn": {
       "inputs": [
         "tools/blender_chip_edges.py",
+        "tools/statue_kit.py",
         "projetos/divine_triad/modelos/isis_statue_pedestal.chips.json",
         "projetos/divine_triad/modelos/isis_statue_pedestal.glb",
         "projetos/divine_triad/gerado/isis_statue_frieze_front_relief.glb",
@@ -914,6 +915,147 @@
         ]
       ],
       "config": "validate.isis_statue.json"
+    },
+    "osiris_statue": {
+      "inputs": [
+        "projetos/divine_triad/modelos/osiris_statue_gen.py",
+        "tools/statue_kit.py",
+        "assets/external/human_base_meshes/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/osiris_statue_body.glb",
+        "projetos/divine_triad/gerado/osiris_statue_regalia.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "projetos/divine_triad/modelos/osiris_statue_gen.py"
+        ]
+      ],
+      "config": "validate.osiris_statue.json"
+    },
+    "_osiris_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/osiris_statue_pedestal_gen.py",
+        "tools/relief_trace.py",
+        "tools/relief_panel.py",
+        "tools/canny_lines.py",
+        "projetos/divine_triad/360/osiris/Osiris_Frente.png",
+        "projetos/divine_triad/360/osiris/Osiris_Costas.png",
+        "projetos/divine_triad/360/osiris/Osiris_Perfil_Direito.png",
+        "projetos/divine_triad/360/osiris/Osiris_Perfil_Esquerdo.png"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.sculta",
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.chips.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_front.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_front_a.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_front_b.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_frieze_front.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_back.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_back_a.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_back_b.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_frieze_back.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_left.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_left_a.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_left_b.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_frieze_left.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_wing_right.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_right_a.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_bay_right_b.trace.json",
+        "projetos/divine_triad/modelos/osiris_statue_frieze_right.trace.json",
+        "build/assets/divine_triad/osiris_statue_bay_front_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_front_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_front_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_front_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_back_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_back_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_back_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_back_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_left_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_left_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_left_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_left_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_right_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_right_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_right_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_right_relief.glb"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/divine_triad/modelos/osiris_statue_pedestal_gen.py"
+        ]
+      ]
+    },
+    "osiris_statue_pedestal": {
+      "inputs": [
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.sculta"
+      ],
+      "outputs": [
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.glb"
+      ],
+      "commands": [
+        [
+          "npx",
+          "-y",
+          "sculta-3d",
+          "eval",
+          "--scene",
+          "--out",
+          "projetos/divine_triad/modelos/osiris_statue_pedestal.glb",
+          "projetos/divine_triad/modelos/osiris_statue_pedestal.sculta"
+        ]
+      ],
+      "config": "validate.osiris_statue.json"
+    },
+    "osiris_statue_pedestal_worn": {
+      "inputs": [
+        "tools/blender_chip_edges.py",
+        "tools/statue_kit.py",
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.chips.json",
+        "projetos/divine_triad/modelos/osiris_statue_pedestal.glb",
+        "build/assets/divine_triad/osiris_statue_bay_front_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_front_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_front_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_front_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_back_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_back_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_back_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_back_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_left_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_left_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_left_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_left_relief.glb",
+        "build/assets/divine_triad/osiris_statue_wing_right_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_right_a_relief.glb",
+        "build/assets/divine_triad/osiris_statue_bay_right_b_relief.glb",
+        "build/assets/divine_triad/osiris_statue_frieze_right_relief.glb"
+      ],
+      "outputs": [
+        "projetos/divine_triad/gerado/osiris_statue_pedestal_worn.glb"
+      ],
+      "commands": [
+        [
+          "blender45",
+          "-b",
+          "--factory-startup",
+          "--disable-autoexec",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "tools/blender_chip_edges.py",
+          "--",
+          "projetos/divine_triad/modelos/osiris_statue_pedestal.chips.json"
+        ]
+      ],
+      "config": "validate.osiris_statue.json"
     }
   },
   "default": [

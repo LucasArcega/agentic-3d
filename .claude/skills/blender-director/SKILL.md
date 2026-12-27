@@ -15,7 +15,7 @@ Comece por `production` no plano, pelo gerador atual e pelo LEIAME. Para um proj
 | Animal ou fusão orgânica | `blender_sculpt.py`, `.sculpt.json`, ou malha de referência licenciada. |
 | Estofado, cortina, tapete | `tools/blender_soft_goods.py` com `.soft.json` (backend `blender_soft_goods`). |
 | Manto e roupa | Seções ou superfície do corpo já posado, seguidas de drape ou gerador de vestimenta. |
-| Frisos planos ou curvos | `relief_panel.py` ou `project_relief.py` em peças adequadas. Não projetar ruído da foto sobre pele MPFB. |
+| Frisos planos ou curvos | `relief_trace.py` (vista ortogonal nítida), `relief_panel.py` ou `project_relief.py` em peças adequadas. Não projetar ruído da foto sobre pele MPFB. |
 | Rocha ou natureza | `blender_rocks.py`, geradores de vegetação ou fonte autorizada pela restrição 4. |
 | Microdetalhe caro | `blender-retopology-uv` e `blender-texture-baking` para normal, AO ou displacement. |
 

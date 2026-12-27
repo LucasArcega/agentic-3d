@@ -41,6 +41,7 @@ python tools/anatomy.py projetos/divine_triad/modelos/horus_statue_pedestal.glb 
 | `360/<figura>/` (`horus`, `osiris`, `isis`) | **Referências padrão**: quatro vistas separadas de 2160×3840 por figura (`<Figura>_Frente/Costas/Perfil_Direito/Perfil_Esquerdo.png`), fora da importação do Godot (`.gdignore`) |
 | `modelos/<figura>_statue.views.json` → `<figura>_statue.<vista>.ref.png` (40 px/m) + `360/<figura>/<figura>_statue.<vista>.hi.png` (160 px/m, fora do git) | Recortes por `tools/views_to_refs.py`. `left` = giro 90 = `Perfil_Direito` (figura olhando para a direita). `horus_statue.match.json` (caixas dos itens) é mantido à mão |
 | `isis_statue.tscn` / `.gd`, `modelos/isis_statue_gen.py`, `isis_statue_body.body.json`, `isis_statue_pedestal_gen.py` | Peça isolada: Ísis das vistas 4K (etapas 1 a 3 em andamento). Refazer e validar: `python tools/build.py divine_triad --target isis_statue --validate --clay` (pedestal: `--target isis_statue_pedestal`; friso: `--target isis_statue_frieze`; lascas: `--target isis_statue_pedestal_worn`). Em pedra: `validate.isis_statue_stone.json`. Estado em `sessoes/2026-12-22-isis-inicio.md` |
+| `osiris_statue.tscn` / `.gd`, `modelos/osiris_statue_gen.py`, `osiris_statue_pedestal_gen.py` | Peça isolada: busto de Osíris sobre pedestal, das vistas 4K. Refazer e validar: `python tools/build.py divine_triad --target osiris_statue --target osiris_statue_pedestal_worn --validate --clay`. Em pedra: `validate.osiris_statue_stone.json`. Os painéis `modelos/osiris_statue_<painel>.trace.json` são gerados. Estado em `sessoes/2026-12-23-osiris-estatua.md` |
 | `modelos/horus_statue_gen.py`, `horus_statue_pedestal_gen.py`, `horus_statue_body.body.json`, `horus_statue_head.sculpt.json` | Acessórios, pedestal, corpo MPFB e cabeça por metaballs da estátua isolada (saídas em `modelos/` e `gerado/`) |
 
 Usa de `shared/`:
@@ -159,7 +160,8 @@ As vistas 4K de `360/<figura>/` são o padrão; as pranchas antigas de 1536×102
 `horus_statue.sheet.json` foram apagados (baixa resolução, desenho diferente do atual). Consequências:
 - As peças modeladas do Hórus (`horus_statue_gen.py`, corpo, cabeça) foram ajustadas à prancha antiga: os números de
   `validate.horus_statue.json` contra as vistas novas precisam de nova linha de base (pilar dorsal, friso do pedestal).
-- Osíris tem só as referências (`osiris_statue`): ainda sem cena, `match.json` nem `validate`.
+- Osíris (2026-12-23): estátua isolada pronta, IoU 0,97/0,93/0,95/0,89, pedra dentro de todos os portões de imagem; F1 de linhas
+  abaixo de 0,5 em 17 de 28 medidas, aceito pelo usuário (2026-12-27). Nota `sessoes/2026-12-23-osiris-estatua.md`.
 - Base de IA apagada (malhas, configs `validate.horus_statue_ai*`, `horus_statue_ai.project.json`) e relevos
   projetados `gerado/horus_statue*_relief.glb` (vinham da prancha antiga; refazer com
   `python tools/project_relief.py projetos/divine_triad/modelos/horus_statue.project.json`). As ferramentas ficam em
