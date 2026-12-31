@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shared/materials/fibre.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/base_color = Vector3(0.45, 0.5, 0.56)
+shader_parameter/paint_amount = 1.0
+shader_parameter/paint_gain = 1.9
+shader_parameter/paint_gamma = 1.0
+shader_parameter/tint = Vector3(1.08, 1, 0.84)
+shader_parameter/strand_amount = 0.3
+shader_parameter/strand_count = 700.0
+shader_parameter/strands_along_v = false
+shader_parameter/roughness = 0.8
+shader_parameter/specular = 0.2

@@ -135,5 +135,5 @@ After recompiling the `.glb`, run `--import` before screenshots and `--bake-gi`:
 
 ## Material names recognized by the library
 
-`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `paving`, `rock_desert`, `sand` (and `casca`, `chao` for
+`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `fibre_skin`, `fibre_dark`, `pearl`, `mantle`, `paving`, `rock_desert`, `sand` (and `casca`, `chao` for
 other uses). A name with no matching file in `shared/materials/` keeps the Sculta color (e.g. `luz`).

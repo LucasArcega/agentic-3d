@@ -1,0 +1,29 @@
+{
+  "targets": {
+    "models": {
+      "inputs": [
+        "projetos/fractal_core/modelos/fractal_core_gen.py",
+        "assets/external/fractal_core/cover.png"
+      ],
+      "outputs": [
+        "projetos/fractal_core/gerado/core.glb",
+        "projetos/fractal_core/gerado/mantles.glb",
+        "projetos/fractal_core/gerado/blades.glb",
+        "projetos/fractal_core/gerado/shards.glb",
+        "projetos/fractal_core/gerado/lettering.glb",
+        "projetos/fractal_core/gerado/veil.png",
+        "projetos/fractal_core/gerado/veil_far.png"
+      ],
+      "commands": [
+        [
+          "python",
+          "projetos/fractal_core/modelos/fractal_core_gen.py"
+        ]
+      ]
+    }
+  },
+  "godot": true,
+  "default": [
+    "models"
+  ]
+}

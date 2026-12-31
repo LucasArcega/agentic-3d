@@ -113,6 +113,13 @@ mapas) e cada troca rendeu ferramenta, não modelo.
   escreva geometria. A coroa do Hórus foi refeita a partir da leitura da vista frontal (bulbo + lâmina fina) e não
   subiu (0,31 → 0,29): de perfil ela é duas pétalas largas inclinadas para trás sobre uma faixa fina a ~20°.
 
+- **Peça simétrica coberta por coisas assimétricas** (lâminas, vidro, partículas): o mínimo entre a referência e o
+  espelho dela isola a peça para ler contorno e tirar relevo. O mesmo recorte contra a referência dá o teto do F1:
+  meça antes de culpar o instrumento (`fractal_core`: suposto baixo, medido 0,75–0,85).
+- **Camadas translúcidas na referência** (vidro, véus, raios): folhas aditivas (`veil_glass.gdshader`) com a luz da referência
+  dividida pelo número de folhas em cada pixel fecham a cor em uma rodada (`fractal_core`: ΔE 35 → 2) e ainda se
+  separam ao mover a câmera. Confira sempre a vista lateral: o que é sólido tem que sair da imagem projetada.
+
 ## 5. Platô
 Duas rodadas seguidas sem subir a métrica **da etapa** no item = trocar de alavanca, não tentar a terceira variação
 do mesmo parâmetro. Terceira rodada sem ganho = parar e perguntar. Antes de contar uma rodada como "sem ganho", confira

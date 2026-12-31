@@ -1,0 +1,47 @@
+{
+ "_doc": "Boxes over cover.png (2000 px). items: line match per piece, form stage in clay. Colour regions come with stage 4.",
+ "items": {
+  "wing_left": [
+   540,
+   800,
+   1000,
+   1180
+  ],
+  "wing_right": [
+   1010,
+   800,
+   1480,
+   1180
+  ],
+  "cap_upper": [
+   840,
+   710,
+   1170,
+   970
+  ],
+  "cap_lower": [
+   820,
+   980,
+   1190,
+   1255
+  ],
+  "brow_left": [
+   380,
+   715,
+   860,
+   905
+  ],
+  "drape": [
+   435,
+   1455,
+   1580,
+   1750
+  ],
+  "hood": [
+   480,
+   0,
+   1530,
+   285
+  ]
+ }
+}

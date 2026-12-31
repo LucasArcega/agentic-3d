@@ -27,9 +27,23 @@ exceto onde indicado.
 | `folhagem` | `folhagem.gdshader` | `pine_frond.png` (gerada) | galhos de pinheiro |
 | `grama`, `samambaia`, `hera` | `folhagem.gdshader` | `grass_tuft.png`, `fern.png`, `ivy.png` (geradas) | vento menor |
 | `janela`, `janela_escura` | `janela.gdshader` | — (procedural) | precisa do UV de `ArchDetail` |
+| `fibre_skin`, `fibre_dark`, `pearl`, `mantle` | `fibre.gdshader` | — (cor por vértice) | pele fibrosa, avesso escuro, olho e manto do `fractal_core`; a malha precisa trazer `COLOR` (alfa 0 = sem pintura) |
+| `glass_shard`, `glass_blade`, `veil_back` | `veil_glass.gdshader` | `image` definida pela cena | vidro abstrato de luz: folha, lâmina e véu distante (`fractal_core`) |
+| `light_flare`, `light_mist` | `light_flare.gdshader` | — | ponto de luz com halo e estrela, e mancha de névoa, em `QuadMesh` |
+| `bead` | `bead.gdshader` | — | esfera pequena de vidro fumê para `MultiMesh`; cor da instância: rgb = tom, alfa = luz própria |
 | (bandeira) | `bandeira.gdshader` | — | criada em código |
 
 ## Shaders
+
+- **`fibre.gdshader`**: cor pintada por vértice (`COLOR.rgb` em sRGB, `COLOR.a` = onde há pintura) e fios finos ao
+  longo de um eixo do UV, que somem antes de serrilhar. `paint_gain`/`paint_gamma` calibram contra a referência,
+  `strands_along_v` troca o eixo, `base_color` vale sem pintura e em `--clay`. Malha sem `COLOR` lê branco: gere alfa 0.
+
+- **`veil_glass.gdshader`**: folha aditiva sem luz (não precisa de ordenação). `UV` = lugar em `image`, `UV2.x` = distância à
+  borda em metros (aresta acesa). `facing_fade` apaga a folha vista de lado, `near_fade` antes de a câmera atravessar.
+  Para refazer uma pintura em camadas, divida a luz de cada pixel pelo número de folhas nele. Todo material aditivo leva
+  `fog_disabled`, senão a névoa volumétrica soma a cor dela no quad inteiro. A cena que troca `image` guarda uma
+  referência ao material: sem ela o recurso sai do cache e volta sem imagem.
 
 - **`triplanar_relevo.gdshader`**: PBR triplanar + *parallax occlusion* com o mapa de altura (`_disp_`).
   Envelhecimento extra: `ao_volume`/`ao_strength` (oclusão em volume, `AOVolume`: escurece ambiente e cor nos cantos,

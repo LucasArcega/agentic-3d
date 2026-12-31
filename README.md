@@ -144,6 +144,7 @@ reference | render | blend comparison.
 | [`draculas_castle`](projetos/draculas_castle/LEIAME.md) | Main scene (desktop and web): the castle, terrain, forest and cinematic |
 | [`divine_triad`](projetos/divine_triad/LEIAME.md) | Egyptian desert temple with three colossi; so far the creation plan made from a reference image |
 | `teste_flange` | Physics test with the studio preset |
+| `fractal_core` | Abstract album cover as an explorable space (level 4, desktop only, in progress) |
 | `modular_sofa` | Corduroy modular sofa in a photo studio, from a photo (level 4, desktop only) |
 | `print_parts` | Functional parts for 3D printing (no Godot scene; `.3mf` for a Bambu Lab A1) |
 

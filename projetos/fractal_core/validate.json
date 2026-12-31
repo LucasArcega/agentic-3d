@@ -1,0 +1,113 @@
+{
+  "scene": "projetos/fractal_core/fractal_core.tscn",
+  "realism_level": 4,
+  "realism_mode": "match",
+  "shot_delay": {
+    "desktop": 2,
+    "web": 2
+  },
+  "shots": [
+    {
+      "name": "reference",
+      "args": [
+        "--cam=0,0,27.475,-0.05,-0.25,0",
+        "--fov=40"
+      ],
+      "resolution": "1000x1000",
+      "ref": "assets/external/fractal_core/cover.png",
+      "match": "projetos/fractal_core/modelos/fractal_core.frame.json"
+    },
+    {
+      "name": "light",
+      "args": [
+        "--cam=0,0,27.475,-0.05,-0.1,0",
+        "--fov=9"
+      ],
+      "resolution": "1150x1000"
+    },
+    {
+      "name": "form",
+      "args": [
+        "--cam=0,0,27.475,-0.05,-0.25,0",
+        "--fov=40",
+        "--only=core,mantles",
+        "--clay"
+      ],
+      "resolution": "1000x1000",
+      "ref": "assets/external/fractal_core/cover.png",
+      "match": "projetos/fractal_core/modelos/fractal_core.regions.json"
+    },
+    {
+      "name": "material",
+      "args": [
+        "--cam=0,0,27.475,-0.05,-0.25,0",
+        "--fov=40",
+        "--only=core"
+      ],
+      "resolution": "1000x1000",
+      "ref": "assets/external/fractal_core/cover.png",
+      "match": "projetos/fractal_core/modelos/fractal_core.material.json"
+    },
+    {
+      "name": "core",
+      "args": [
+        "--cam=0,0,27.475,-0.05,-0.25,0",
+        "--fov=14",
+        "--only=core"
+      ],
+      "resolution": "1300x800"
+    },
+    {
+      "name": "core_close",
+      "args": [
+        "--cam=0.35,0.1,5.5,-2.2,0.4,-0.5",
+        "--fov=40",
+        "--only=core"
+      ],
+      "resolution": "1200x900"
+    },
+    {
+      "name": "core_quarter",
+      "args": [
+        "--cam=0.7,0.25,16,0,0,-1",
+        "--fov=36",
+        "--only=core"
+      ],
+      "resolution": "1200x900"
+    },
+    {
+      "name": "core_back",
+      "args": [
+        "--cam=2.5,0.3,18,0,0,-2",
+        "--fov=36",
+        "--only=core"
+      ],
+      "resolution": "1200x900"
+    },
+    {
+      "name": "side",
+      "args": [
+        "--cam=1.05,0.12,24,0,0,-2",
+        "--fov=45"
+      ],
+      "resolution": "1200x900"
+    }
+  ],
+  "bench": {
+    "args": [
+      [
+        "--cam=0,0,27.475,-0.05,-0.25,0",
+        "--fov=40"
+      ]
+    ],
+    "seconds": 6,
+    "resolution": "1920x1080"
+  },
+  "budget": {
+    "fps_min": 23.0,
+    "web_tris_max": 700000
+  },
+  "ignore_errors": [
+    "leaked"
+  ]
+}

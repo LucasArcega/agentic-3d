@@ -18,10 +18,10 @@ static func apply(root: Node) -> void:
 			if ResourceLoader.exists(path):
 				(mi as MeshInstance3D).set_surface_override_material(i, load(path))
 
-## Shader parameters zeroed by clay(): the texture detail of shared/materials/triplanar_relevo.gdshader
+## Shader parameters zeroed by clay(): the surface detail of the triplanar_relevo and fibre shaders
 const CLAY_OFF := ["albedo_contrast", "normal_strength", "relief_depth", "variation", "strata_amount", "dust_amount",
 	"grime_amount", "edge_wear", "spall_amount", "crack_amount", "strata_patchiness", "peel_amount", "drip_amount",
-	"ripple_amount"]
+	"ripple_amount", "paint_amount", "strand_amount"]
 
 ## Form phase of a reference match (--clay, .claude/rules/staged-match.md): every shader surface under root keeps only
 ## its mean colour (no grain, cracks, strata, dust or wear), so silhouettes and line maps compare form, not texture.

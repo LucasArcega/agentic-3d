@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Environment" path="res://shared/env_void_cold.tres" id="1"]
+
+; Cold void preset: no floor, no sky. Key from the upper left front, cold rim from behind. Point lights that belong to
+; a piece (a glowing core) are created by the scene.
+[node name="VoidCold" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.75, -0.5, 0)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 0.75
+light_volumetric_fog_energy = 0.15
+light_angular_distance = 1.5
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.35, 2.7, 0)
+light_color = Color(0.5, 0.68, 1, 1)
+light_energy = 0.7
+light_volumetric_fog_energy = 0.15
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.6
+directional_shadow_mode = 0
+directional_shadow_max_distance = 60.0

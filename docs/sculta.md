@@ -132,6 +132,6 @@ antiga (os prints e o GI saem com o modelo anterior).
 
 ## Nomes de materiais reconhecidos pela biblioteca
 
-`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `paving`,
+`pedra`, `reboco`, `cantaria`, `telha`, `rocha`, `madeira`, `metal`, `janela`, `janela_escura`, `sandstone`, `sandstone_fine`, `fibre_skin`, `fibre_dark`, `pearl`, `mantle`, `paving`,
 `rock_desert`, `sand` (e `casca`, `chao` para outros usos).
 Nome sem arquivo correspondente em `shared/materials/` fica com a cor do Sculta (ex.: `luz`).
